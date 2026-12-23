@@ -6,7 +6,7 @@ import { havaYukle } from './Hava';
 import { LOGO } from './logo';
 import { DURUM, NOKTA, plan, type Daire, type P2 } from './veri';
 
-const yol = (p: P2[]) => 'M' + p.map(q => q.join(',')).join('L') + 'Z', m2 = (v: number) => v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
+const yol = (p: P2[]) => 'M' + p.map(q => q.join(',')).join('L') + 'Z', m2 = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' m²';
 const orta = (p: P2[]) => { let a = 0, x = 0, y = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const f = p[j][0] * p[i][1] - p[i][0] * p[j][1]; a += f; x += (p[j][0] + p[i][0]) * f; y += (p[j][1] + p[i][1]) * f; } return [x / (3 * a), y / (3 * a)]; };
 const KISA: Record<string, string> = { 'Salon-mutfak': 'Salon-mutfak', 'Yatak odası': 'Yatak', 'Yatak odası 2': 'Yatak 2', Banyo: 'Banyo', Antre: 'Antre', Balkon: 'Balkon' };
 
@@ -31,6 +31,7 @@ const Logo = () => <svg className="logo" viewBox={LOGO.kutu} role="img" aria-lab
 const Ik = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 const I = { cik: 'M15 5l-7 7 7 7', harita: 'M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20', ayar: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', kur: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14', ev: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', ust: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', gun: 'M12 7a5 5 0 100 10 5 5 0 000-10zM12 1v2M12 21v2M3 12H1M23 12h-2M5 5L3.6 3.6M20.4 20.4L19 19M19 5l1.4-1.4M3.6 20.4L5 19', dogum: 'M3 18h18M7 18a5 5 0 0110 0M12 9V3M9 6l3-3 3 3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', batim: 'M3 18h18M7 18a5 5 0 0110 0M12 3v6M9 6l3 3 3-3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', bulut: 'M7 19a4 4 0 01-.5-7.97A5.5 5.5 0 0117 10.5 4.2 4.2 0 0117 19zM9 5.2A4 4 0 0116 6', yagmur: 'M7 15a4 4 0 01-.5-7.97A5.5 5.5 0 0117 6.5 4.2 4.2 0 0117 15M8 18l-1 3M12.5 18l-1 3M17 18l-1 3', ay: 'M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z', mob: 'M5 11V7a2 2 0 012-2h10a2 2 0 012 2v4M3 12a2 2 0 014 0v3h10v-3a2 2 0 014 0v6H3zM6 18v2M18 18v2', don: 'M20 12a8 8 0 11-2.5-5.8M20 3v4h-4', x: 'M6 6l12 12M18 6L6 18', liste: 'M4 6h16M4 12h16M4 18h16', bak: 'M12 5v14M5 12h14' };
 
+const ARAC = [['Nissan Sylphy ev 2018', 'Davidson', '26b14a10024e4a3ca5f27af75b0d6d88'], ['Kia Sportage (SL 2011-2014)', 'farhad.Guli', 'f15205a444fb42f7a2ebf6765a36026a'], ['Gourami - Luxury Saloon', 'Fishboe', 'bf29aca039c447ab913608e3f6818875'], ['Mercedes S-class', 'SipanBareyan', '8095e37cc664438d9e0995481280da97']];
 const Nokta = ({ d }: { d: Daire['durum'] }) => <i className={'nk ' + d} aria-hidden />;
 function Liste() {
   const { veri, kat, daire, katSec, daireSec, gir, set } = useS(); if (!veri) return null;
@@ -39,7 +40,8 @@ function Liste() {
     <div className="katlar">{[5, 4, 3, 2, 1].map(k => <div key={k} className={'kt' + (kat === k ? ' on' : '')}><button className="kn" onClick={() => { katSec(kat === k ? null : k); if (innerWidth <= 600) set({ panel: false }); }} aria-pressed={kat === k}>{k}. kat{veri.daireler.some(d => d.kat === k && d.deniz) && <small>deniz</small>}</button>{veri.daireler.filter(d => d.kat === k).map(d => <button key={d.kod} className={'dr ' + d.durum} aria-pressed={daire === d.kod} aria-label={`${k}. kat ${veri.tipler[d.tip].ad}, ${DURUM[d.durum]}`} onClick={() => daireSec(d.kod)}><Nokta d={d.durum} />{veri.tipler[d.tip].ad}</button>)}</div>)}
       <button className="oto" onClick={() => { set({ panel: false }); gir('otopark', 0); }}>Otoparkı gez</button></div>
     <p className="lej">{(['satilik', 'rezerve', 'satildi'] as const).map(d => <span key={d}><Nokta d={d} />{DURUM[d]}</span>)}</p>
-    <p className="kucuk">{veri.proje.ornekVeri && 'Durumlar örnektir. '}Tasarım temsilidir, ölçüler plandan alındı.</p>
+    <p className="kucuk">{veri.proje.ornekVeri && 'Durumlar örnektir. '}Ölçüler kat planından alındı; eşya, çevre ve araçlar temsilîdir.</p>
+    <details className="kucuk"><summary>Kaynaklar</summary><p>Yollar ve bina izleri: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap katkıcıları</a> (ODbL), Microsoft ML Buildings, Overture Maps. Doku ve gökyüzü: Poly Haven (CC0). Araç modelleri (CC BY 4.0, sadeleştirildi): {ARAC.map(([ad, k, id], i) => <span key={id}>{i > 0 && ', '}<a href={'https://sketchfab.com/3d-models/' + id} target="_blank" rel="noreferrer">{ad}</a> – {k}</span>)}.</p></details>
   </section>;
 }
 function Kart({ d }: { d: Daire }) {
@@ -48,7 +50,7 @@ function Kart({ d }: { d: Daire }) {
   return <section className="kart" aria-label={`${d.kat}. kat ${t.ad}`}>
     <header><div><h2>{t.ad}, {d.kat}. kat</h2><p className="durum"><Nokta d={d.durum} />{DURUM[d.durum]}{p.ornekVeri && ' (örnek)'}</p></div><button className="ik" aria-label="Kapat" onClick={() => set({ daire: null })}><Ik d={I.x} /></button></header>
     <div className="oz"><Plan2D tip={d.tip} sec={o => gir(o, d.kat)} />
-      <dl><div><dt>Odalar</dt><dd>{m2(t.net)}</dd></div><div><dt>Balkon</dt><dd>{m2(t.balkon)}</dd></div>{t.brut && <div><dt>Brüt</dt><dd>{m2(t.brut)}</dd></div>}<div><dt>Manzara</dt><dd>{d.deniz ? 'Deniz' : 'Çevre'}</dd></div>{d.fiyat && <div><dt>Fiyat</dt><dd>{d.fiyat}</dd></div>}</dl></div>
+      <dl><div><dt>Net</dt><dd>{m2(t.net)}</dd></div><div><dt>Balkon</dt><dd>{m2(t.balkon)}</dd></div>{t.brut && <div><dt>Brüt</dt><dd>{m2(t.brut)}</dd></div>}<div><dt>Manzara</dt><dd>{d.deniz ? 'Deniz' : 'Çevre'}</dd></div>{d.fiyat && <div><dt>Fiyat</dt><dd>{d.fiyat}</dd></div>}</dl></div>
     <div className="dg"><button className="ana" onClick={() => gir(d.tip + '-salon', d.kat)}>Daireyi gez</button>{p.whatsapp && <a className="wa" href={`https://wa.me/${p.whatsapp}?text=${msj}`} target="_blank" rel="noreferrer">WhatsApp</a>}{p.telefon && <a href={`tel:${p.telefon}`}>Ara</a>}</div>
     <div className="az"><button onClick={() => set({ kars: secili ? kars.filter(k => k !== d.kod) : [...kars, d.kod].slice(-3) })} aria-pressed={secili}>{secili ? 'Karşılaştırmadan çıkar' : 'Karşılaştır'}</button>{UYG && <button onClick={() => window.print()}>Yazdır</button>}</div>
   </section>;
@@ -56,7 +58,7 @@ function Kart({ d }: { d: Daire }) {
 function Kars() {
   const { kars, veri, set, daireSec } = useS(), [ac, setAc] = useState(false); if (kars.length < 2 || !veri) return null; const l = kars.map(k => veri.daireler.find(d => d.kod === k)!);
   if (!ac) return <button className="kars-ac" onClick={() => setAc(true)}>{l.length} daireyi karşılaştır</button>;
-  const s: [string, (d: Daire) => string][] = [['Tip', d => veri.tipler[d.tip].ad], ['Kat', d => d.kat + '.'], ['Odalar', d => m2(veri.tipler[d.tip].net)], ['Balkon', d => m2(veri.tipler[d.tip].balkon)], ['Deniz', d => (d.deniz ? 'Var' : 'Yok')], ['Durum', d => DURUM[d.durum]]];
+  const s: [string, (d: Daire) => string][] = [['Tip', d => veri.tipler[d.tip].ad], ['Kat', d => d.kat + '.'], ['Net', d => m2(veri.tipler[d.tip].net)], ['Brüt', d => (veri.tipler[d.tip].brut ? m2(veri.tipler[d.tip].brut!) : '–')], ['Balkon', d => m2(veri.tipler[d.tip].balkon)], ['Deniz', d => (d.deniz ? 'Var' : 'Yok')], ['Durum', d => DURUM[d.durum]]];
   return <div className="kars" role="dialog" aria-label="Daire karşılaştırma"><header><h2>Karşılaştırma</h2><button className="ik" aria-label="Kapat" onClick={() => setAc(false)}><Ik d={I.x} /></button></header><table><thead><tr><th />{l.map(d => <th key={d.kod}><button onClick={() => { setAc(false); daireSec(d.kod); }}>{d.kod}</button></th>)}</tr></thead><tbody>{s.map(([b, f]) => <tr key={b}><th>{b}</th>{l.map(d => <td key={d.kod}>{f(d)}</td>)}</tr>)}</tbody></table><button onClick={() => { set({ kars: [] }); setAc(false); }}>Listeyi temizle</button></div>;
 }
 const ANLAR: [Zaman, string, string][] = [['dogum', 'Gün doğumu', I.dogum], ['acik', 'Güneşli', I.gun], ['gunduz', 'Bulutlu', I.bulut], ['yagmur', 'Yağmurlu', I.yagmur], ['batim', 'Gün batımı', I.batim], ['gece', 'Gece', I.ay]];

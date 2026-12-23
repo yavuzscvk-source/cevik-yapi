@@ -7,7 +7,7 @@ const adim = (q, dx, dz) => { const l = katBul(q.y) === 0 ? [E.zemin] : [E.kat, 
 const git = (q, [x, z]) => { for (let i = 0; i < 400 && Math.hypot(x - q.x, z - q.z) > .06; i++) { const d = Math.hypot(x - q.x, z - q.z), s = Math.min(.06, d); adim(q, (x - q.x) / d * s, (z - q.z) / d * s); } return Math.hypot(x - q.x, z - q.z); };
 const orta = p => { const n = p.length; return [p.reduce((a, v) => a + v[0], 0) / n, p.reduce((a, v) => a + v[1], 0) / n]; };
 test('merdivenle zeminden 5. kata çıkılır ve geri inilir', () => {
-  const yol = plan.basamak.map(orta), hol = [(335 - 470) / 66.5, (870 - 1010) / 66.5], q = { x: hol[0], z: hol[1], y: 0 };
+  const yol = plan.basamak.map(orta), hol = [(430 - 632) / 100, (610 - 762) / 100], q = { x: hol[0], z: hol[1], y: 0 };
   for (let k = 0; k < 5; k++) { for (const p of yol) assert.ok(git(q, p) < .15, `kat ${k} basamak ${yol.indexOf(p)} konum ${q.x.toFixed(2)},${q.z.toFixed(2)},${q.y.toFixed(2)}`); assert.ok(git(q, hol) < .1); assert.ok(Math.abs(q.y - kot0(k + 1)) < .01, `kat ${k + 1} kotu ${q.y}`); }
   for (let k = 5; k > 0; k--) { for (const p of [...yol].reverse()) assert.ok(git(q, p) < .15, `iniş ${k}`); git(q, hol); assert.ok(Math.abs(q.y - kot0(k - 1)) < .01, `iniş kotu ${q.y}`); }
 });

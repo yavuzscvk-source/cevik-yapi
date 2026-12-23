@@ -4,10 +4,10 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { giris, useS } from './store';
-import { katKot } from './veri';
-const p = (x: number, z: number, dz: number, g: number) => [(x - 470) / 66.5, (z - 1010) / 66.5 + dz, g] as const;
+import { katKot, px } from './veri';
+const p = (x: number, z: number, dz: number, g: number) => { const q = px(x, z); return [q[0], q[1] + dz, g] as const; };
 // Oda → gerçek yansıma veren ayna: konum, yön (1: +z'ye bakar), en, boy, alt kot
-const AYNA: Record<string, { k: readonly [number, number, number]; w: number; h: number; y: number }> = { 'A-banyo': { k: p(215, 736.5, -.208, 0), w: .912, h: .8, y: 1.12 }, 'B-banyo': { k: p(197, 1100, .208, Math.PI), w: .912, h: .8, y: 1.12 }, 'B-yatak': { k: p(440, 1183, .168, Math.PI), w: .6, h: .9, y: 1 } };
+const AYNA: Record<string, { k: readonly [number, number, number]; w: number; h: number; y: number }> = { 'A-banyo': { k: p(258, 409, -.208, 0), w: .61, h: .8, y: 1.12 }, 'B-banyo': { k: p(236, 951, .208, Math.PI), w: .61, h: .8, y: 1.12 }, 'B-yatak': { k: p(800, 796, .027, 0), w: .7, h: 1, y: 1.05 } };
 export function Aynalar() {
   const { oda, yuruKat, mod, kalite, mobilya } = useS() , a = mod === 'yuru' && oda && kalite !== 'dusuk' && (oda !== 'B-yatak' || mobilya) ? AYNA[oda] : undefined;
   const r = useMemo(() => { if (!a) return null; const n = kalite === 'yuksek' ? 1024 : 640, m = new Reflector(new THREE.PlaneGeometry(a.w - .01, a.h - .01), { textureWidth: n, textureHeight: Math.round(n * a.h / a.w), color: 0x7b7f80, multisample: 2, clipBias: .002 }); m.position.set(a.k[0], katKot(yuruKat) + a.y + a.h / 2, a.k[1]); m.rotation.y = a.k[2]; return m; }, [a, yuruKat, kalite]);

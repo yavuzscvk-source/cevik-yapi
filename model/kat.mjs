@@ -17,14 +17,8 @@ export const plakaDelikli = sub(plaka, delik, lift);
 const icinde = (x, z, m) => m.some(poly => inside([x, z], poly[0]) && !poly.slice(1).some(h => inside([x, z], h)));
 export const odaBul = (x, z) => odalar.find(o => icinde(x, z, o.net)) || balkonlar.find(b => inside([x, z], b.p));
 export const eksen = r => { const e = [0, 1].map(i => [r[i + 1][0] - r[i][0], r[i + 1][1] - r[i][1]]), L = e.map(a => Math.hypot(...a)), k = L[0] >= L[1] ? 0 : 1; return { c: [(r[0][0] + r[2][0]) / 2, (r[0][1] + r[2][1]) / 2], u: e[k].map(a => a / L[k]), w: L[k], t: L[1 - k] }; };
-const cephe = (x, z, nx, nz) => {
-  if (balkonlar.some(b => inside([x, z], b.dis))) return 'cephe_ahsap';
-  if (x < -5.4 && z > -1.9 && z < 0) return 'cephe_koyu';               // merdiven çekirdeği
-  if (nz < -.9 && z < -8.3 && x > -2.9 && x < -1.5) return 'cephe_koyu'; // kuzey pencere arası
-  if (nx < -.9 && z > 1 && z < 2.55 && x < -6.5) return 'cephe_koyu';
-  return 'cephe';
-};
-const DUVAR = { parke: 'boya', seramik: 'boya', islak: 'seramik_duvar', hol: 'boya_hol', kabin: 'metal_kabin' }, ZEMIN = { parke: 'parke', seramik: 'seramik', islak: 'seramik_koyu', hol: 'granit', kabin: 'granit' };
+const cephe = () => 'cephe'; // bütün cephe beyaz
+const DUVAR = { parke: 'boya', salon: 'boya', saft: 'boya_hol', seramik: 'boya', islak: 'seramik_duvar', hol: 'boya_hol', kabin: 'metal_kabin' }, ZEMIN = { parke: 'parke', salon: 'seramik', saft: 'granit', seramik: 'seramik', islak: 'seramik_koyu', hol: 'granit', kabin: 'granit' };
 const sinif = (y0, y1, ic) => (x, z, nx, nz) => {
   const b = ic && bosluk.find(b => inside([x, z], b.r)); if (b) return [{ k: 'shell|' + (b.tip === 'pencere' ? 'boya' : 'boya'), y0: b.y0, y1: b.y1 }];
   const o = odalar.find(o => icinde(x, z, o.net));
@@ -39,7 +33,7 @@ function dograma(G, b) {
   o.box(F, w, f, d, 0, b.y0, 0, .004).box(F, w, f, d, 0, b.y1 - f, 0, .004).box(F, f, h, d, -w / 2 + f / 2, b.y0, 0, .004).box(F, f, h, d, w / 2 - f / 2, b.y0, 0, .004);
   const cam = (x, ww, z = 0) => { const g = new THREE.PlaneGeometry(ww, h - 2 * f); G.add('cam|cam', g, o.m.clone().multiply(new THREE.Matrix4().makeTranslation(x, b.y0 + h / 2, z))); };
   if (b.tip === 'surme') { // bir kanat sabit, diğeri açık (üst üste)
-    const k = w / 2 + .03, yon = b.daire === 'A' ? -1 : 1, x = yon * (w / 4 - .01); b.sabit = yon;
+    const k = w / 2 + .03, yon = b.sabit, x = yon * (w / 4 - .01);
     for (const [z, x1] of [[-.018, x], [.018, x + yon * -.05]]) { for (const s of [-1, 1]) o.box(F, .05, h - .1, .03, x1 + s * (k / 2 - .025), .05, z, .004); o.box(F, k, .05, .03, x1, .05, z, .004).box(F, k, .05, .03, x1, b.y1 - .1, z, .004); cam(x1, k - .1, z); }
     return;
   }
@@ -59,11 +53,15 @@ function korkuluk(G, dz) { // cam korkuluk
     const [a, b] = [dz[i], dz[i + 1]], dx = b[0] - a[0], d = b[1] - a[1], L = Math.hypot(dx, d), o = new Obj(G, 'shell', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -Math.atan2(d, dx) * 180 / Math.PI, true);
     o.box('dograma', L + .04, .1, .05, 0, 0, 0, .004).box('dograma', L + .04, .035, .055, 0, 1.075, 0, .008);
     G.add('cam|cam_korkuluk', new THREE.PlaneGeometry(L - .02, .96), o.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, .59, 0)));
+    // cam panel birleşimleri: paslanmaz kelepçe ve dikme pabucu (temsilî)
+    const n = Math.max(1, Math.round(L / 1.15)); for (let j = 0; j <= n; j++) { const x = Math.max(-L / 2 + .05, Math.min(L / 2 - .05, -L / 2 + L * j / n));  for (const y of [.108, .995]) o.box('dograma', .04, .045, .036, x, y, 0, 0); }
+    o.box('metal', L, .012, .058, 0, .098, 0, 0); for (let j = 0; j < Math.round(L / .6); j++) o.cyl('metal', .012, .003, -L / 2 + .3 + j * L / Math.max(1, Math.round(L / .6)), .05, .026, .012, 6, Math.PI / 2);
   }
 }
-const ic = (dz, d) => dz; // korkuluk dış kenardan 7 cm içeride
-const balKenar = b => { const p = b.dis.slice(1, -1), c = [b.dis[0], b.dis.at(-1)]; const mrk = [b.dis.reduce((s, q) => s + q[0], 0) / b.dis.length, b.dis.reduce((s, q) => s + q[1], 0) / b.dis.length]; return [c[0], ...p, c[1]].map(q => { const v = [mrk[0] - q[0], mrk[1] - q[1]], L = Math.hypot(...v); return [q[0] + v[0] / L * .09, q[1] + v[1] / L * .09]; }); };
-export const korkulukHat = balkonlar.map(b => b.id === 'A-balkon' ? balKenar(b) : [b.dis[1], b.dis[2], b.dis[3], b.dis[0]].map(([x, z], i) => [x + (i < 2 ? -.07 : .07), z + (i === 1 || i === 2 ? -.07 : 0)]));
+// korkuluk hattı: balkonun dış hattı, 5 cm içeride (10 cm parapetin ortası)
+const iceri = (p, d) => { const u = p.slice(1).map((b, i) => { const x = b[0] - p[i][0], z = b[1] - p[i][1], L = Math.hypot(x, z); return [x / L, z / L]; }), y = p.reduce((t, a, i) => { const b = p[(i + 1) % p.length]; return t + a[0] * b[1] - b[0] * a[1]; }, 0) > 0 ? 1 : -1;
+  return p.map((q, i) => { const a = u[Math.max(0, i - 1)], b = u[Math.min(u.length - 1, i)], n = [-(a[1] + b[1]) * y, (a[0] + b[0]) * y], L = Math.hypot(...n), k = d / ((n[0] * -a[1] * y + n[1] * a[0] * y) / L); return [q[0] + n[0] / L * k, q[1] + n[1] / L * k]; }); };
+export const korkulukHat = balkonlar.map(b => iceri(b.id === 'B-balkon2' ? b.dis.slice(0, -1) : b.dis, .05));
 
 export function merdiven(G, layer, kot, yuk) { // kot: başlangıç, yuk: çıkılan yükseklik
   const h = yuk / 17;
@@ -88,7 +86,9 @@ export function kat() {
   for (const r of sub(plaka, delik)) for (const g of r.slice(1)) G.yan([[g]], () => [{ k: 'shell|boya_hol', y0: -D, y1: 0 }]);
   G.flat('shell|cephe_alt', sub(plaka, zarf), -D, -1);
   korkulukHat.forEach(k => korkuluk(G, k));
-  for (const [x, z] of [[845, 760], [145, 1500]]) new Obj(G, 'tavan', x, z).cyl('beyaz', .13, .04, 0, H - .04, 0, .13, 20).cyl('isik', .11, .01, 0, H - .048, 0, .11, 20);
+  // yağmur iniş boruları: cephenin iç köşelerinde, kat silmesinden silmesine; kelepçeli (temsilî)
+  for (const [x, z, a, b] of [[.83, -6.32, .075, -.075], [-.97, 3.53, -.075, .075]]) { const o = new Obj(G, 'shell', x + a, z + b, 0, true); o.cyl('beyaz', .045, 3, 0, -D, 0, .045, 12).cyl('beyaz', .056, .07, 0, 1.2, 0, .056, 12); for (const y of [.35, 2.05]) o.cyl('metal', .05, .03, 0, y, 0, .05, 10).box('metal', .1, .02, .1, -a * .6, y + .005, -b * .6, 0); }
+  for (const [x, z] of [[1195, 420], [130, 1440], [390, 1440], [1012, 850]]) new Obj(G, 'tavan', x, z).cyl('beyaz', .13, .04, 0, H - .04, 0, .13, 20).cyl('isik', .11, .01, 0, H - .048, 0, .11, 20);
   sabit(G); mobilya(G); detay(G, { kapilar, eksen, odaBul, icinde, duvar });
   return G;
 }
@@ -98,7 +98,7 @@ export function plan2D() {
   const engel = sub(zarf, ...odalar.map(o => o.net), ...kapilar.filter(k => k.tip !== 'asansor').map(k => close(kapsa(k.r, .01))));
   const rk = a => a.map(([x0, z0, x1, z1]) => y2(mp([[x0, z0], [x1, z0], [x1, z1], [x0, z1]])));
   return {
-    odalar: [...odalar, ...balkonlar].map(o => ({ id: o.id, daire: o.daire, ad: o.ad, etiket: o.etiket ?? null, olculen: +o.alan.toFixed(2), p: y2(o.p) })),
+    odalar: [...odalar.filter(o => o.tip !== 'saft'), ...balkonlar].map(o => ({ id: o.id, daire: o.daire, ad: o.ad, etiket: o.etiket ?? null, olculen: +o.alan.toFixed(2), p: y2(o.p) })),
     duvar: my(duvar), engel: my(engel), plaka: my(plaka),
     kapilar: kapilar.map(k => { const e = eksen(k.r); return { id: k.id, tip: k.tip, y: k.y1, r: y2(k.r), c: e.c, u: e.u, w: e.w, t: e.t, mentese: k.mentese, ac: k.ac, sabit: k.sabit }; }),
     pencereler: pencereler.map(k => y2(k.r)), korkuluk: korkulukHat.map(y2), basamak: basamak.map(y2), basamakIc: y2(P.MERDIVEN.ic.map(P.m)), delik: y2(mp(P.MERDIVEN.delik)),

@@ -7,8 +7,8 @@
     "telefon": ""
   },
   "tipler": {
-    "A": { "ad": "2+1", "oda": "2 yatak odası, salon-mutfak", "net": 55.1, "balkon": 6.8, "brut": null, "cephe": "Balkon doğuya bakar" },
-    "B": { "ad": "1+1", "oda": "1 yatak odası, salon-mutfak", "net": 42.3, "balkon": 6.25, "brut": null, "cephe": "Balkon güneye bakar" }
+    "A": { "ad": "2+1", "oda": "2 yatak odası, salon-mutfak", "net": 51, "balkon": 7.33, "brut": 67, "cephe": "Balkon doğuya bakar" },
+    "B": { "ad": "1+1", "oda": "1 yatak odası, salon-mutfak", "net": 37, "balkon": 9.99, "brut": 54, "cephe": "Salon balkonu güneye, yatak odası balkonu doğuya bakar" }
   },
   "daireler": [
     { "kod": "1A", "kat": 1, "tip": "A", "durum": "satilik", "fiyat": null },

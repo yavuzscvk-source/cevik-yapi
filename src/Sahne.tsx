@@ -9,23 +9,29 @@ import { bitkiler } from './bitki';
 import { makiler, oku, type Maki } from './maki';
 import { Hava } from './Hava';
 import Deniz from './Deniz';
-import { arabalar, kayalar, pencereler } from './cevreDetay';
-import { katKot, plan, type Kapi, type P2 } from './veri';
+import { kayalar, otlar, pencereler } from './cevreDetay';
+import { araclar } from './araba';
+import { katKot, plan, px, type Kapi, type P2 } from './veri';
 import { Yuru } from './Yuru';
 import Dongu from './Dongu';
 import { Aynalar } from './Ayna';
+import { useLogo } from './tabela';
+import Bahce from './Bahce';
+import { EVRE } from './gelen';
+import { gizleGuncelle } from './gizle';
+import Efekt, { efekt } from './Efekt';
 
 type Parca = { kt: string; ad: string; g: THREE.BufferGeometry; m: THREE.Matrix4 };
 function useParca(ad: string): Parca[] {
-  const { scene } = useGLTF(`./model/${ad}.glb`, false, false);
+  const { scene } = useGLTF(`./model/${ad}.glb`, false, true);
   return useMemo(() => { const l: Parca[] = []; scene.updateMatrixWorld(true); scene.traverse(o => { const q = o as THREE.Mesh; if (!q.isMesh) return; const [kt, a] = (q.name || q.parent!.name).replace(/_\d+$/, '').split('|'); l.push({ kt, ad: a, g: q.geometry, m: q.matrixWorld.clone() }); }); return l; }, [scene]);
 }
 // geniş ve pahalı zeminler en son çizilir: önleri kapalı pikseller boyanmaz
-const ZEMINLER = ['arazi', 'asfalt', 'toprak', 'kilit', 'cim', 'beton_yol'];
+const ZEMINLER = ['arazi', 'asfalt', 'bordur', 'toprak', 'kilit', 'cim', 'beton_yol', 'avlu', 'kaldirim'];
 const GOLGESIZ = ['cam', 'cam_korkuluk', 'perde', 'isik', 'cizgi'];
 function kur(l: Parca[], y = 0, golge = true) {
   const g = new THREE.Group(); g.position.y = y;
-  for (const p of l) { const q = new THREE.Mesh(p.g, malzeme(p.ad)); q.matrixAutoUpdate = false; q.matrix.copy(p.m); q.userData.kt = p.kt; q.castShadow = golge && !GOLGESIZ.includes(p.ad); q.receiveShadow = !p.ad.startsWith('cam_k') && p.ad !== 'cam'; if (p.ad.startsWith('cam') && p.ad.length !== 8) q.renderOrder = 2; g.add(q); }
+  for (const p of l) { const q = new THREE.Mesh(p.g, malzeme(p.ad)); q.matrixAutoUpdate = false; q.matrix.copy(p.m); q.userData.kt = p.kt; q.userData.ad = p.ad; q.castShadow = golge && !GOLGESIZ.includes(p.ad) && !/@[1-9]/.test(p.ad); q.receiveShadow = !p.ad.startsWith('cam_k') && p.ad !== 'cam'; if (p.ad.startsWith('cam') && p.ad.length !== 8) q.renderOrder = 2; g.add(q); }
   return g;
 }
 const golgeYenile = (gl: THREE.WebGLRenderer) => { gl.shadowMap.needsUpdate = true; };
@@ -42,7 +48,7 @@ function Katlar() {
     const kes = mod === 'dis' && !!secili, gor = kes ? HEP.filter(k => k <= secili!) : HEP, komsu = icte ? HEP.filter(k => Math.abs(k - yuruKat) <= 1) : gor;
     for (const c of g.children as Orn[]) { const { kt, ad } = c.userData.p; let l = gor;
       if (kt === 'kesit') l = kes ? [secili!] : []; else if (kt === 'tavan') l = (icte ? komsu : gor).filter(k => !kes || k < secili!); else if (kt === 'merdiven') l = komsu.filter(k => k < 5 && (!kes || k < secili!));
-      else if (kt === 'sabit') l = mod === 'yuru' ? (yuruKat ? [yuruKat] : []) : kes ? [secili!] : kalite === 'yuksek' ? HEP : []; else if (IC.has(ad)) l = !icte && mod === 'dis' && !kes && kalite !== 'yuksek' && ['supurgelik', 'kasa', 'metal_kabin'].includes(ad) ? [] : komsu;
+      else if (kt === 'sabit') l = mod === 'yuru' ? (yuruKat ? [yuruKat] : []) : kes ? [secili!] : kalite === 'yuksek' ? HEP : []; else if (IC.has(ad)) l = !icte && mod === 'dis' && !kes && kalite !== 'yuksek' && (['supurgelik', 'kasa', 'metal_kabin'].includes(ad) || (kalite === 'dusuk' && ['seramik_duvar', 'boya_hol', 'granit', 'seramik_koyu'].includes(ad))) ? [] : komsu;
       yerlestir(c, l); }
     golgeYenile(gl);
   }, [g, secili, mod, yuruKat, kalite, icte, gl]);
@@ -50,26 +56,26 @@ function Katlar() {
 }
 function Mobilyalar() {
   const mob = useParca('mobilya'), gl = useThree(s => s.gl), { kat: secili, mod, yuruKat, mobilya, kalite } = useS(), g = useMemo(() => ornek(mob), [mob]);
-  useEffect(() => { ISIK.dolu.value = mobilya ? 1 : 0; const l = !mobilya ? [] : mod === 'yuru' ? (yuruKat ? [yuruKat] : []) : secili ? [secili] : kalite === 'yuksek' ? HEP : []; (g.children as Orn[]).forEach(c => yerlestir(c, l)); golgeYenile(gl); }, [g, secili, mod, yuruKat, mobilya, kalite, gl]);
+  useEffect(() => { ISIK.dolu.value = mobilya ? 1 : 0; const l = !mobilya ? [] : mod === 'yuru' ? (yuruKat ? [yuruKat] : []) : secili ? [secili] : kalite === 'yuksek' ? HEP : []; const dis = !mobilya ? [] : mod === 'dis' && secili ? HEP.filter(k => k <= secili) : HEP; (g.children as Orn[]).forEach(c => yerlestir(c, c.userData.p.kt === 'bmob' ? dis : l)); golgeYenile(gl); }, [g, secili, mod, yuruKat, mobilya, kalite, gl]);
   useEffect(() => () => { ISIK.dolu.value = 0; }, []);
   return <primitive object={g} />;
 }
 function Zemin() {
   const z = useParca('zemin'), g = useMemo(() => kur(z), [z]);
-  const t = useMemo(() => { const c = document.createElement('canvas'); c.width = 1294; c.height = 210; const x = new THREE.CanvasTexture(c), i = new Image(); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; i.onload = () => { c.getContext('2d')!.drawImage(i, 0, 0, 1294, 210); x.needsUpdate = true; }; i.src = './logo.svg'; return x; }, []);
+  const t = useLogo();
   // çekirdeğin kuzey duvarı (yola bakar) ve kuzey cephede dikey tabela yerine alın yazısı
-  return <><primitive object={g} /><mesh position={[-.12, 1.66, -2.872]} rotation-y={Math.PI}><planeGeometry args={[1.72, .2791]} /><meshBasicMaterial map={t} transparent polygonOffset polygonOffsetFactor={-2} /></mesh></>;
+  return <><primitive object={g} /><mesh position={[-.28, 1.66, px(0, 535)[1] - .015]} rotation-y={Math.PI}><planeGeometry args={[1.72, .2791]} /><meshBasicMaterial map={t} transparent polygonOffset polygonOffsetFactor={-2} /></mesh></>;
 }
 const _tb = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(), tavanBake = (g: THREE.BufferGeometry) => { if (!_tb.has(g)) _tb.set(g, sabitBake(g.clone(), .13, .6)); return _tb.get(g)!; };
 function Cati() { const c = useParca('cati').map(p => (p.ad === 'tavan' ? { ...p, g: tavanBake(p.g) } : p)), { kat, mod } = useS(), gl = useThree(s => s.gl), g = useMemo(() => kur(c, katKot(5)), [c.length]); useEffect(() => { g.visible = !(mod === 'dis' && kat); golgeYenile(gl); }, [g, kat, mod, gl]); return <primitive object={g} />; }
 function Cevre() {
   const c = useParca('cevre'), gl = useThree(s => s.gl), kalite = useS(s => s.kalite), g = useMemo(() => { const q = kur(c, 0, true); q.children.forEach(m => { const a = (m as THREE.Mesh).material as THREE.Material; if (ZEMINLER.includes(a.name)) { m.castShadow = false; m.renderOrder = a.name === 'arazi' ? 3 : 2; } }); return q; }, [c]);
-  const b = useMemo(() => bitkiler(), []), a = useMemo(() => arabalar(), []), [cam, setCam] = useState<THREE.Group | null>(null), [mk, setMk] = useState<Maki[] | null>(null), mg = useMemo(() => mk && makiler(mk), [mk]), k = useMemo(() => mk && kayalar(mk), [mk]);
-  useEffect(() => { fetch('./model/cam.bin').then(r => r.arrayBuffer()).then(v => setCam(pencereler(new Float32Array(v)))); fetch('./model/maki.bin').then(r => r.arrayBuffer()).then(v => setMk(oku(v))); }, []);
+  const b = useMemo(() => bitkiler(), []), ar = useGLTF('./model/araba.glb', false, true).scene, a = useMemo(() => araclar(ar), [ar]), [cam, setCam] = useState<THREE.Group | null>(null), [mk, setMk] = useState<Maki[] | null>(null), [ot, setOt] = useState<THREE.Group | null>(null), mg = useMemo(() => mk && makiler(mk), [mk]), k = useMemo(() => mk && kayalar(mk), [mk]);
+  useEffect(() => { fetch('./model/cam.bin').then(r => r.arrayBuffer()).then(v => setCam(pencereler(new Float32Array(v)))); fetch('./model/ot.bin').then(r => r.arrayBuffer()).then(v => setOt(otlar(new Float32Array(v)))); fetch('./model/maki.bin').then(r => r.arrayBuffer()).then(v => setMk(oku(v))); }, []);
   useEffect(() => { mg?.children.forEach(m => { const q = m as THREE.Mesh, o = kalite === 'yuksek' ? 1 : kalite === 'orta' ? .85 : .55; if (q.userData.golge) q.visible = kalite !== 'dusuk'; if (q.userData.uzak) (q.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.floor(q.userData.tam * o); }); }, [mg, kalite]);
-  useFrame(() => { if (kalite !== 'dusuk') a.yurut(ISIK.t.value); });
-  useEffect(() => { b.children.forEach(m => { const i = m as THREE.InstancedMesh; if (i.userData.cim) i.visible = kalite !== 'dusuk'; }); golgeYenile(gl); }, [b, g, kalite, gl]);
-  return <><primitive object={g} /><primitive object={b} /><primitive object={a.im} />{mg && <primitive object={mg} />}{k && kalite !== 'dusuk' && <primitive object={k} />}{cam && <primitive object={cam} />}</>;
+  useFrame((q, dt) => { a.yurut(ISIK.t.value, q.camera.position); gizleGuncelle(q.camera, dt); });
+  useEffect(() => { b.children.forEach(m => { const i = m as THREE.InstancedMesh; if (i.userData.cim) { i.visible = kalite !== 'dusuk'; i.count = Math.floor(i.userData.tam * (kalite === 'yuksek' ? 1 : .6)); } }); ot?.children.forEach(m => { const i = m as THREE.InstancedMesh; if (i.userData.ot) i.count = Math.floor(i.userData.tam * (kalite === 'yuksek' ? 1 : .55)); }); g.children.forEach(m => { const a = m.userData.ad as string; if (a === 'komsu@20') m.visible = kalite === 'yuksek'; }); golgeYenile(gl); }, [b, g, ot, kalite, gl]);
+  return <><primitive object={g} /><primitive object={b} /><primitive object={a.grup} />{mg && <primitive object={mg} />}{k && kalite !== 'dusuk' && <primitive object={k} />}{ot && kalite !== 'dusuk' && <primitive object={ot} />}{cam && <primitive object={cam} />}</>;
 }
 // Çokgen kenarı boyunca düz bant
 function serit(p: P2[], w = .09) {
@@ -98,13 +104,13 @@ function KapiK({ k, kat }: { k: Kapi; kat: number }) {
 }
 // Son katta merdiven boşluğunun üst kat yönündeki kenarına korkuluk
 function SonKorkuluk() {
-  const g = useMemo(() => { const x = (281 - 470) / 66.5, a = (836 - 1010) / 66.5, b = (910 - 1010) / 66.5, l: THREE.BufferGeometry[] = [], el = new THREE.BoxGeometry(.05, .04, b - a); el.translate(x, .95, (a + b) / 2); l.push(el); for (let i = 0; i <= 9; i++) { const c = new THREE.CylinderGeometry(.009, .009, .94, 6); c.translate(x, .47, a + .02 + (b - a - .04) * i / 9); l.push(c); } return l.map(q => sabitBake(q, .25, .4)); }, []);
+  const g = useMemo(() => { const [x, a] = px(358, 556), b = px(0, 674)[1], l: THREE.BufferGeometry[] = [], el = new THREE.BoxGeometry(.05, .04, b - a); el.translate(x, .95, (a + b) / 2); l.push(el); for (let i = 0; i <= 9; i++) { const c = new THREE.CylinderGeometry(.009, .009, .94, 6); c.translate(x, .47, a + .02 + (b - a - .04) * i / 9); l.push(c); } return l.map(q => sabitBake(q, .25, .4)); }, []);
   return <group position-y={katKot(5)}>{g.map((q, i) => <mesh key={i} geometry={q} material={malzeme('celik_koyu')} castShadow />)}</group>;
 }
 // Asansör yanında kat numarası
 function KatYazi() {
   const { mod, yuruKat: k } = useS(), t = useMemo(() => { if (!k) return null; const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d')!; x.fillStyle = '#e04a29'; x.fillRect(188, 176, 34, 34); x.fillStyle = '#16191b'; x.font = '600 230px "Hanken Grotesk",system-ui'; x.textBaseline = 'alphabetic'; x.fillText(String(k), 34, 210); const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; q.anisotropy = 8; return q; }, [k]);
-  if (mod !== 'yuru' || !t) return null; return <mesh position={[(380 - 470) / 66.5 - .004, katKot(k) + 1.72, (862 - 1010) / 66.5]} rotation-y={-Math.PI / 2}><planeGeometry args={[.42, .42]} /><meshStandardMaterial map={t} transparent roughness={.8} emissive="#fff" emissiveIntensity={0} polygonOffset polygonOffsetFactor={-2} /></mesh>;
+  if (mod !== 'yuru' || !t) return null; return <mesh position={[px(505, 0)[0] - .004, katKot(k) + 1.72, px(0, 588)[1]]} rotation-y={-Math.PI / 2}><planeGeometry args={[.42, .42]} /><meshStandardMaterial map={t} transparent roughness={.8} emissive="#fff" emissiveIntensity={0} polygonOffset polygonOffsetFactor={-2} /></mesh>;
 }
 function Kapilar() { const { mod, kat, yuruKat } = useS(), k = mod === 'yuru' ? yuruKat : kat; if (!k) return null; return <>{plan.kapilar.filter(q => q.ac).map(q => <KapiK key={q.id + k} k={q} kat={k} />)}</>; }
 
@@ -116,26 +122,27 @@ function DisKamera() {
     else if (kamera.tip === 'ust') k.setLookAt(.1, 62 * u, 12, 0, 6, 0, true);
     else k.setLookAt(29 * u, 14.5 * u, -15 * u, dar < .8 ? 0 : -1, dar < .8 ? 6 : 8, 0, kamera.n > 0);
   }, [mod, kamera, kat, daire, size.width > size.height]); // eslint-disable-line
+  useEffect(() => { if (location.hash === '#test') Object.assign(window, { __cc: c.current, __evre: EVRE }); }, []);
   useFrame((_, d) => { if (donus && mod === 'dis') c.current.rotate(d * .11, 0, false); });
   return <CameraControls ref={c} enabled={mod === 'dis'} makeDefault={false} smoothTime={.55} draggingSmoothTime={.12} dollySpeed={.7} />;
 }
 // Bütün gölgelendiriciler ve dokular ekran açılmadan hazırlanır; içeri girince takılma olmaz.
 function Hazir() {
   const { gl, scene, camera } = useThree(), { progress, active } = useProgress();
-  useEffect(() => { if (active || progress < 100) return; const t = setTimeout(async () => { scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; for (const d of [m?.map, m?.normalMap]) if (d && (d.image as HTMLImageElement)?.width) gl.initTexture(d); }); try { await Promise.race([gl.compileAsync(scene, camera), new Promise(r => setTimeout(r, 9000))]); } catch { /* derleme ilk çizimde olur */ } useS.getState().set({ hazir: true }); }, 60); return () => clearTimeout(t); }, [active, progress, gl, scene, camera]);
+  useEffect(() => { if (active || progress < 100) return; const t = setTimeout(async () => { scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; for (const d of [m?.map, m?.normalMap]) if (d && (d.image as HTMLImageElement)?.width) gl.initTexture(d); }); try { const once = gl.getRenderTarget(); gl.setRenderTarget(efekt.rt); const der = gl.compileAsync(scene, camera); gl.setRenderTarget(once); await Promise.race([der, new Promise(r => setTimeout(r, 9000))]); } catch { /* derleme ilk çizimde olur */ } useS.getState().set({ hazir: true }); }, 60); return () => clearTimeout(t); }, [active, progress, gl, scene, camera]);
   return null;
 }
-// three `alpha: false` verilse bile saydam tuval açıyor; yaprak kenarlarından sayfanın zemini sızmasın diye bağlam burada opak açılır
+// three `alpha: false` verilse bile saydam tuval açıyor; yaprak kenarlarından sayfanın zemini sızmasın diye bağlam burada opak açılır. Kenar yumuşatma Efekt.tsx içindeki 4x MSAA hedefte.
 const opak = (p: { canvas: unknown }) => {
-  const canvas = p.canvas as HTMLCanvasElement, context = canvas.getContext('webgl2', { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance' }) as WebGL2RenderingContext;
-  return Object.assign(new THREE.WebGLRenderer({ canvas, context, antialias: true, powerPreference: 'high-performance' }), { toneMapping: THREE.ACESFilmicToneMapping });
+  const canvas = p.canvas as HTMLCanvasElement, context = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }) as WebGL2RenderingContext;
+  return Object.assign(new THREE.WebGLRenderer({ canvas, context, antialias: false, powerPreference: 'high-performance' }), { toneMapping: THREE.ACESFilmicToneMapping });
 };
 export default function Sahne() {
   return <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop="never" gl={opak} camera={{ fov: 42, near: .12, far: 60000, position: [26, 16, -21] }} style={{ touchAction: 'none' }}>
     <Dongu /><Hava /><DisKamera /><Aynalar /><Deniz /><Secim /><Kapilar /><Yuru />
-    <Suspense fallback={null}><Katlar /><Zemin /><Cati /><SonKorkuluk /></Suspense>
+    <Suspense fallback={null}><Katlar /><Zemin /><Bahce /><Cati /><SonKorkuluk /></Suspense>
     <Suspense fallback={null}><Cevre /></Suspense>
     <Suspense fallback={null}><Mobilyalar /></Suspense>
-    <KatYazi /><Hazir />
+    <KatYazi /><Hazir /><Efekt />
   </Canvas>;
 }
