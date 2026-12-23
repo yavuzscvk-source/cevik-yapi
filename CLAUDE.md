@@ -10,6 +10,7 @@ Susanoğlu (Silifke/Mersin) 5 kat, 10 daire (5×2+1, 5×1+1) binanın tarayıcı
 - `public/veri/daireler.json`: satış verisi (kullanıcının düzenleyeceği tek dosya).
 - `uygulama/`: çevrimdışı çalışma (`sw.js` şablon, `sw.mjs` derleme sonunda dosya tablosunu doldurur → `out/sw.js`); `public/manifest.webmanifest`, `public/simge-*.png`. Kayıt `app/Istemci.tsx` içinde.
 - `.github/workflows/yayin.yml`: PR'da test + derleme, `main`'de GitHub Pages yayını (`TABAN` alt klasörü ile).
+- `android/`, `ios/`, `capacitor.config.json`: indirilebilir telefon uygulaması (Capacitor, Node 24). `npm run mobil` siteyi `MOBIL=1` ile derleyip iki projeye kopyalar. `.github/workflows/uygulama.yml`: Android APK'sı `uygulama` sürümüne yüklenir (`deneme.keystore` herkese açık deneme anahtarıdır, Play Store için kullanılmaz); iPhone için `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` gizli değişkenleri girilince TestFlight'a gider.
 - `vite.config.mjs` + `onizleme/`: aynı kaynağın claude.ai önizleme derlemesi (`onizleme-cikti/`).
 
 ## Kurallar
