@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ISIK, doku, isikYama, sabitBake } from './malzeme';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { plan } from './veri';
 import { GIZLE } from './gizle';
 import type { Maki } from './maki';
@@ -43,9 +44,12 @@ export function arabaGeo() {
 }
 
 const tasMal = () => isikYama(new THREE.MeshStandardMaterial({ color: '#fff6e6', map: doku('kirec'), normalMap: doku('kirec_n', false), roughness: 1, envMapIntensity: .2 }), 2.9);
-function tasGeo() {
-  const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { P.fromBufferAttribute(p, i); const k = .72 + .38 * Math.abs(Math.sin(P.x * 3.1 + P.y * 2.3) * Math.cos(P.z * 2.7 + P.x)); p.setXYZ(i, P.x * k, P.y * k * .62, P.z * k); } g.computeVertexNormals();
-  const b = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) { const v = Math.sqrt(.42 + .4 * Math.max(0, p.getY(i))); b.set([v, .1, v, .1], i * 4); } g.setAttribute('_bake', new THREE.BufferAttribute(b, 4)); g.deleteAttribute('uv'); const u = new Float32Array(p.count * 2); g.setAttribute('uv', new THREE.BufferAttribute(u, 2));
+// Kaya: rastgele düzlemlerle yontulmuş küre (kırık yüzler, yuvarlanmış kenarlar)
+function tasGeo(ay = 1, tohum = 3) {
+  const r = sira(tohum), yuz = Array.from({ length: 13 }, () => { const a = r() * 6.28, y = r() * 1.7 - .7, w = Math.sqrt(Math.max(0, 1 - y * y)); return [Math.cos(a) * w, y, Math.sin(a) * w, .62 + r() * .26]; });
+  let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, ay); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-4); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { P.fromBufferAttribute(p, i).normalize(); let k = 1.02; for (const [a, b, c, d] of yuz) { const t = P.x * a + P.y * b + P.z * c; if (t > .05) k = Math.min(k, d / t); } k *= 1 + .05 * Math.sin(P.x * 9 + P.z * 7) * Math.cos(P.y * 8); p.setXYZ(i, P.x * k * 1.08, P.y * k * .68, P.z * k); } g.computeVertexNormals();
+  const b = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) { const v = Math.sqrt(.42 + .4 * Math.max(0, p.getY(i))); b.set([v, .1, v, .1], i * 4); } g.setAttribute('_bake', new THREE.BufferAttribute(b, 4)); const u = new Float32Array(p.count * 2); g.setAttribute('uv', new THREE.BufferAttribute(u, 2));
   return g;
 }
 /** Yakın arazideki kuru ot öbekleri ve taşlar (ot.bin: x, y, z, ölçek, tür) */

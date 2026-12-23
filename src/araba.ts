@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { ISIK, isikYama } from './malzeme';
 import { arabaGeo } from './cevreDetay';
 import { gelenYurut } from './gelen';
-import { useS } from './store';
+import { PARKLI } from './fizik';
+import { giris, useS } from './store';
 import { plan } from './veri';
 // Araçlar: 4 gövde (sedan, SUV, lüks sedan, Mercedes) x 3 ayrıntı. Kameraya yakın olan tam model, sonra sade model, çok uzakta kaba kütle.
 const TUR = ['sedan', 'suv', 'luks', 'mercedes'] as const, M4 = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), BIR = new THREE.Vector3(1, 1, 1), O = new THREE.Vector3();
@@ -48,7 +49,7 @@ export function araclar(sahne: THREE.Object3D) {
   const grup = new THREE.Group(), mal = boya(false), malY = boya(true), r = sira(31), l: Arac[] = [], renk = () => new THREE.Color(RENK[Math.floor(r() * RENK.length)]), tur = () => { const q = r(); return q < .45 ? 0 : q < .82 ? 1 : q < .92 ? 2 : 3; };
   const ek = (x: number, y: number, z: number, a: number, t = tur(), c: string | null = null, e = 0) => l.push({ x, y, z, a, e, t, r: c ? new THREE.Color(c) : renk() });
   // parselde: siyah Mercedes ve beyaz SUV; komşu bahçe yolunda iki araç; sokak boyunda park edenler
-  ek(-3.5, .012, -5.32, Math.PI / 2, 3, '#0b0c0e'); ek(2.1, .012, -5.05, -Math.PI / 2, 1, '#f4f4f2');
+  for (const [x, z, a, t, c] of PARKLI) ek(x, .012, z, a, t, c);
   for (const [x, z, a, t, c] of plan.bahceYolu.araclar as [number, number, number, number, string][]) { const Yy = plan.bahceYolu.y, h = (q: number) => { const i = Math.max(0, Yy.findIndex(v => v[0] >= q) - 1), k = (q - Yy[i][0]) / (Yy[i + 1][0] - Yy[i][0]); return Yy[i][1] + (Yy[i + 1][1] - Yy[i][1]) * k; }, on = h(z - Math.sin(a) * 1.4), ar = h(z + Math.sin(a) * 1.4); ek(x, (on + ar) / 2, z, a, t, c, Math.atan2(on - ar, 2.8)); }
   for (const [x, y, z, a, e] of plan.parkEden) ek(x, y, z, a, undefined, null, e);
   const park = l.length, akan = 16, gelen = park + akan; for (let i = 0; i < akan; i++) ek(0, 0, 0, 0); ek(0, 0, 0, 0, 0, '#f4f4f2');
@@ -63,7 +64,7 @@ export function araclar(sahne: THREE.Object3D) {
   let sonX = NaN, sonZ = 0, teker = 0;
   const yurut = (t: number, kam: THREE.Vector3) => {
     for (let i = 0; i < akan; i++) { const yon = i % 2 ? 1 : -1, n = y.length - 1; let k = (bas[i][0] + yon * t * bas[i][1] * 1.6) % n; if (k < 0) k += n; const j = Math.min(n - 1, Math.floor(k)), f = k - j, a = y[j], b = y[j + 1], L = Math.hypot(b[0] - a[0], b[2] - a[2]), ux = (b[0] - a[0]) / L, uz = (b[2] - a[2]) / L, yan = yon * (4.3 + (i % 4 > 1 ? 3.4 : 0)), q = l[park + i]; q.x = a[0] + (b[0] - a[0]) * f - uz * yan; q.y = a[1] + (b[1] - a[1]) * f + .02; q.z = a[2] + (b[2] - a[2]) * f + ux * yan; q.a = Math.atan2(-uz * yon, ux * yon); q.e = Math.atan2(b[1] - a[1], L) * yon; }
-    const g = gelenYurut(t), q0 = l[gelen]; q0.x = g.p.x; q0.y = g.p.y; q0.z = g.p.z; q0.a = g.a; q0.e = g.e; if (isFinite(sonX)) { const dx = g.p.x - sonX, dz = g.p.z - sonZ, u = Math.hypot(dx, dz); if (u < 2) teker += u * Math.sign(dx * Math.cos(g.a) - dz * Math.sin(g.a)); } sonX = g.p.x; sonZ = g.p.z;
+    const o = useS.getState(), g = gelenYurut(t, o.mod === 'yuru' && o.yuruKat === 0 ? giris : null), q0 = l[gelen]; q0.x = g.p.x; q0.y = g.p.y; q0.z = g.p.z; q0.a = g.a; q0.e = g.e; if (isFinite(sonX)) { const dx = g.p.x - sonX, dz = g.p.z - sonZ, u = Math.hypot(dx, dz); if (u < 2) teker += u * Math.sign(dx * Math.cos(g.a) - dz * Math.sin(g.a)); } sonX = g.p.x; sonZ = g.p.z;
     const kal = useS.getState().kalite, d1 = kal === 'yuksek' ? 52 : kal === 'orta' ? 40 : 9, d2 = kal === 'dusuk' ? 80 : 130; say.fill(0); let nl = 0;
     for (const c of l) { const u = Math.hypot(c.x - kam.x, c.y - kam.y, c.z - kam.z); let k = u < d1 && say[c.t] < 10 ? c.t : u < d2 && say[4 + c.t] < 30 ? 4 + c.t : 8; const m = im[k]; if (k < 4) { const d = m.geometry.attributes.aDon as THREE.InstancedBufferAttribute, v = c === q0 ? teker / AKS[TUR[c.t]][2] : 0; if (d.getX(say[k]) !== v) { d.setX(say[k], v); d.needsUpdate = true; } } M4.compose(P.set(c.x, c.y, c.z), don(c.a, c.e), BIR); m.setMatrixAt(say[k], M4); m.setColorAt(say[k]++, c.r); if (u < 70 && nl < 24) { M4.elements[13] += .02; leke.setMatrixAt(nl++, M4); } }
     im.forEach((m, k) => { m.visible = say[k] > 0; m.count = say[k]; if (say[k]) { m.instanceMatrix.needsUpdate = true; m.instanceColor!.needsUpdate = true; } }); leke.count = nl; leke.visible = nl > 0; leke.instanceMatrix.needsUpdate = true;
