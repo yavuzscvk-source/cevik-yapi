@@ -13,7 +13,7 @@ Susanoğlu (Silifke/Mersin) 5 kat, 10 daire (5×2+1, 5×1+1) binanın tarayıcı
 - `vite.config.mjs` + `onizleme/`: aynı kaynağın claude.ai önizleme derlemesi (`onizleme-cikti/`).
 
 ## Kurallar
-- Ölçü uydurma; bilinmeyen “temsilî” diye işaretlenir. Çatı yok (düz teras), zemin boş otopark, deniz manzarası son 2 katta (4. ve 5.; arayüz `daireler.json` `deniz` alanından okur).
+- Ölçü uydurma; bilinmeyen “temsilî” diye işaretlenir. Çatı yok (düz ve boş teras: güneş enerjisi, baca, anten konmaz), zemin boş otopark, deniz manzarası son 2 katta (4. ve 5.; arayüz `daireler.json` `deniz` alanından okur).
 - Performans: çizim çağrısı ≤ ~140, “orta” kalitede ≤ ~900 bin üçgen. Yeni doku eklerken `doku()` anizotropi kuralına bak (kabartma 4, zemin 6–8).
 - Netlik: hareketteyken `Dongu.tsx` basamakları, kamera durunca ekranın kendi çözünürlüğü (≤6,5 MP). Telefonda bulanıklık şikâyeti olursa önce buraya bak.
 - Isınma: `store.ts` `guc` (Serin/Dengeli/En yüksek, Görünüm menüsü, `localStorage`). Dengeli’de telefon “yüksek”e kendiliğinden çıkmaz; kamera dururken kare sayısı 24→12→2 iner. Yeni sürekli animasyon eklerken bunu bozma.
