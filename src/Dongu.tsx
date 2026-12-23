@@ -2,31 +2,40 @@
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { giris, useS, type Kalite } from './store';
-// Kare döngüsü: hareket varken tam hız, dururken 30/15 kare (pil ve ısı). Hareket halinde ölçülen kare süresine göre kalite basamağı değişir.
-const BASAMAK: [Kalite, number][] = [['dusuk', .8], ['dusuk', 1], ['orta', 1.2], ['orta', 1.5], ['yuksek', 1.5], ['yuksek', 2]];
+// Kare döngüsü. Hareket halinde cihazın kaldırdığı en yüksek basamak aranır; kamera durunca aynı sahne ekranın kendi çözünürlüğünde, 30/15 kare ile çizilir (net görüntü, düşük pil).
+const BASAMAK: [Kalite, number][] = [['dusuk', .8], ['dusuk', 1], ['orta', 1.25], ['orta', 1.6], ['orta', 2], ['yuksek', 2], ['yuksek', 2.5], ['yuksek', 3]];
 export default function Dongu() {
   const get = useThree(s => s.get);
   useEffect(() => {
-    let son = performance.now(), ciz = 0, once = 0, id = 0, top = 0, say = 0, iyi = 0, tavan = 5, kotu = 0, onceki = 0, dur = false, bekle = performance.now() + 3500;
-    const q = new URLSearchParams(location.search).get('kalite'), mobil = matchMedia('(pointer: coarse)').matches; let b = q ? { dusuk: 1, orta: 3, yuksek: 5 }[q] ?? 4 : mobil ? 3 : 4; const ilk = b; if (q) dur = true;
-    const uygula = () => { const [k, d] = BASAMAK[b]; get().setDpr(Math.min(d, Math.max(1, devicePixelRatio), b < 1 ? .8 : 9)); if (useS.getState().kalite !== k) useS.getState().set({ kalite: k }); top = say = 0; bekle = performance.now() + 1500; };
+    const ekran = Math.min(3, Math.max(1, devicePixelRatio)), alan = () => innerWidth * innerHeight, tepe = Math.max(5, BASAMAK.findIndex(([k, d]) => k === 'yuksek' && d >= ekran));
+    const q = new URLSearchParams(location.search).get('kalite'), mobil = matchMedia('(pointer: coarse)').matches;
+    let b = q ? { dusuk: 1, orta: 3, yuksek: tepe }[q] ?? 5 : mobil ? 4 : 5; const ilk = b;
+    let son = performance.now(), ciz = 0, once = 0, id = 0, top = 0, say = 0, iyi = 0, tavan = tepe, kotu = 0, onceki = 0, dur = !!q, bekle = son + 3500, kim = son, net = false, dokun = false; const K = new Float64Array(8);
+    const yuruyen = () => Math.min(BASAMAK[b][1], ekran, Math.max(1, Math.sqrt(5e6 / alan()))), duran = () => Math.min(ekran, Math.max(1, Math.sqrt(6.5e6 / alan())), yuruyen() * 1.75);
+    const uygula = () => { net = false; get().setDpr(yuruyen()); const k = BASAMAK[b][0]; if (useS.getState().kalite !== k) useS.getState().set({ kalite: k }); top = say = 0; bekle = performance.now() + 1500; };
+    const netlik = (n: boolean) => { if (net === n) return; net = n; get().setDpr(n ? duran() : yuruyen()); top = say = 0; bekle = performance.now() + 250; };
     uygula();
     if (location.hash === '#test') (window as unknown as { __r3: typeof get }).__r3 = get;
-    const canli = () => { son = performance.now(); }, olay = ['pointerdown', 'pointermove', 'wheel', 'keydown', 'keyup', 'resize'] as const; olay.forEach(e => addEventListener(e, canli, { passive: true })); const cikar = useS.subscribe(canli);
+    const canli = () => { son = performance.now(); }, bas = () => { canli(); dokun = true; }, birak = () => { canli(); dokun = false; };
+    const olay = [['pointerdown', bas], ['pointerup', birak], ['pointercancel', birak], ['pointermove', canli], ['wheel', canli], ['keydown', canli], ['keyup', canli], ['resize', () => { canli(); uygula(); }]] as const; olay.forEach(([e, f]) => addEventListener(e, f, { passive: true })); const cikar = useS.subscribe(canli);
+    // kamera oynadı mı?
+    const oynadi = () => { const c = get().camera, y = [c.position.x, c.position.y, c.position.z, c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w]; let f = 0; for (let i = 0; i < 7; i++) { f = Math.max(f, Math.abs(y[i] - K[i])); K[i] = y[i]; } return f > 4e-5; };
     const olc = (ms: number) => {
       if (dur || ms > 400) return; top += ms; if (++say < 45) return; const ort = top / say; top = say = 0;
       if (ort > 24) { // yavaş: basamak düş; iki düşüş de işe yaramazsa sınır cihazın kendisindedir (ör. pil tasarrufu)
         kotu = onceki && ort > onceki * .93 ? kotu + 1 : 0; if (kotu >= 2) { b = Math.min(ilk, b + 2); dur = true; return uygula(); }
         onceki = ort; iyi = 0; if (b > 0) { b = Math.max(0, b - (ort > 48 ? 2 : 1)); tavan = b; uygula(); }
-      } else { onceki = 0; kotu = 0; if (ort < 17.8 && b < tavan) { if (++iyi >= 4) { iyi = 0; b++; uygula(); } } else iyi = 0; }
+      } else { onceki = 0; kotu = 0; if (ort < 17.8 && b < tavan) { if (++iyi >= 3) { iyi = 0; b++; uygula(); } } else iyi = 0; }
     };
     const f = (t: number) => {
-      id = requestAnimationFrame(f); const o = useS.getState(), bos = performance.now() - son, akt = bos < 2600 || o.donus || !o.hazir || Math.abs(giris.jx) + Math.abs(giris.jy) > .01;
-      if (!akt && t - ciz < (bos > 9000 ? 62 : 30)) { once = 0; return; }
-      ciz = t; get().advance(t / 1000); if (akt && once && o.hazir && t > bekle) olc(t - once); once = akt ? t : 0;
+      id = requestAnimationFrame(f); const o = useS.getState(), an = performance.now(), bos = an - son, akt = !net && (bos < 2600 || o.donus || !o.hazir || Math.abs(giris.jx) + Math.abs(giris.jy) > .01);
+      if (t - ciz < (akt || dokun ? 10.5 : bos > 9000 ? 62 : 30)) { if (!akt) once = 0; return; } // 120 Hz ekranda 60 kare yeter
+      if (net ? dokun || an - kim < 60 : o.hazir && !o.donus && !dokun && an - kim > 320 && an > bekle - 1200 && duran() > get().viewport.dpr * 1.05) netlik(!net);
+      ciz = t; get().advance(t / 1000); if (oynadi()) { kim = performance.now(); son = kim; }
+      if (akt && once && o.hazir && t > bekle) olc(t - once); once = akt ? t : 0;
     };
     id = requestAnimationFrame(f);
-    return () => { cancelAnimationFrame(id); olay.forEach(e => removeEventListener(e, canli)); cikar(); };
+    return () => { cancelAnimationFrame(id); olay.forEach(([e, f]) => removeEventListener(e, f)); cikar(); };
   }, [get]);
   return null;
 }

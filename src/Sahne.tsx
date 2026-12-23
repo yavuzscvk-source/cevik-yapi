@@ -20,6 +20,8 @@ function useParca(ad: string): Parca[] {
   const { scene } = useGLTF(`./model/${ad}.glb`, false, false);
   return useMemo(() => { const l: Parca[] = []; scene.updateMatrixWorld(true); scene.traverse(o => { const q = o as THREE.Mesh; if (!q.isMesh) return; const [kt, a] = (q.name || q.parent!.name).replace(/_\d+$/, '').split('|'); l.push({ kt, ad: a, g: q.geometry, m: q.matrixWorld.clone() }); }); return l; }, [scene]);
 }
+// geniş ve pahalı zeminler en son çizilir: önleri kapalı pikseller boyanmaz
+const ZEMINLER = ['arazi', 'asfalt', 'toprak', 'kilit', 'cim', 'beton_yol'];
 const GOLGESIZ = ['cam', 'cam_korkuluk', 'perde', 'isik', 'cizgi'];
 function kur(l: Parca[], y = 0, golge = true) {
   const g = new THREE.Group(); g.position.y = y;
@@ -61,7 +63,7 @@ function Zemin() {
 const _tb = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(), tavanBake = (g: THREE.BufferGeometry) => { if (!_tb.has(g)) _tb.set(g, sabitBake(g.clone(), .13, .6)); return _tb.get(g)!; };
 function Cati() { const c = useParca('cati').map(p => (p.ad === 'tavan' ? { ...p, g: tavanBake(p.g) } : p)), { kat, mod } = useS(), gl = useThree(s => s.gl), g = useMemo(() => kur(c, katKot(5)), [c.length]); useEffect(() => { g.visible = !(mod === 'dis' && kat); golgeYenile(gl); }, [g, kat, mod, gl]); return <primitive object={g} />; }
 function Cevre() {
-  const c = useParca('cevre'), gl = useThree(s => s.gl), kalite = useS(s => s.kalite), g = useMemo(() => { const q = kur(c, 0, true); q.children.forEach(m => { const a = (m as THREE.Mesh).material as THREE.Material; if (['arazi', 'asfalt', 'toprak', 'kilit', 'cim', 'beton_yol'].includes(a.name)) m.castShadow = false; }); return q; }, [c]);
+  const c = useParca('cevre'), gl = useThree(s => s.gl), kalite = useS(s => s.kalite), g = useMemo(() => { const q = kur(c, 0, true); q.children.forEach(m => { const a = (m as THREE.Mesh).material as THREE.Material; if (ZEMINLER.includes(a.name)) { m.castShadow = false; m.renderOrder = a.name === 'arazi' ? 3 : 2; } }); return q; }, [c]);
   const b = useMemo(() => bitkiler(), []), a = useMemo(() => arabalar(), []), [cam, setCam] = useState<THREE.Group | null>(null), [mk, setMk] = useState<Maki[] | null>(null), mg = useMemo(() => mk && makiler(mk), [mk]), k = useMemo(() => mk && kayalar(mk), [mk]);
   useEffect(() => { fetch('./model/cam.bin').then(r => r.arrayBuffer()).then(v => setCam(pencereler(new Float32Array(v)))); fetch('./model/maki.bin').then(r => r.arrayBuffer()).then(v => setMk(oku(v))); }, []);
   useEffect(() => { mg?.children.forEach(m => { const q = m as THREE.Mesh, o = kalite === 'yuksek' ? 1 : kalite === 'orta' ? .85 : .55; if (q.userData.golge) q.visible = kalite !== 'dusuk'; if (q.userData.uzak) (q.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.floor(q.userData.tam * o); }); }, [mg, kalite]);
@@ -109,8 +111,8 @@ function Kapilar() { const { mod, kat, yuruKat } = useS(), k = mod === 'yuru' ? 
 function DisKamera() {
   const c = useRef<CameraControls>(null!), { mod, kamera, kat, daire, donus } = useS(), size = useThree(s => s.size);
   useEffect(() => {
-    if (mod !== 'dis') return; const dar = size.width / size.height, u = dar < .8 ? 1.75 : dar < 1.2 ? 1.25 : 1, k = c.current; k.minDistance = 5; k.maxDistance = 230; k.maxPolarAngle = 1.52; const dk = daire?.endsWith('A') ? 1.78 : 1.5; const o2 = size.width > 900 ? [kamera.tip === 'kat' ? -3.4 : -4.2, 0] : dar < .8 ? (kamera.tip === 'kat' ? (daire ? [.95 * dk, 5.1 * dk] : [1.6, 1.5]) : [4, 3]) : [0, 0]; k.setFocalOffset(o2[0], o2[1], 0, kamera.n > 0);
-    if (kamera.tip === 'kat' && kat) { const y = katKot(kat), tel = dar < .8, f = tel ? (daire ? dk : 1.4) : 1, [cx, cz] = daire ? (daire.endsWith('A') ? [.3, -4.4] : [-1.7, 3.8]) : [0, .2], m = tel ? 1 : .35, tx = cx * m, tz = .3 + cz * m; k.setLookAt(tx, y + 20 * f, 12.5 * f + tz, tx, y, tz, true); }
+    if (mod !== 'dis') return; const dar = size.width / size.height, u = dar < .8 ? 1.62 : dar < 1.2 ? 1.25 : size.height < 500 ? 1.14 : 1, k = c.current; k.minDistance = 5; k.maxDistance = 230; k.maxPolarAngle = 1.52; const dk = daire?.endsWith('A') ? 1.78 : 1.5; const o2 = size.width > 900 ? [kamera.tip === 'kat' ? -2.4 : -3, 0] : dar < .8 ? (kamera.tip === 'kat' ? (daire ? [0, 5.1 * dk] : [0, 1.5]) : [0, .8]) : [kamera.tip === 'kat' ? -2.2 : -1.2, 0]; k.setFocalOffset(o2[0], o2[1], 0, kamera.n > 0);
+    if (kamera.tip === 'kat' && kat) { const y = katKot(kat), tel = dar < .8, f = tel ? (daire ? dk * 1.08 : 1.85) : size.height < 500 ? 1.12 : 1, [cx, cz] = daire ? (daire.endsWith('A') ? [.3, -4.4] : [-1.7, 3.8]) : [0, .2], m = tel ? 1 : .35, tx = cx * m, tz = .3 + cz * m; k.setLookAt(tx, y + 20 * f, 12.5 * f + tz, tx, y, tz, true); }
     else if (kamera.tip === 'ust') k.setLookAt(.1, 62 * u, 12, 0, 6, 0, true);
     else k.setLookAt(29 * u, 14.5 * u, -15 * u, dar < .8 ? 0 : -1, dar < .8 ? 6 : 8, 0, kamera.n > 0);
   }, [mod, kamera, kat, daire, size.width > size.height]); // eslint-disable-line

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { useS, type Zaman } from './store';
-import { ISIK, doku, isiyan } from './malzeme';
+import { ISIK, doku, gurT, isiyan } from './malzeme';
 import { icinde, plan } from './veri';
 import gokler from './gok.json';
 
@@ -36,8 +36,9 @@ export function Hava() {
     let iptal = false; const h = zaman;
     Promise.all([resim(doku(an.gok)), hdr(h)]).then(([t, e]) => {
       if (iptal) return; const d = an.aci * Math.PI / 180, o = gokler[h].ort, ort = (o[0] + o[1] + o[2]) / 3;
-      if (!ilk.current && scene.background && !matchMedia('(prefers-reduced-motion: reduce)').matches) { gl.render(scene, camera); sonGoruntu(gl); } ilk.current = false;
-      t.mapping = THREE.EquirectangularReflectionMapping; scene.background = t; scene.environment = e; scene.backgroundRotation.set(0, d, 0); scene.environmentRotation.set(0, d, 0); scene.backgroundIntensity = an.ark; scene.environmentIntensity = an.g * .9; scene.fog = new THREE.FogExp2(an.sis, an.sisk);
+      if (!ilk.current && ISIK.gokT.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) { gl.render(scene, camera); sonGoruntu(gl); } ilk.current = false;
+      scene.environment = e; scene.environmentRotation.set(0, d, 0); const eski = ISIK.gokT.value; if (eski && eski !== t) setTimeout(() => { if (ISIK.gokT.value !== eski) eski.dispose(); }, 400); // görünmeyen gökyüzü ekran kartında yer tutmaz
+      scene.environmentIntensity = an.g * .9; scene.fog = new THREE.FogExp2(an.sis, an.sisk);
       ISIK.ak.value = an.ak; ISIK.gok.value.setRGB(...o.map(v => an.g * (v * .8 + ort * .2)) as [number, number, number]); ISIK.lam.value.set(an.lam).multiplyScalar(an.lamG); isiyan.forEach(m => { m.emissiveIntensity = m.userData.e * an.isi; });
       ISIK.islak.value = an.islak ?? 0; ISIK.bulut.value = an.bulut ?? 0; ISIK.ruzgar.value = an.ruzgar; ISIK.gokT.value = t; ISIK.gokA.value = d; ISIK.ark.value = an.ark; ISIK.gyon.value.set(...an.gunes); ISIK.gren.value.set(an.gR).multiplyScalar(an.gG);
       const g = l.current; g.intensity = an.gG; g.color.set(an.gR); g.position.set(...an.gunes).multiplyScalar(70); g.position.y += 7; g.target.position.set(0, 7, 0); g.target.updateMatrixWorld(); gl.toneMappingExposure = hedef(an, camera); golgeYenile(gl);
@@ -47,11 +48,26 @@ export function Hava() {
   const boy = kalite === 'yuksek' ? 4096 : kalite === 'orta' ? 2048 : 1024;
   useEffect(() => { gl.shadowMap.autoUpdate = false; const a = [200, 1200, 3000, 6000].map(t => setTimeout(() => golgeYenile(gl), t)); return () => a.forEach(clearTimeout); }, [gl, boy]);
   useFrame((s, d) => { ISIK.t.value += d; gl.toneMappingExposure += (hedef(an, s.camera) - gl.toneMappingExposure) * Math.min(1, d * 2.5); });
-  return <><directionalLight key={boy} ref={l} castShadow shadow-mapSize={[boy, boy]} shadow-bias={-.0002} shadow-normalBias={.035} shadow-radius={2.2} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-near={5} shadow-camera-far={150} />{an.disk && <Disk d={an.disk} yon={an.gunes} ay={zaman === 'gece'} />}{an.islak && <Yagmur n={kalite === 'yuksek' ? 2600 : kalite === 'orta' ? 1900 : 1000} />}</>;
+  return <><Kubbe /><directionalLight key={boy} ref={l} castShadow shadow-mapSize={[boy, boy]} shadow-bias={-.0002} shadow-normalBias={.035} shadow-radius={2.2} shadow-camera-left={-26} shadow-camera-right={26} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-near={5} shadow-camera-far={150} />{an.disk && <Disk d={an.disk} yon={an.gunes} ay={zaman === 'gece'} />}{an.islak && <Yagmur n={kalite === 'yuksek' ? 2600 : kalite === 'orta' ? 1900 : 1000} />}</>;
 }
 // Göz uyumu: içeride açılır, dışarıda kısılır
 function hedef(an: An, cam: THREE.Camera) { const o = useS.getState(), c = cam.position, ic = o.mod === 'yuru' && !!o.oda && !o.oda.includes('balkon'), alt = o.mod === 'yuru' && c.y < 2.6 && icinde(c.x, c.z, plan.plaka[0][0]); return ic ? an.ic : alt ? an.dis * 1.7 : o.kat && o.mod === 'dis' ? an.dis * 1.2 : an.dis; }
 
+/** Gökyüzü: fotoğrafı doğrudan örnekler (three'nin 6 yüzlü kopyasından daha keskin, ~100 MB daha az bellek) ve en son, yalnız boş kalan piksellere çizilir. */
+function Kubbe() {
+  const m = useMemo(() => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uS: ISIK.gokT, uA: ISIK.gokA, uArk: ISIK.ark, uGr: { value: gurT() } },
+    vertexShader: 'varying vec3 vY; void main() { vY = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
+    fragmentShader: `#include <common>
+      varying vec3 vY; uniform sampler2D uS, uGr; uniform float uA, uArk;
+      void main() { vec3 d = normalize(vY); float c = cos(uA), s = sin(uA); d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z); vec2 u = vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + .5, asin(clamp(d.y, -1., 1.)) * RECIPROCAL_PI + .5);
+        // Catmull-Rom benzeri 4 okuma: büyütülen bulut kenarları basamaksız ve keskin
+        vec2 b = vec2(textureSize(uS, 0)), q = u * b - .5, f = fract(q), i = floor(q) + .5; vec2 w = f * f * (3. - 2. * f); vec3 r = textureLod(uS, (i + w) / b, 0.).rgb, k = textureLod(uS, u, 2.).rgb; r = max(r + (r - k) * .35, 0.);
+        r *= 1. + (texture2D(uGr, u * vec2(260., 130.)).r - .5) * .035; gl_FragColor = vec4(r * uArk, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` }), []);
+  return <mesh material={m} frustumCulled={false} renderOrder={5}><icosahedronGeometry args={[1, 3]} /></mesh>;
+}
 /** Güneş ya da ay: disk + çevresinde saçılan ışık. Binaların ve tepelerin arkasında kalır. */
 function Disk({ d: [r, p, h, renk], yon: y, ay }: { d: [number, number, number, string]; yon: [number, number, number]; ay: boolean }) {
   const q = useRef<THREE.Mesh>(null!), U = 26000, B = 34;

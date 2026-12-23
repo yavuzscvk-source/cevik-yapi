@@ -41,5 +41,5 @@ export default function Deniz() {
           #include <colorspace_fragment>
         }` });
   }, []);
-  return <mesh material={m} position={[0, plan.deniz, 0]} rotation-x={-Math.PI / 2} renderOrder={-1}><circleGeometry args={[42000, 96]} /></mesh>;
+  return <mesh material={m} position={[0, plan.deniz, 0]} rotation-x={-Math.PI / 2} renderOrder={4}><circleGeometry args={[42000, 96]} /></mesh>;
 }

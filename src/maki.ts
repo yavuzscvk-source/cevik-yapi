@@ -38,7 +38,7 @@ export function makiler(l: Maki[]) {
   for (const [k, d] of dil) {
     const yap = (kur: (m: Maki, i: number) => number[]) => { const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(kose, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); q.setIndex([0, 1, 2, 0, 2, 3]); const a = new Float32Array(d.length * 4), v = new Float32Array(d.length * 4); d.forEach((m, i) => { a.set([m.x, m.y, m.z, m.k], i * 4); v.set(kur(m, i), i * 4); }); q.setAttribute('aP', new THREE.InstancedBufferAttribute(a, 4)); q.setAttribute('aV', new THREE.InstancedBufferAttribute(v, 4)); q.instanceCount = d.length;
       const bb = new THREE.Box3(); d.forEach(m => bb.expandByPoint(new THREE.Vector3(m.x, m.y, m.z))); q.boundingSphere = bb.expandByScalar(9).getBoundingSphere(new THREE.Sphere()); q.boundingBox = bb; return q; };
-    const c = new THREE.Mesh(yap(m => [m.t, r() < .5 ? -1 : 1, r(), .82 + r() * .4]), mal); c.userData = { tam: d.length, uzak: k >= 20 }; g.add(c);
+    const c = new THREE.Mesh(yap(m => [m.t, r() < .5 ? -1 : 1, r(), .82 + r() * .4]), mal); c.renderOrder = 1; c.userData = { tam: d.length, uzak: k >= 20 }; g.add(c);
     if (k < 20) { const q = new THREE.Mesh(yap(m => [m.t, 1, m.nx, m.nz]), golge); q.renderOrder = 1; q.userData = { tam: d.length, golge: true }; g.add(q); }
   }
   return g;

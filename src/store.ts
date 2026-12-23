@@ -19,4 +19,5 @@ export const useS = create<S>((set, get) => ({
   bak: t => set({ mod: 'dis', kamera: { tip: t, n: ++say }, donus: false, ...(t === 'kat' ? {} : { kat: null, daire: null }) }),
 }));
 // kare hızında okunan girişler (React dışı)
-export const giris = { jx: 0, jy: 0, bx: 0, by: 0, x: 0, z: 0, yaw: 0 };
+// jx/jy: yürüme kolu, bx/by: parmağın ya da farenin kaydırdığı piksel, dokun: dokunulan nokta (ekran, -1..1)
+export const giris = { jx: 0, jy: 0, bx: 0, by: 0, surukle: false, dokun: null as [number, number] | null, x: 0, z: 0, yaw: 0 };
