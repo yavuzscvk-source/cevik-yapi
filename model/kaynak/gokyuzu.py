@@ -5,6 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 Image.MAX_IMAGE_PIXELS=None
 K='../../'
 P={'dogum':('qwantani_sunrise_puresky',None,0),'acik':('kloofendal_43d_clear_puresky','gok_acik',3072),'gunduz':('kloofendal_48d_partly_cloudy_puresky',None,0),'yagmur':('overcast_soil_puresky','gok_yagmur',3072),'batim':('belfast_sunset_puresky',None,0),'gece':('qwantani_moonrise_puresky','gok_gece',4096)}
+# Ekrandaki gökyüzü görüntüsünü gok_bant.py üretir; buradaki webp çıktısı kullanılmaz.
 def f(k):
     n,c,W=P[k]; a=oku(f'{n}_1k.hdr'); H,_,_=a.shape; h=a.reshape(H//2,2,H,2,3).mean((1,3)); L=h.mean(-1); hh,w=L.shape
     med=np.median(L[:hh//2]); t=(14 if k!='gece' else 7)*med; h=h*np.minimum(1,t/np.maximum(L,1e-9))[...,None]; el=(np.arange(hh)+.5)/hh; ag=np.sin(el*np.pi)[:,None,None]

@@ -16,6 +16,9 @@ Susanoğlu (Silifke/Mersin) 5 kat, 10 daire (5×2+1, 5×1+1) binanın tarayıcı
 - Ölçü uydurma; bilinmeyen “temsilî” diye işaretlenir. Çatı yok (düz teras), zemin boş otopark, deniz manzarası son 2 katta (4. ve 5.; arayüz `daireler.json` `deniz` alanından okur).
 - Performans: çizim çağrısı ≤ ~140, “orta” kalitede ≤ ~900 bin üçgen. Yeni doku eklerken `doku()` anizotropi kuralına bak (kabartma 4, zemin 6–8).
 - Netlik: hareketteyken `Dongu.tsx` basamakları, kamera durunca ekranın kendi çözünürlüğü (≤6,5 MP). Telefonda bulanıklık şikâyeti olursa önce buraya bak.
+- Kenar yumuşatma: sahne hedefe sıkıştırılmış (0–1) yazılır, `Efekt.tsx` son geçişte açar (`malzeme.ts` `SIK`/`AC`). Yeni `ShaderMaterial` parlak renk yazıyorsa sonuna `SIK` eklenmeli, yoksa rengi yanlış çıkar.
+- Gökyüzü görüntüsü ufkun 5,6° altından başlar (`model/kaynak/gok_bant.py`); `Hava.tsx` ve `Deniz.tsx` aynı eşlemeyi kullanır.
 - Gökyüzü `scene.background` değil, `Hava.tsx` `Kubbe` (three 6 yüzlü kopya çıkarıp ~100 MB yiyordu). Çizim sırası: bina 0, ağaç 1, zemin 2, arazi 3, deniz 4, gökyüzü 5.
 - Tuval opak bağlamla açılır (`src/Sahne.tsx` `opak`); three'nin `alpha: false` seçeneği yetmez, yaprak kenarları beyazlar.
+- Mobilya `model/mobilya.mjs` (döşeme, örtü, kırlent üreteçleri); `model/mobilya.test.mjs` eşya–eşya, eşya–duvar ve kapı çakışmasını ölçer, yeni eşya ekleyince çalıştır.
 - Test: `npm test`; adres sonuna `#test` konunca `window.__s` (durum) ve `window.__r3` açılır, `?kalite=dusuk|orta|yuksek` kaliteyi sabitler.

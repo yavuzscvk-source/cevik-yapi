@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { useS, type Zaman } from './store';
-import { ISIK, doku, gurT, isiyan } from './malzeme';
+import { ISIK, doku, gurT, isiyan, SIK } from './malzeme';
 import { icinde, plan } from './veri';
 import { efekt } from './Efekt';
 import gokler from './gok.json';
@@ -60,22 +60,23 @@ function Kubbe() {
     vertexShader: 'varying vec3 vY; void main() { vY = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
     fragmentShader: `#include <common>
       varying vec3 vY; uniform sampler2D uS, uGr; uniform float uA, uArk;
-      void main() { vec3 d = normalize(vY); float c = cos(uA), s = sin(uA); d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z); vec2 u = vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + .5, asin(clamp(d.y, -1., 1.)) * RECIPROCAL_PI + .5);
+      void main() { vec3 d = normalize(vY); float c = cos(uA), s = sin(uA); d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z); vec2 u = vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + .5, (asin(clamp(d.y, -1., 1.)) * RECIPROCAL_PI + .03125) / .53125); /* görüntü ufkun 5,6° altından başlar (model/kaynak/gok_bant.py) */
         // Catmull-Rom benzeri 4 okuma: büyütülen bulut kenarları basamaksız ve keskin
         vec2 b = vec2(textureSize(uS, 0)), q = u * b - .5, f = fract(q), i = floor(q) + .5; vec2 w = f * f * (3. - 2. * f); vec3 r = textureLod(uS, (i + w) / b, 0.).rgb, k = textureLod(uS, u, 2.).rgb; r = max(r + (r - k) * .35, 0.);
         r *= 1. + (texture2D(uGr, u * vec2(260., 130.)).r - .5) * .035; gl_FragColor = vec4(r * uArk, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        ${SIK}
       }` }), []);
   return <mesh material={m} frustumCulled={false} renderOrder={5}><icosahedronGeometry args={[1, 3]} /></mesh>;
 }
 /** Güneş ya da ay: disk + çevresinde saçılan ışık. Binaların ve tepelerin arkasında kalır. */
 function Disk({ d: [r, p, h, renk], yon: y, ay }: { d: [number, number, number, string]; yon: [number, number, number]; ay: boolean }) {
   const q = useRef<THREE.Mesh>(null!), U = 26000, B = 34;
-  const m = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uR: { value: new THREE.Color(renk) }, uP: { value: new THREE.Vector4(r / B, p, h, ay ? 1 : 0) } }, vertexShader: 'varying vec2 u; varying float vy; void main() { u = uv * 2. - 1.; vec4 w = modelMatrix * vec4(position, 1.); vy = (w.y - cameraPosition.y) / 26000.; gl_Position = projectionMatrix * viewMatrix * w; }',
+  const m = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneMinusDstColorFactor, blendDst: THREE.OneFactor, uniforms: { uR: { value: new THREE.Color(renk) }, uP: { value: new THREE.Vector4(r / B, p, h, ay ? 1 : 0) } }, vertexShader: 'varying vec2 u; varying float vy; void main() { u = uv * 2. - 1.; vec4 w = modelMatrix * vec4(position, 1.); vy = (w.y - cameraPosition.y) / 26000.; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: `varying vec2 u; varying float vy; uniform vec3 uR; uniform vec4 uP; float h2(vec2 p) { return fract(sin(dot(p, vec2(12.98, 78.23))) * 43758.5); } float g(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + 1.), f.x), f.y); }
       void main() { float d = length(u), k = max(0., 1. - d), dk = smoothstep(uP.x * 1.06, uP.x * .92, d); float leke = uP.w > .5 ? .68 + .4 * smoothstep(.25, .75, g(u / uP.x * 2.1 + 3.) * .65 + g(u / uP.x * 5. + 9.) * .35) : 1. - .25 * pow(d / uP.x, 3.) * dk;
-      float hale = (exp(-d * 34.) * 1.1 + exp(-d * 9.) * .34 + exp(-d * 3.6) * .13) * k * uP.z; vec3 c = uR * hale + mix(uR, vec3(1.), .55) * dk * uP.y * leke; gl_FragColor = vec4(c * smoothstep(-.02, .004, vy), 1.); }` }), [r, p, h, ay, renk]);
+      float hale = (exp(-d * 34.) * 1.1 + exp(-d * 9.) * .34 + exp(-d * 3.6) * .13) * k * uP.z; vec3 c = uR * hale + mix(uR, vec3(1.), .55) * dk * uP.y * leke; gl_FragColor = vec4(c * smoothstep(-.02, .004, vy), 1.); ${SIK} }` }), [r, p, h, ay, renk]);
   useEffect(() => () => m.dispose(), [m]);
   useFrame(s => { const c = s.camera.position; q.current.position.set(c.x + y[0] * U, c.y + y[1] * U, c.z + y[2] * U); q.current.lookAt(c); });
   const g = 2 * U * Math.tan(B * Math.PI / 180); return <mesh ref={q} material={m} frustumCulled={false} renderOrder={-2}><planeGeometry args={[g, g]} /></mesh>;
@@ -92,7 +93,7 @@ function Yagmur({ n }: { n: number }) {
           bool ic = false; if (p.y < 18.2) for (int i = 0, j = NP - 1; i < NP; j = i++) if (((uP[i].y > p.z) != (uP[j].y > p.z)) && (p.x < (uP[j].x - uP[i].x) * (p.z - uP[i].y) / (uP[j].y - uP[i].y) + uP[i].x)) ic = !ic;
           vec3 e = normalize(hiz), y = normalize(cross(e, p - cameraPosition)); p += e * (position.y - .5) * (.6 + aO.w * .45) + y * position.x * (.0012 + uz * .00055); vU = vec2(position.x, position.y); vA = ic ? 0. : smoothstep(13., 6., uz) * smoothstep(.5, 1.6, uz);
           gl_Position = ic ? vec4(2., 2., 2., 1.) : projectionMatrix * viewMatrix * vec4(p, 1.); }`,
-      fragmentShader: 'varying float vA; varying vec2 vU; uniform vec3 uG; void main() { gl_FragColor = vec4(uG * .75 + .14, vA * (1. - abs(vU.x)) * sin(vU.y * 3.1416) * .6); }' });
+      fragmentShader: `varying float vA; varying vec2 vU; uniform vec3 uG; void main() { gl_FragColor = vec4(uG * .75 + .14, vA * (1. - abs(vU.x)) * sin(vU.y * 3.1416) * .6); ${SIK} }` });
     return { g, m };
   }, [n]);
   useEffect(() => () => { g.dispose(); m.dispose(); }, [g, m]);

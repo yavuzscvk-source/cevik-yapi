@@ -22,7 +22,7 @@ const DUVAR = { parke: 'boya', salon: 'boya', saft: 'boya_hol', seramik: 'boya',
 const sinif = (y0, y1, ic) => (x, z, nx, nz) => {
   const b = ic && bosluk.find(b => inside([x, z], b.r)); if (b) return [{ k: 'shell|' + (b.tip === 'pencere' ? 'boya' : 'boya'), y0: b.y0, y1: b.y1 }];
   const o = odalar.find(o => icinde(x, z, o.net));
-  if (o) { const k = DUVAR[o.tip]; return y0 === 0 && k.startsWith('boya') ? [{ k: 'shell|supurgelik', y0: 0, y1: .08 }, { k: 'shell|' + k, y0: .08, y1 }] : [{ k: 'shell|' + k, y0, y1 }]; }
+  if (o) { const k = DUVAR[o.tip]; return y0 === 0 && k.startsWith('boya') ? [{ k: 'shell|supurgelik', y0: 0, y1: .08 }, { k: 'shell|' + k, y0: .077, y1 }] : [{ k: 'shell|' + k, y0, y1 }]; }
   return icinde(x, z, zarf) ? null : [{ k: 'shell|' + cephe(x, z, nx, nz), y0, y1 }];
 };
 export const lambalar = P.LAMBALAR.map(([x, z, g]) => [...P.m([x, z]), g]);
@@ -54,7 +54,7 @@ function korkuluk(G, dz) { // cam korkuluk
     o.box('dograma', L + .04, .1, .05, 0, 0, 0, .004).box('dograma', L + .04, .035, .055, 0, 1.075, 0, .008);
     G.add('cam|cam_korkuluk', new THREE.PlaneGeometry(L - .02, .96), o.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, .59, 0)));
     // cam panel birleşimleri: paslanmaz kelepçe ve dikme pabucu (temsilî)
-    const n = Math.max(1, Math.round(L / 1.15)); for (let j = 0; j <= n; j++) { const x = Math.max(-L / 2 + .05, Math.min(L / 2 - .05, -L / 2 + L * j / n));  for (const y of [.108, .995]) o.box('dograma', .04, .045, .036, x, y, 0, 0); }
+    const n = Math.max(1, Math.round(L / 1.15)); for (let j = 0; j <= n; j++) { const x = Math.max(-L / 2 + .05, Math.min(L / 2 - .05, -L / 2 + L * j / n));  for (const y of [.108]) o.box('dograma', .04, .045, .036, x, y, 0, 0); }
     o.box('metal', L, .012, .058, 0, .098, 0, 0); for (let j = 0; j < Math.round(L / .6); j++) o.cyl('metal', .012, .003, -L / 2 + .3 + j * L / Math.max(1, Math.round(L / .6)), .05, .026, .012, 6, Math.PI / 2);
   }
 }
@@ -86,8 +86,8 @@ export function kat() {
   for (const r of sub(plaka, delik)) for (const g of r.slice(1)) G.yan([[g]], () => [{ k: 'shell|boya_hol', y0: -D, y1: 0 }]);
   G.flat('shell|cephe_alt', sub(plaka, zarf), -D, -1);
   korkulukHat.forEach(k => korkuluk(G, k));
-  // yağmur iniş boruları: cephenin iç köşelerinde, kat silmesinden silmesine; kelepçeli (temsilî)
-  for (const [x, z, a, b] of [[.83, -6.32, .075, -.075], [-.97, 3.53, -.075, .075]]) { const o = new Obj(G, 'shell', x + a, z + b, 0, true); o.cyl('beyaz', .045, 3, 0, -D, 0, .045, 12).cyl('beyaz', .056, .07, 0, 1.2, 0, .056, 12); for (const y of [.35, 2.05]) o.cyl('metal', .05, .03, 0, y, 0, .05, 10).box('metal', .1, .02, .1, -a * .6, y + .005, -b * .6, 0); }
+  // yağmur iniş boruları (_x: duvara pişmiş gölge düşürmez, seyrek köşelerde geniş kara iz bırakıyordu): cephenin iç köşelerinde, kat silmesinden silmesine; kelepçeli (temsilî)
+  for (const [x, z, a, b] of [[.83, -6.32, .075, -.075], [-.97, 3.53, -.075, .075]]) { const o = new Obj(G, 'shell', x + a, z + b, 0, true); o.cyl('beyaz_x', .045, 3, 0, -D, 0, .045, 12).cyl('beyaz_x', .056, .07, 0, 1.2, 0, .056, 12); for (const y of [.35, 2.05]) o.cyl('metal', .05, .03, 0, y, 0, .05, 10).box('metal', .1, .02, .1, -a * .6, y + .005, -b * .6, 0); }
   for (const [x, z] of [[1195, 420], [130, 1440], [390, 1440], [1012, 850]]) new Obj(G, 'tavan', x, z).cyl('beyaz', .13, .04, 0, H - .04, 0, .13, 20).cyl('isik', .11, .01, 0, H - .048, 0, .11, 20);
   sabit(G); mobilya(G); detay(G, { kapilar, eksen, odaBul, icinde, duvar });
   return G;
