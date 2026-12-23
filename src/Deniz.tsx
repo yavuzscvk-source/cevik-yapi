@@ -1,7 +1,7 @@
 'use client';
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { ISIK, doku } from './malzeme';
+import { ISIK, doku, SIK } from './malzeme';
 import { plan } from './veri';
 /** Deniz: rüzgâr spektrumundan üretilmiş dalga dokusu üç ölçekte; gökyüzü yansıması, güneş/ay yakamozu, sığlık rengi, kıyı köpüğü ve ufuk pusu tek gölgelendiricide. */
 export default function Deniz() {
@@ -11,7 +11,7 @@ export default function Deniz() {
       vertexShader: '#include <common>\nvarying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: `#include <common>
         varying vec3 vW; uniform sampler2D uK, uN, uS; uniform float uA, uArk, uT, uB, uW, uIs; uniform vec3 uGok, uL, uLR;
-        vec3 gok(vec3 d, float b) { float c = cos(uA), s = sin(uA); d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z); vec2 u = vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + .5, asin(clamp(d.y, -1., 1.)) * RECIPROCAL_PI + .5); return textureLod(uS, u, b).rgb * uArk; }
+        vec3 gok(vec3 d, float b) { float c = cos(uA), s = sin(uA); d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z); vec2 u = vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + .5, (asin(clamp(d.y, -1., 1.)) * RECIPROCAL_PI + .03125) / .53125); return textureLod(uS, u, b).rgb * uArk; }
         vec3 dalga(vec2 p) { return texture2D(uN, p).xyz * 2. - 1.; }
         void main() {
           vec3 V = cameraPosition - vW; float d = length(V); V /= d; vec2 p = vW.xz;
@@ -39,6 +39,7 @@ export default function Deniz() {
           gl_FragColor = vec4(c, 1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
+          ${SIK}
         }` });
   }, []);
   return <mesh material={m} position={[0, plan.deniz, 0]} rotation-x={-Math.PI / 2} renderOrder={4}><circleGeometry args={[42000, 96]} /></mesh>;

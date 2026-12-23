@@ -30,9 +30,12 @@ export function gunes(o, x, y, z, r = 0, ince = true) {
 const CUBUK = new THREE.CylinderGeometry(.5, .5, 1, 3, 1, true), PERVANE = new THREE.CircleGeometry(.18, 9);
 const canak = (o, x, y, z, r) => { o.box(K(GRI, 1, '_y'), .04, 1.05, .04, x, y, z, 0); o.put(K(KUTU, 1, '_y'), new THREE.CylinderGeometry(.42, .08, .14, 12), x + Math.sin(r) * .1, y + 1.1, z + Math.cos(r) * .1, 1.05, r, 0); };
 
+// Her binanın sıvası kendi yaşında: açık renkler farklı derecede solmuş, sararmış ya da grileşmiş (aynı ölçü → aynı ton)
+const ESKI = [[.80, .77, .71], [.74, .74, .74], [.88, .85, .78], [.82, .72, .58], [.70, .75, .78], [.84, .79, .74], [.90, .89, .86], [.78, .68, .60]];
+const eskit = (T, h, det) => { const e = Math.floor(Math.abs(Math.sin(h) * 43758.5) % 1 * ESKI.length), g = det === 2 ? .45 : 1, k = ESKI[e], c = x => [0, 2, 4].map((i, j) => Math.round(parseInt(x.slice(i, i + 2), 16) * (1 - g + g * k[j] * 1.06)).toString(16).padStart(2, '0')).join(''); return { ...T, d: c(T.d), v2: c(T.v2) }; };
 /** w: x genişliği, d: z derinliği, n: kat, det: 2 yakın · 1 orta · 0 uzak, yon: balkonlu cepheler (0 +z, 1 +x, 2 −z, 3 −x), giris: giriş cephesi */
 export function bina(G, { w, d, n, st, det = 2, yon = [0], giris = 2, dukkan = false, cati = 'duz', cam = true, etek = 7, H0 = 3 }, r) {
-  const T = typeof st === 'number' ? TARZ[st % TARZ.length] : st, o = new Obj(G, 'cevre', 0, 0, 0, true), H = n * H0, kv = m => 'cevre|' + m, x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, bol = det === 2 ? 1.2 : det ? 3.2 : 7;
+  const T = eskit(typeof st === 'number' ? TARZ[st % TARZ.length] : st, w * 7.3 + d * 13.7 + n * 3.1, det), o = new Obj(G, 'cevre', 0, 0, 0, true), H = n * H0, kv = m => 'cevre|' + m, x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, bol = det === 2 ? 1.2 : det ? 3.2 : 7;
   const F = [[x0, z1, x1, z1], [x1, z1, x1, z0], [x1, z0, x0, z0], [x0, z0, x0, z1]];
   F.forEach(([ax, az, cx, cz], fi) => {
     const L = Math.hypot(cx - ax, cz - az), ux = (cx - ax) / L, uz = (cz - az) / L, ox = -uz, oz = ux, nx = fi === 1 ? 1 : fi === 3 ? -1 : 0, nz = fi === 0 ? 1 : fi === 2 ? -1 : 0, rot = -Math.atan2(uz, ux), bal = yon.includes(fi) && n > 1, giriste = fi === giris;
