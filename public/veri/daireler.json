@@ -1,0 +1,25 @@
+{
+  "proje": {
+    "ad": "Çevik Yapı",
+    "konum": "Susanoğlu, Silifke / Mersin",
+    "ornekVeri": true,
+    "whatsapp": "",
+    "telefon": ""
+  },
+  "tipler": {
+    "A": { "ad": "2+1", "oda": "2 yatak odası, salon-mutfak", "net": 55.1, "balkon": 6.8, "brut": null, "cephe": "Balkon doğuya bakar" },
+    "B": { "ad": "1+1", "oda": "1 yatak odası, salon-mutfak", "net": 42.3, "balkon": 6.25, "brut": null, "cephe": "Balkon güneye bakar" }
+  },
+  "daireler": [
+    { "kod": "1A", "kat": 1, "tip": "A", "durum": "satilik", "fiyat": null },
+    { "kod": "1B", "kat": 1, "tip": "B", "durum": "satildi", "fiyat": null },
+    { "kod": "2A", "kat": 2, "tip": "A", "durum": "satilik", "fiyat": null },
+    { "kod": "2B", "kat": 2, "tip": "B", "durum": "satilik", "fiyat": null },
+    { "kod": "3A", "kat": 3, "tip": "A", "durum": "rezerve", "fiyat": null, "deniz": true },
+    { "kod": "3B", "kat": 3, "tip": "B", "durum": "satilik", "fiyat": null, "deniz": true },
+    { "kod": "4A", "kat": 4, "tip": "A", "durum": "satilik", "fiyat": null, "deniz": true },
+    { "kod": "4B", "kat": 4, "tip": "B", "durum": "satilik", "fiyat": null, "deniz": true },
+    { "kod": "5A", "kat": 5, "tip": "A", "durum": "satilik", "fiyat": null, "deniz": true },
+    { "kod": "5B", "kat": 5, "tip": "B", "durum": "rezerve", "fiyat": null, "deniz": true }
+  ]
+}

@@ -1,0 +1,23 @@
+import planJ from '../data/plan.json';
+export type P2 = [number, number];
+export type Oda = { id: string; daire: 'A' | 'B' | null; ad: string; etiket: number | null; olculen: number; p: P2[] };
+export type Kapi = { id: string; tip: string; y: number; r: P2[]; c: P2; u: P2; w: number; t: number; mentese?: string; ac?: P2; sabit?: number };
+export const plan = planJ as unknown as {
+  odalar: Oda[]; duvar: P2[][][]; engel: P2[][][]; plaka: P2[][][]; kapilar: Kapi[]; pencereler: P2[][]; korkuluk: P2[][]; basamak: P2[][]; basamakIc: P2[]; delik: P2[]; kolon: P2[][];
+  daireAlani: { A: P2[]; B: P2[] }; kot: { ilk: number; kat: number; sayi: number; tavan: number; doseme: number }; zeminEngel: P2[][][]; ayakSabit: P2[][]; ayakMob: P2[][]; agaclar: [string, number, number, number, number, number][]; yollar: { d400: [number, number, number][]; sokak: [number, number, number][] }; deniz: number; lambaS: [number, number, number][];
+};
+export type Durum = 'satilik' | 'rezerve' | 'satildi';
+export type Daire = { kod: string; kat: number; tip: 'A' | 'B'; durum: Durum; fiyat: string | null; deniz?: boolean };
+export type Tip = { ad: string; oda: string; net: number; balkon: number; brut: number | null; cephe: string };
+export type Veri = { proje: { ad: string; konum: string; ornekVeri: boolean; whatsapp: string; telefon: string }; tipler: Record<'A' | 'B', Tip>; daireler: Daire[] };
+export const DURUM: Record<Durum, string> = { satilik: 'Satılık', rezerve: 'Rezerve', satildi: 'Satıldı' };
+export const katKot = (k: number) => (k <= 0 ? 0 : plan.kot.ilk + (k - 1) * plan.kot.kat);
+export const katBul = (y: number) => { let b = 0; for (let k = 1; k <= 5; k++) if (Math.abs(katKot(k) - y) < Math.abs(katKot(b) - y)) b = k; return b; };
+export const icinde = (x: number, z: number, p: P2[]) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [d, e] = p[j]; if (b > z !== e > z && x < ((d - a) * (z - b)) / (e - b) + a) c = !c; } return c; };
+const px = (x: number, z: number): P2 => [(x - 470) / 66.5, (z - 1010) / 66.5];
+const n = (x: number, z: number, bx: number, bz: number) => { const a = px(x, z), b = px(bx, bz); return { x: a[0], z: a[1], yaw: Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])) }; };
+// Işınlanma noktaları: konum ve bakış
+export const NOKTA: Record<string, { x: number; z: number; yaw: number }> = {
+  'A-salon': n(556, 762, 760, 700), 'A-balkon': n(816, 690, 950, 760), 'A-yatak1': n(160, 690, 300, 520), 'A-yatak2': n(354, 694, 460, 540), 'A-antre': n(275, 790, 480, 765), 'A-banyo': n(226, 786, 90, 750),
+  'B-salon': n(352, 1190, 150, 1380), 'B-balkon': n(215, 1470, 330, 1640), 'B-yatak': n(420, 1150, 640, 1040), 'B-antre': n(345, 1040, 300, 1110), 'B-banyo': n(212, 1046, 80, 1080), hol: n(335, 975, 335, 860), otopark: n(520, 640, 420, 830),
+};

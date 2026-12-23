@@ -1,0 +1,7 @@
+node_modules
+.ara_*
+.next
+out
+onizleme-cikti
+*.tsbuildinfo
+next-env.d.ts
