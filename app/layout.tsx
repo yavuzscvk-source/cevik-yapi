@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-export const metadata: Metadata = { title: 'Çevik Yapı | Susanoğlu 3B daire gezisi', description: 'Çevik Yapı, Susanoğlu: 5 katlı, 10 daireli binayı telefonunuzdan veya bilgisayarınızdan 3 boyutlu gezin. 2+1 ve 1+1 daireler, son 3 kat deniz manzaralı.', applicationName: 'Çevik Yapı', appleWebApp: { capable: true, title: 'Çevik Yapı', statusBarStyle: 'default' } };
+export const metadata: Metadata = { title: 'Çevik Yapı | Susanoğlu 3B daire gezisi', description: 'Çevik Yapı, Susanoğlu: 5 katlı, 10 daireli binayı telefonunuzdan veya bilgisayarınızdan 3 boyutlu gezin. 2+1 ve 1+1 daireler, son 2 kat deniz manzaralı.', applicationName: 'Çevik Yapı', appleWebApp: { capable: true, title: 'Çevik Yapı', statusBarStyle: 'default' } };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, maximumScale: 1, viewportFit: 'cover', themeColor: '#f3f1ed' };
 // tarayıcının “uygulamayı yükle” isteği 3B kod inmeden gelebilir: sakla, menüdeki düğme kullanır
 const KUR = "addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__kur=e})";
