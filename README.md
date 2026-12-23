@@ -7,6 +7,7 @@ Tek dosya: `public/veri/daireler.json`
 
 - `durum`: `"satilik"`, `"rezerve"` veya `"satildi"` (dosyadaki yazımı koruyun)
 - `fiyat`: boşsa sitede fiyat görünmez
+- `deniz`: `true` olan dairede “Deniz” manzarası yazar (şu an 4. ve 5. kat)
 - `whatsapp` / `telefon`: doldurulunca iletişim düğmeleri görünür (WhatsApp ülke koduyla, ör. `90532...`)
 - `ornekVeri`: gerçek bilgiler girilince `false` yapın; “Durumlar örnektir” notu kalkar
 
