@@ -124,7 +124,7 @@ function DisKamera() {
   }, [mod, kamera, kat, daire, size.width > size.height]); // eslint-disable-line
   useEffect(() => { if (location.hash === '#test') Object.assign(window, { __cc: c.current, __evre: EVRE }); }, []);
   useFrame((_, d) => { if (donus && mod === 'dis') c.current.rotate(d * .11, 0, false); });
-  return <CameraControls ref={c} enabled={mod === 'dis'} makeDefault={false} smoothTime={.55} draggingSmoothTime={.12} dollySpeed={.7} />;
+  return <CameraControls ref={c} enabled={mod === 'dis'} makeDefault={false} smoothTime={.34} draggingSmoothTime={.05} dollySpeed={.7} />;
 }
 // Bütün gölgelendiriciler ve dokular ekran açılmadan hazırlanır; içeri girince takılma olmaz.
 function Hazir() {
