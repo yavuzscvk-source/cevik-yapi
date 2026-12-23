@@ -6,6 +6,7 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { useS, type Zaman } from './store';
 import { ISIK, doku, gurT, isiyan } from './malzeme';
 import { icinde, plan } from './veri';
+import { efekt } from './Efekt';
 import gokler from './gok.json';
 
 // Günün saatleri ve hava. gok: görünen gökyüzü fotoğrafı (LDR), <ad>.hdr: aynı gökyüzünün ölçülmüş ışığı (yansıma ve gölge rengi buradan gelir).
@@ -36,7 +37,7 @@ export function Hava() {
     let iptal = false; const h = zaman;
     Promise.all([resim(doku(an.gok)), hdr(h)]).then(([t, e]) => {
       if (iptal) return; const d = an.aci * Math.PI / 180, o = gokler[h].ort, ort = (o[0] + o[1] + o[2]) / 3;
-      if (!ilk.current && ISIK.gokT.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) { gl.render(scene, camera); sonGoruntu(gl); } ilk.current = false;
+      if (!ilk.current && ISIK.gokT.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) { efekt.ciz?.(); sonGoruntu(gl); } ilk.current = false;
       scene.environment = e; scene.environmentRotation.set(0, d, 0); const eski = ISIK.gokT.value; if (eski && eski !== t) setTimeout(() => { if (ISIK.gokT.value !== eski) eski.dispose(); }, 400); // görünmeyen gökyüzü ekran kartında yer tutmaz
       scene.environmentIntensity = an.g * .9; scene.fog = new THREE.FogExp2(an.sis, an.sisk);
       ISIK.ak.value = an.ak; ISIK.gok.value.setRGB(...o.map(v => an.g * (v * .8 + ort * .2)) as [number, number, number]); ISIK.lam.value.set(an.lam).multiplyScalar(an.lamG); isiyan.forEach(m => { m.emissiveIntensity = m.userData.e * an.isi; });

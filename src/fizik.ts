@@ -6,8 +6,9 @@ const R = .2, ek = (l: Seg[], p: P2[], kapali = true) => { for (let i = 0; i < p
 export function engeller() {
   const kat: Seg[] = [], zemin: Seg[] = [], sabit: Seg[] = [], mob: Seg[] = [];
   plan.engel.forEach(p => p.forEach(r => ek(kat, r))); plan.korkuluk.forEach(k => ek(kat, k, false)); ek(kat, plan.basamakIc, false); plan.ayakSabit.forEach(p => ek(sabit, p)); plan.ayakMob.forEach(p => ek(mob, p));
-  for (const k of plan.kapilar) if (k.tip === 'surme') { const s = k.id[0] === 'A' ? -1 : 1, b = s * k.w / 2; kat.push([k.c[0], k.c[1], k.c[0] + k.u[0] * b, k.c[1] + k.u[1] * b]); }
-  plan.zeminEngel.forEach(p => p.forEach(r => ek(zemin, r))); ek(zemin, plan.basamakIc, false); ek(zemin, [[-9.5, -19.5], [13, -19.5], [13, 13], [-9.5, 13]]);
+  for (const k of plan.kapilar) if (k.tip === 'surme') { const s = k.sabit!, b = s * k.w / 2; kat.push([k.c[0], k.c[1], k.c[0] + k.u[0] * b, k.c[1] + k.u[1] * b]); }
+  plan.zeminEngel.forEach(p => p.forEach(r => ek(zemin, r))); ek(zemin, plan.basamakIc, false); const b = plan.bahce, z = b.z0; ek(zemin, [[b.x0, -20], [b.x1, -20], [b.x1, b.z1], [b.x0, b.z1]]); // parsel ve kapı önü
+  for (const d of [-.15, .15]) zemin.push([b.x0, z + d, b.kapi[0], z + d], [b.kapi[1], z + d, b.x1, z + d]); for (const x of b.kapi) zemin.push([x, z - .15, x, z + .15]);
   return { kat, zemin, sabit, mob };
 }
 /** Merdivendeyse basamak kotu; ulaşılamaz basamaksa null; merdiven dışında kat kotu. */
