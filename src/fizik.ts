@@ -3,6 +3,13 @@ import { katBul, katKot, icinde, plan, type P2 } from './veri';
 export type Seg = [number, number, number, number];
 export const GOZ = 1.62;
 const R = .2, ek = (l: Seg[], p: P2[], kapali = true) => { for (let i = 0; i < p.length - (kapali ? 0 : 1); i++) { const a = p[i], b = p[(i + 1) % p.length]; if (a[0] !== b[0] || a[1] !== b[1]) l.push([a[0], a[1], b[0], b[1]]); } };
+// Parselde duran araçlar: x, z, yön, tür, renk (kapının önü boş yaya yoludur; oraya araç konmaz)
+export const PARKLI: [number, number, number, number, string][] = [[-3.5, -5.32, Math.PI / 2, 3, '#0b0c0e'], [-2.95, 3.5, -Math.PI / 2, 1, '#f4f4f2']];
+/** Araca giren ya da araç üstüne gelen kişiyi en yakın kenara iter (asla içinde kalmaz). */
+export function arac(p: { x: number; z: number }, cx: number, cz: number, a: number) {
+  const dx = p.x - cx, dz = p.z - cz, c = Math.cos(a), s = Math.sin(a), u = dx * c - dz * s, v = dx * s + dz * c, U = 2.36 + R - Math.abs(u), W = .96 + R - Math.abs(v); if (U <= 0 || W <= 0) return false;
+  const nu = U < W ? u + (u < 0 ? -U : U) : u, nv = U < W ? v : v + (v < 0 ? -W : W); p.x = cx + nu * c + nv * s; p.z = cz - nu * s + nv * c; return true;
+}
 export function engeller() {
   const kat: Seg[] = [], zemin: Seg[] = [], sabit: Seg[] = [], mob: Seg[] = [];
   plan.engel.forEach(p => p.forEach(r => ek(kat, r))); plan.korkuluk.forEach(k => ek(kat, k, false)); ek(kat, plan.basamakIc, false); plan.ayakSabit.forEach(p => ek(sabit, p)); plan.ayakMob.forEach(p => ek(mob, p));

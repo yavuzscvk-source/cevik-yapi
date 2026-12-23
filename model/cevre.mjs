@@ -34,10 +34,12 @@ export function zemin() {
   for (const [x, z] of LAMBA_Z) new Obj(G, 'zemin', x, z, 0, true).box('beyaz', 1.2, .05, .12, 0, T - .055, 0, .01).box('isik', 1.14, .012, .07, 0, T - .066, 0, .004);
   // park çizgileri (temsili)
   const cz = (x, z, w, d) => G.flat('zemin|cizgi', [[R(x, z, x + w, z + d).concat([[x, z]])]], .012, 1, .5);
-  for (const x of [-4.8, -2.2, .38, .82, 3.42]) cz(x, -7.5, .1, 4.9); for (const x of [-4.3, -1.7]) cz(x, .85, .1, 4.8);
+  for (const x of [-4.8, -2.2, .38, .82, 3.42]) cz(x, -7.5, .1, 4.9); // ortası merdiven kapısına giden yaya yolu: eğik tarama
+  for (let z = -7.35; z < -3.4; z += .62) G.flat('zemin|cizgi', [[[[-1.98, z], [.26, z + .72], [.26, z + .86], [-1.98, z + .14], [-1.98, z]]]], .012, 1, .5);  for (const x of [-4.3, -1.7]) cz(x, 1.1, .1, 4.8);
   merdiven(G, 'zemin', 0, P.KOT.ilk);
   // girişte posta kutuları, zil paneli, duvar lambası ve paspas; tavanda kablo tavası (temsilî)
-  { const zy = mp(R(0, 535, 1, 536))[0][1], o = new Obj(G, 'zemin', 0, zy, 180, true), kx = -1.55; o.box('dograma', 1.42, .74, .035, kx, 1.02, .02, .004); for (let i = 0; i < 10; i++) { const x = kx - .55 + (i % 5) * .275, y = 1.05 + (i < 5 ? .35 : 0); o.box('metal', .25, .315, .13, x, y, .075, .006).box('siyah', .17, .018, .004, x, y + .25, .142, 0).box('beyaz', .1, .035, .004, x, y + .16, .142, 0).cyl('dograma', .011, .008, x + .08, y + .07, .143, .011, 10, Math.PI / 2); }
+  { const o = new Obj(G, 'zemin', 1.03, -1.25, 90, true), kx = 0; // binanın yan duvarında, tamamı duvara dayalı
+    o.box('dograma', 1.42, .74, .035, kx, 1.02, .02, .004); for (let i = 0; i < 10; i++) { const x = kx - .55 + (i % 5) * .275, y = 1.05 + (i < 5 ? .35 : 0); o.box('metal', .25, .315, .13, x, y, .075, .006).box('siyah', .17, .018, .004, x, y + .25, .142, 0).box('beyaz', .1, .035, .004, x, y + .16, .142, 0).cyl('dograma', .011, .008, x + .08, y + .07, .143, .011, 10, Math.PI / 2); }
     void 0; }
   return G;
 }

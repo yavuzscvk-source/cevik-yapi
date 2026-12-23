@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useProgress } from '@react-three/drei';
-import { giris, useS, type Zaman } from './store';
+import { giris, useS, type Guc, type Zaman } from './store';
 import { havaYukle } from './Hava';
 import { LOGO } from './logo';
 import { DURUM, NOKTA, plan, type Daire, type P2 } from './veri';
@@ -69,15 +69,17 @@ function Kur() {
   const [tarif, setT] = useState(false); if (!UYG || kurulu() || !(pencere().__kur || ios())) return null;
   return <>{tarif ? <p className="tarif">Safari’de <b>Paylaş</b>’a, sonra <b>Ana Ekrana Ekle</b>’ye dokunun.</p> : <button className="kur" onClick={() => { const k = pencere().__kur; if (k) { k.prompt(); delete pencere().__kur; } setT(!k); }}><Ik d={I.kur} />Uygulama olarak ekle</button>}</>;
 }
-/** Tek düğmede toplanan ayarlar: hava ve saat, eşyalar, bakış */
+const GUCLER: [Guc, string, string][] = [['serin', 'Serin', 'Telefon ısınmasın, pil uzun gitsin.'], ['denge', 'Dengeli', 'Net görüntü, telefonu yormaz.'], ['tam', 'En yüksek', 'En iyi görüntü. Telefonu ısıtabilir.']];
+/** Tek düğmede toplanan ayarlar: hava ve saat, eşyalar, bakış, görüntü kalitesi */
 function Ayarlar() {
-  const { zaman, mobilya, donus, mod, set, bak } = useS(), [ac, setAc] = useState(false), r = useRef<HTMLDivElement>(null);
+  const { zaman, mobilya, donus, mod, guc, set, bak } = useS(), [ac, setAc] = useState(false), r = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!ac) return; const k = (e: Event) => { if (e.type === 'keydown' ? (e as KeyboardEvent).key === 'Escape' : !r.current?.contains(e.target as Node)) setAc(false); }; addEventListener('pointerdown', k); addEventListener('keydown', k); return () => { removeEventListener('pointerdown', k); removeEventListener('keydown', k); }; }, [ac]);
   return <div className="ayar" ref={r}>
     {ac && <div className="menu">
       <div className="anlar" role="group" aria-label="Günün saati ve hava">{ANLAR.map(([k, a, i]) => <button key={k} aria-pressed={k === zaman} onClick={() => set({ zaman: k })}><Ik d={i} />{a}</button>)}</div>
       <button className="esya" role="switch" aria-checked={mobilya} onClick={() => set({ mobilya: !mobilya })}>Eşyalar<i /></button>
       {mod === 'dis' && <div className="bakis"><button onClick={() => { bak('genel'); setAc(false); }}>Bina</button><button onClick={() => { bak('ust'); setAc(false); }}>Üstten</button><button aria-pressed={donus} onClick={() => { set({ donus: !donus }); setAc(false); }}>Döndür</button></div>}
+      <div className="guc" role="group" aria-label="Görüntü kalitesi"><span>Görüntü</span><div className="bakis">{GUCLER.map(([k, a]) => <button key={k} aria-pressed={k === guc} onClick={() => set({ guc: k })}>{a}</button>)}</div><small>{GUCLER.find(g => g[0] === guc)![2]}</small></div>
       <Kur />
     </div>}
     <button className="ayar-ac" aria-expanded={ac} aria-label="Görünüm ayarları" onClick={() => { if (!ac) ANLAR.forEach(([k], i) => setTimeout(() => havaYukle(k), i * 150)); setAc(!ac); }}><Ik d={I.ayar} />{mod === 'dis' && <span>Görünüm</span>}</button>
@@ -102,7 +104,7 @@ function YuruArayuz() {
   </>;
 }
 export default function Arayuz() {
-  const { veri, mod, panel, set, hazir, daire } = useS(), { progress } = useProgress(), d = veri?.daireler.find(q => q.kod === daire);
+  const { veri, mod, panel, set, hazir, daire, gir } = useS(), { progress } = useProgress(), d = veri?.daireler.find(q => q.kod === daire);
   useEffect(() => { if (innerWidth > 900 && innerHeight > 560) set({ panel: true }); }, [set]);
   return <div className={'ui ' + mod}>
     {!hazir && <div className="yukle"><div><Logo /><div className="cubuk"><i style={{ width: Math.max(6, progress) + '%' }} /></div><p>3B model yükleniyor</p></div></div>}
@@ -111,6 +113,6 @@ export default function Arayuz() {
       {(d || panel) && <aside className={'panel' + (d ? ' kartli' : '')}>{d ? <Kart d={d} /> : <Liste />}</aside>}
       <Kars /></>}
     {mod === 'yuru' && <YuruArayuz key="y" />}
-    <nav className="arac" aria-label="Menü">{mod === 'dis' && <button className="dl" aria-expanded={panel} onClick={() => set({ panel: d ? true : !panel, daire: null })}>Daireler</button>}<Ayarlar /></nav>
+    <nav className="arac" aria-label="Menü">{mod === 'dis' && <button className="dl" aria-expanded={panel} onClick={() => set({ panel: d ? true : !panel, daire: null })}>Daireler</button>}{mod === 'dis' && <button className="gez" aria-label="İçeriyi gez" onClick={() => gir((d?.tip ?? 'A') + '-salon', d?.kat ?? 5)}><Ik d={I.ev} />Gez</button>}<Ayarlar /></nav>
   </div>;
 }

@@ -4,7 +4,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { giris, useS } from './store';
 import { katBul, katKot, icinde, plan } from './veri';
-import { GOZ, engeller, it, kot } from './fizik';
+import { GOZ, PARKLI, arac, engeller, it, kot } from './fizik';
+import { gelen } from './gelen';
 
 // Bakış: görüntü parmağın altında kalacak kadar döner (HASSAS = 1 tam yapışık), hızlı kaydırışta biraz artar; bırakınca süzülerek durur.
 const HASSAS = 1.25, DIKEY = .75, KAYMA = 5.5, YUMUSAK = 20, EGIM = 1.05;
@@ -43,8 +44,9 @@ export function Yuru() {
     const yol = Math.hypot(q.vx, q.vz) * dt, n = Math.max(1, Math.ceil(yol / .07)), x0 = q.x, z0 = q.z;
     if (yol > 1e-5) for (let i = 0; i < n; i++) {
       const kt = katBul(q.y), l = kt === 0 ? [E.zemin] : o.mobilya ? [E.kat, E.sabit, E.mob] : [E.kat, E.sabit];
-      for (const [dx, dz] of [[q.vx, q.vz], [q.vx, 0], [0, q.vz]]) { const p = { x: q.x + dx * dt / n, z: q.z + dz * dt / n }; l.forEach(k => it(p, k)); const y = kot(p.x, p.z, q.y); if (y === null) continue; q.x = p.x; q.z = p.z; q.y = y; break; }
+      for (const [dx, dz] of [[q.vx, q.vz], [q.vx, 0], [0, q.vz]]) { const p = { x: q.x + dx * dt / n, z: q.z + dz * dt / n }; if (kt === 0) PARKLI.forEach(c => arac(p, c[0], c[1], c[2])); l.forEach(k => it(p, k)); const y = kot(p.x, p.z, q.y); if (y === null) continue; q.x = p.x; q.z = p.z; q.y = y; break; }
     }
+    if (katBul(q.y) === 0 && q.y < .1 && arac(q, gelen.p.x, gelen.p.z, gelen.a)) it(q, E.zemin);
     const gid = Math.hypot(q.x - x0, q.z - z0); if (q.git) { q.git.t = gid < yol * .25 ? q.git.t + dt : 0; if (q.git.t > .4) q.git = null; } // önünde duvar ya da eşya varsa durur
     im.current.visible = !!q.git;
     q.goz += (q.y + GOZ - q.goz) * (1 - Math.exp(-dt * 8)); q.sal += gid * 4.6;
