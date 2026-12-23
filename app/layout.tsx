@@ -4,5 +4,5 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, maxi
 // tarayıcının “uygulamayı yükle” isteği 3B kod inmeden gelebilir: sakla, menüdeki düğme kullanır
 const KUR = "addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__kur=e})";
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="tr"><head><link rel="icon" href="./simge.svg" type="image/svg+xml" /><link rel="apple-touch-icon" href="./simge-180.png" /><link rel="manifest" href="./manifest.webmanifest" /><script dangerouslySetInnerHTML={{ __html: KUR }} /><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" /></head><body>{children}</body></html>;
+  return <html lang="tr"><head><link rel="icon" href="./simge.svg" type="image/svg+xml" /><link rel="apple-touch-icon" href="./simge-180.png" /><link rel="manifest" href="./manifest.webmanifest" /><script dangerouslySetInnerHTML={{ __html: KUR }} /><link rel="stylesheet" href="./yazi/yazi.css" /></head><body>{children}</body></html>;
 }

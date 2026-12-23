@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Çevik Yapı</string>
+    <string name="title_activity_main">Çevik Yapı</string>
+    <string name="package_name">com.cevikyapi.showroom</string>
+    <string name="custom_url_scheme">com.cevikyapi.showroom</string>
+</resources>

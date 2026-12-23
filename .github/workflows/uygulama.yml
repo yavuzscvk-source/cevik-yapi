@@ -1,0 +1,60 @@
+# Telefon uygulaması (Capacitor). PR'da yalnız derler; main'de Android APK'sını “uygulama” sürümüne koyar,
+# Apple bilgileri gizli değişkenlerde varsa iPhone sürümünü TestFlight'a gönderir.
+name: Uygulama
+on:
+  push:
+    branches: [main]
+    paths: [android/**, ios/**, capacitor.config.json, package.json, app/**, src/**, public/**, .github/workflows/uygulama.yml]
+  pull_request:
+    paths: [android/**, ios/**, capacitor.config.json, package.json, .github/workflows/uygulama.yml]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "uygulama-${{ github.ref }}", cancel-in-progress: true }
+env: { SURUM_NO: "${{ github.run_number }}" }
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run mobil -- android
+      - run: ./gradlew assembleRelease --no-daemon -q
+        working-directory: android
+      - run: mv android/app/build/outputs/apk/release/app-release.apk cevik-yapi.apk && ls -la cevik-yapi.apk
+      - uses: actions/upload-artifact@v5
+        with: { name: cevik-yapi-android, path: cevik-yapi.apk }
+      - if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view uygulama >/dev/null 2>&1 || gh release create uygulama --title "Çevik Yapı uygulaması (Android)" --notes "Android telefon için: aşağıdaki cevik-yapi.apk dosyasını indirip açın. iPhone sürümü App Store / TestFlight üzerinden verilir."
+          gh release upload uygulama cevik-yapi.apk --clobber
+  iphone:
+    runs-on: macos-latest
+    env:
+      TAKIM: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KIMLIK: ${{ secrets.ASC_KEY_ID }}
+      ASC_VEREN: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_ANAHTAR: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run mobil -- ios
+      - name: Derleme kontrolü (imzasız)
+        if: env.ASC_ANAHTAR == '' || github.ref != 'refs/heads/main'
+        working-directory: ios/App
+        run: set -o pipefail; xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build | tail -20
+      - name: TestFlight
+        if: env.ASC_ANAHTAR != '' && github.ref == 'refs/heads/main'
+        working-directory: ios/App
+        run: |
+          set -o pipefail; printf '%s' "$ASC_ANAHTAR" > "$RUNNER_TEMP/asc.p8"; Y=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8" -authenticationKeyID "$ASC_KIMLIK" -authenticationKeyIssuerID "$ASC_VEREN")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$TAKIM" CURRENT_PROJECT_VERSION="$SURUM_NO" "${Y[@]}" archive | tail -20
+          printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>%s</string></dict></plist>' "$TAKIM" > "$RUNNER_TEMP/secenek.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/secenek.plist" -exportPath "$RUNNER_TEMP/cikti" "${Y[@]}" | tail -20
