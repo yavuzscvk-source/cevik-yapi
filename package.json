@@ -1,0 +1,37 @@
+{
+  "name": "cevik-yapi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "model": "node model/build.mjs",
+    "test": "node --test model/plan.test.mjs model/yuru.test.mjs",
+    "dev": "next dev",
+    "build": "next build && node uygulama/sw.mjs",
+    "start": "next start",
+    "onizleme": "vite build"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "earcut": "^3.3.0",
+    "polygon-clipping": "^0.15.7",
+    "three-mesh-bvh": "^0.10.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,22 @@
+import { katBul, katKot, icinde, plan, type P2 } from './veri';
+// Yürüme: duvar/eşya çarpışması ve merdiven yüksekliği (React'ten bağımsız, model/yuru.test.mjs ile sınanır)
+export type Seg = [number, number, number, number];
+export const GOZ = 1.62;
+const R = .2, ek = (l: Seg[], p: P2[], kapali = true) => { for (let i = 0; i < p.length - (kapali ? 0 : 1); i++) { const a = p[i], b = p[(i + 1) % p.length]; if (a[0] !== b[0] || a[1] !== b[1]) l.push([a[0], a[1], b[0], b[1]]); } };
+export function engeller() {
+  const kat: Seg[] = [], zemin: Seg[] = [], sabit: Seg[] = [], mob: Seg[] = [];
+  plan.engel.forEach(p => p.forEach(r => ek(kat, r))); plan.korkuluk.forEach(k => ek(kat, k, false)); ek(kat, plan.basamakIc, false); plan.ayakSabit.forEach(p => ek(sabit, p)); plan.ayakMob.forEach(p => ek(mob, p));
+  for (const k of plan.kapilar) if (k.tip === 'surme') { const s = k.id[0] === 'A' ? -1 : 1, b = s * k.w / 2; kat.push([k.c[0], k.c[1], k.c[0] + k.u[0] * b, k.c[1] + k.u[1] * b]); }
+  plan.zeminEngel.forEach(p => p.forEach(r => ek(zemin, r))); ek(zemin, plan.basamakIc, false); ek(zemin, [[-9.5, -19.5], [13, -19.5], [13, 13], [-9.5, 13]]);
+  return { kat, zemin, sabit, mob };
+}
+/** Merdivendeyse basamak kotu; ulaşılamaz basamaksa null; merdiven dışında kat kotu. */
+export function kot(x: number, z: number, y: number): number | null {
+  if (!icinde(x, z, plan.delik)) return katKot(katBul(y));
+  const i = plan.basamak.findIndex(p => icinde(x, z, p)); if (i < 0) return y;
+  let en = 1e9, s = y; for (let f = 0; f < 5; f++) { const h = (katKot(f + 1) - katKot(f)) / 17, q = katKot(f) + h * (i + 1); if (Math.abs(q - y) < en) { en = Math.abs(q - y); s = q; } }
+  return en > .62 ? null : s;
+}
+export function it(p: { x: number; z: number }, l: Seg[]) {
+  for (let n = 0; n < 4; n++) { let d = 0; for (const [a, b, c, e] of l) { const x = c - a, z = e - b, t = Math.max(0, Math.min(1, ((p.x - a) * x + (p.z - b) * z) / (x * x + z * z))), dx = p.x - a - t * x, dz = p.z - b - t * z, m = Math.hypot(dx, dz); if (m < R - 1e-4 && m > 1e-6) { p.x += dx / m * (R - m); p.z += dz / m * (R - m); d = 1; } } if (!d) break; }
+}
