@@ -43,13 +43,17 @@ export function arabaGeo() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(tn, 1)); g.setAttribute('_bake', new THREE.Float32BufferAttribute(b, 4)); return g;
 }
 
-const tasMal = () => isikYama(new THREE.MeshStandardMaterial({ color: '#fff6e6', map: doku('kirec'), normalMap: doku('kirec_n', false), roughness: 1, envMapIntensity: .2 }), 2.9);
+const tasMal = () => isikYama(new THREE.MeshStandardMaterial({ color: '#fff6e6', map: doku('kirec'), normalMap: doku('kirec_n', false), roughness: 1, envMapIntensity: .2 }), 2.9, false, s => { // doku yönü köşeye göre değil yüze göre seçilir: yan yüzlerde uzayıp çizgi olmasın
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aYuz;').replace('mat3(modelMatrix) * objectNormal', 'mat3(modelMatrix) * mat3(instanceMatrix) * aYuz');
+}, 'tas');
 // Kaya: rastgele düzlemlerle yontulmuş küre (kırık yüzler, yuvarlanmış kenarlar)
 function tasGeo(ay = 1, tohum = 3) {
   const r = sira(tohum), yuz = Array.from({ length: 13 }, () => { const a = r() * 6.28, y = r() * 1.7 - .7, w = Math.sqrt(Math.max(0, 1 - y * y)); return [Math.cos(a) * w, y, Math.sin(a) * w, .62 + r() * .26]; });
   let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, ay); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-4); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { P.fromBufferAttribute(p, i).normalize(); let k = 1.02; for (const [a, b, c, d] of yuz) { const t = P.x * a + P.y * b + P.z * c; if (t > .05) k = Math.min(k, d / t); } k *= 1 + .05 * Math.sin(P.x * 9 + P.z * 7) * Math.cos(P.y * 8); p.setXYZ(i, P.x * k * 1.08, P.y * k * .68, P.z * k); } g.computeVertexNormals();
   const b = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) { const v = Math.sqrt(.42 + .4 * Math.max(0, p.getY(i))); b.set([v, .1, v, .1], i * 4); } g.setAttribute('_bake', new THREE.BufferAttribute(b, 4)); const u = new Float32Array(p.count * 2); g.setAttribute('uv', new THREE.BufferAttribute(u, 2));
+  g = g.toNonIndexed(); const q = g.attributes.position, y = new Float32Array(q.count * 3), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  for (let i = 0; i < q.count; i += 3) { A.fromBufferAttribute(q, i); B.fromBufferAttribute(q, i + 1).sub(A); C.fromBufferAttribute(q, i + 2).sub(A); B.cross(C).normalize(); for (let j = 0; j < 3; j++) B.toArray(y, (i + j) * 3); } g.setAttribute('aYuz', new THREE.BufferAttribute(y, 3));
   return g;
 }
 /** Yakın arazideki kuru ot öbekleri ve taşlar (ot.bin: x, y, z, ölçek, tür) */

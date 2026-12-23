@@ -34,7 +34,7 @@ jobs:
           gh release view uygulama >/dev/null 2>&1 || gh release create uygulama --title "Çevik Yapı uygulaması (Android)" --notes "Android telefon için: aşağıdaki cevik-yapi.apk dosyasını indirip açın. iPhone sürümü App Store / TestFlight üzerinden verilir."
           gh release upload uygulama cevik-yapi.apk --clobber
   iphone:
-    runs-on: macos-latest
+    runs-on: macos-26-intel # macos-latest (Apple işlemcili) sırası dolunca iş 15 dakikada iptal oluyordu
     env:
       TAKIM: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KIMLIK: ${{ secrets.ASC_KEY_ID }}
