@@ -1,9 +1,9 @@
 /* ana sayfa: projeler */
 .arkada{visibility:hidden}.arkada *{visibility:hidden!important}
-.ana{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#f3f1ed;padding:0 var(--sag) calc(28px + env(safe-area-inset-bottom,0px)) var(--sol);--ara:clamp(20px,4vw,56px)}
-.ana[hidden]{display:none}
-.ana header{padding:calc(16px + env(safe-area-inset-top,0px)) 4px 16px}.ana header .logo{height:24px}
-.ana main,.ana header,.ana footer{max-width:1240px;margin-inline:auto}
+.anasayfa{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#f3f1ed;padding:0 var(--sag) calc(28px + env(safe-area-inset-bottom,0px)) var(--sol);--ara:clamp(20px,4vw,56px)}
+.anasayfa[hidden]{display:none}
+.anasayfa header{padding:calc(16px + env(safe-area-inset-top,0px)) 4px 16px}.anasayfa header .logo{height:24px}
+.anasayfa main,.anasayfa header,.anasayfa footer{max-width:1240px;margin-inline:auto}
 .proje{display:grid;gap:18px var(--ara)}
 .kapak{display:block;border-radius:16px;overflow:hidden;background:#d9d5cd}.kapak img{display:block;width:100%;height:min(54svh,125vw);object-fit:cover;object-position:50% 62%}
 .bilgi{padding:0 4px}.bilgi h1{font-size:clamp(34px,5.4vw,64px);letter-spacing:-.03em}.konum{color:var(--g);margin-top:6px}.metin{font-size:18px;line-height:1.4;margin-top:14px;max-width:32ch;text-wrap:pretty}
@@ -13,7 +13,7 @@
 .serit{list-style:none;display:flex;gap:10px;margin:6px calc(-1*var(--sag)) 0 calc(-1*var(--sol));padding:0 var(--sag) 6px var(--sol);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--sol);scrollbar-width:none}.serit::-webkit-scrollbar{display:none}
 .serit li{flex:0 0 min(44vw,210px);scroll-snap-align:start}.serit img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#d9d5cd}.serit span{display:block;font-size:14px;color:var(--g);padding:7px 2px 0}
 .sirada{margin-top:36px;padding:22px 4px 0;border-top:1px solid #cfcbc3}.sirada h2{font-size:24px}.sirada p{color:var(--g);margin-top:6px;max-width:44ch}
-.ana footer{font-size:13px;color:var(--g);padding:32px 4px 0}
+.anasayfa footer{font-size:13px;color:var(--g);padding:32px 4px 0}
 .yok .dugme{margin-inline:auto}
 @media(hover:hover){.dugme:hover{background:var(--v)}}
 @media(min-width:760px),(max-height:500px) and (orientation:landscape){
@@ -21,4 +21,4 @@
   .kapak img{height:min(76svh,760px)}.bilgi .dugme{width:auto}.serit{grid-column:1/-1;margin-top:20px}
 }
 @media(min-width:1100px){.serit{margin-inline:0;padding-inline:0}.serit li{flex:1 1 0}}
-@media(max-height:500px) and (orientation:landscape){.ana header{padding-block:10px}.ana header .logo{height:18px}.bilgi h1{font-size:32px}.metin{font-size:16px;margin-top:8px}.dugme{min-height:46px;margin-top:12px}.bilgi dl{margin-top:12px}.bilgi dl div{padding:6px 0}.serit li{flex-basis:150px}}
+@media(max-height:500px) and (orientation:landscape){.anasayfa header{padding-block:10px}.anasayfa header .logo{height:18px}.bilgi h1{font-size:32px}.metin{font-size:16px;margin-top:8px}.dugme{min-height:46px;margin-top:12px}.bilgi dl{margin-top:12px}.bilgi dl div{padding:6px 0}.serit li{flex-basis:150px}}
