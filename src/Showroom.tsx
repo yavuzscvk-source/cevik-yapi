@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Sahne from './Sahne'; import Arayuz from './Arayuz'; import { useS } from './store'; import { IKI, type Veri } from './veri'; import { TEST } from './proje';
+import Sahne from './Sahne'; import Arayuz from './Arayuz'; import { useS } from './store'; import { IKI, type Veri } from './veri'; import { TEST } from './proje'; import { kayit } from './oyun';
+useS.setState({ kon: kayit.kon });
 export default function Showroom({ ara = false }: { ara?: boolean }) {
   const [gl, setGl] = useState(true), [hata, setHata] = useState(false);
   useEffect(() => { useS.getState().set({ ara }); }, [ara]);
