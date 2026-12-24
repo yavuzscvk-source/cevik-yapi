@@ -26,6 +26,8 @@ Susanoğlu (Silifke/Mersin) 5 kat, 10 daire (5×2+1, 5×1+1) binanın tarayıcı
 - Silifke Kalesi `cevre.mjs` `kale()`: sur hattı OSM’den, burç ve yükseklikler temsilî; malzemeler `kale`, `kale_ic`, `kale_yer`, `kale_oyuk`, gece ışığı `malzeme.ts` `KALE`.
 - Zemin dokusu `model/kaynak/toprak_ova.py` → `public/doku/saricalar/` (aynı adlı doku varsa ikinci projede oradan okunur, `malzeme.ts` `doku()`).
 - Hava: `Hava.tsx` `AN` 8 durum; sis `PUS`/`ISIK.sis`, şimşek `ISIK.cak`, bulut akışı `ISIK.akis`. Güneş parlaması `Efekt.tsx` `mGun` ve `Hava.tsx` `Disk` (kullanıcı fazla parlamasını istemiyor).
+- Yürürken dışarı çıkılır: avlu rampası, 2. giriş ve dükkân kapısı (`src/fizik.ts` `GECIT`, `adimla`). Dışarının kot/engel ızgarası `yer.bin` (`model/saricalar/yer.mjs`, `cevre` pişirmesinde üretilir); rampa kotu `cevre.mjs` `rampaY`, otomatik kapı `src/AvluKapi.tsx` (temsilî). Trafik, önünde yürüyen varsa durur (`araba.ts` `tempo`).
+- Açılış: yükleme ekranında kare çizilmez, programlar `compileAsync` ile hazırlanır (`Sahne.tsx` `Hazir`); mobilya ekran açıldıktan sonra iner (`Sonra`), modeller `Uygulama.tsx` `onIndir` ile önceden istenir.
 - Mimari dosyalar, pafta fotoğrafları ve kişi bilgileri depoya konmaz.
 
 ## Kurallar

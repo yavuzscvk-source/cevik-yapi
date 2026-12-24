@@ -9,7 +9,9 @@ import './stil.css'; import './ana.css';
 type Proje = { id: string; ad: string; ek?: string; konum?: string; metin: string; yakinda?: boolean; kapak?: string[]; daireler?: string[][]; foto?: string[][] };
 // Sahne tek projeyle kurulur: önce planı iner, sonra kodu. Başka proje açılırsa sayfa yenilenir (adres sonu o projeyi gösterir).
 let kim: Kimlik | null = null, soz: ReturnType<typeof yukle> | null = null;
-const yukle = (id: Kimlik) => planAl(id).then(() => import('./Showroom'));
+// modeller sahne kodunu beklemeden inmeye başlar
+const onIndir = (id: Kimlik) => { for (const a of id === 'saricalar' ? ['saricalar/cevre', 'saricalar/kat', 'saricalar/cati', 'araba'] : ['cevre', 'kat', 'zemin', 'cati', 'araba']) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = `./model/${a}.glb`; document.head.append(l); } };
+const yukle = (id: Kimlik) => (onIndir(id), planAl(id)).then(() => import('./Showroom'));
 const indir = (id: Kimlik) => { kim ??= id; return (soz ??= yukle(kim).catch(e => { soz = null; throw e; })); }, Showroom = lazy(() => indir(acikProje() ?? kim ?? 'cevik-yapi'));
 
 /** 3B kodu inemezse (bağlantı koptu) boş ekran yerine yeniden deneme düğmesi */
