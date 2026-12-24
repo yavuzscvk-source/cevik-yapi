@@ -115,7 +115,7 @@ function perde(o, w, y1 = 2.6) { // duvara paralel, ön +z; iki yanda kumaş, or
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); o.put('perde', g, 0, 0, 0); }
 }
 // yaprak duvardan geçmez: dışarı taşan köşe en yakın duvar yüzüne yaslanır
-const YER = [...ODALAR, ...BALKONLAR].map(q => q.p.map(([x, z]) => [(x - OX) / S, (z - OZ) / S]));
+export const YER = [...ODALAR, ...BALKONLAR].map(q => q.p.map(([x, z]) => [(x - OX) / S, (z - OZ) / S]));
 function yasla(o, g, x, y, z) { const m = o.m.clone().multiply(new M().makeTranslation(x, y, z)), t = m.clone().invert(), c = new THREE.Vector3().setFromMatrixPosition(o.m), ic = (X, Z, p) => { let s = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > Z) !== (p[j][1] > Z) && X < (p[j][0] - p[i][0]) * (Z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) s = !s; return s; }, oda = YER.find(p => ic(c.x, c.z, p)), p = g.attributes.position, v = new THREE.Vector3(); if (!oda) return;
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); if (ic(v.x, v.z, oda)) continue; let e = 9, n = null; oda.forEach((a, k) => { const b = oda[(k + 1) % oda.length], dx = b[0] - a[0], dz = b[1] - a[1], u = Math.max(0, Math.min(1, ((v.x - a[0]) * dx + (v.z - a[1]) * dz) / (dx * dx + dz * dz))), X = a[0] + dx * u, Z = a[1] + dz * u, d = Math.hypot(X - v.x, Z - v.z); if (d < e) { e = d; n = [X, Z]; } }); const L = Math.hypot(c.x - n[0], c.z - n[1]) || 1, pay = .004 + (i % 3) * .004; v.x = n[0] + (c.x - n[0]) / L * pay; v.z = n[1] + (c.z - n[1]) / L * pay; v.applyMatrix4(t); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); }
 function bitki(o, h = 1.1) { o.lathe('seramik_vazo', [[0, 0], [.13, 0], [.17, .3], [.155, .3], [.14, .26], [0, .26]], 0, 0, 0, 20); o.cyl('ahsap', .012, h * .45, 0, .25, 0, .01, 6);
@@ -165,3 +165,4 @@ export const AYAK_MOB = [[140, 70, 352, 230], [158, 20, 201, 72], [158, 232, 201
   [36, 985, 208, 1022], [24, 1165, 220, 1252], [92, 1078, 152, 1138], [290, 1159, 386, 1225], [10, 1282, 43, 1315],
   [668, 885, 828, 1095], [614, 1037, 666, 1080], [827, 1037, 879, 1080], [525, 946, 586, 1095]];
 export const AYAK_KOSE = [];
+export { yumusak, tezgah, ust, buzdolabi, dusakabin, portmanto, masa, klozet, lavabo, yatak, komodin, koltuk, sandalye, yemekMasasi, sehpa, tv, hali, perde, bitki, tablo, dolapYuz };

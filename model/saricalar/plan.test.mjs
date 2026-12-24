@@ -1,0 +1,2 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { katlar } from './kat.mjs';
+test('oda alanları paftadaki m² ile uyuşuyor', () => { for (const q of katlar) for (const o of q ? [...q.odalar, ...q.balkonlar] : []) if (o.etiket) { const f = o.alan / o.etiket - 1; if (Math.abs(f) > .03) console.log(q.k, o.id, o.etiket, o.alan.toFixed(2)); assert.ok(Math.abs(f) < .06, `${o.id} ${o.alan.toFixed(2)} / ${o.etiket}`); } });

@@ -1,0 +1,7 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import * as P from './plan.mjs'; import { komsular } from './cevre.mjs';
+// iki dışbükey çokgen arasındaki boşluk (ayıran eksen; eksi değer iç içe geçme)
+const bosluk = (a, b) => { let m = -1e9; for (const [p, q] of [[a, b], [b, a]]) for (let i = 0; i < p.length; i++) { const [x, z] = p[i], [u, v] = p[(i + 1) % p.length], L = Math.hypot(u - x, v - z) || 1; for (const s of [1, -1]) { const n = [(v - z) / L * s, (x - u) / L * s], d = r => r.map(c => c[0] * n[0] + c[1] * n[1]); m = Math.max(m, Math.min(...d(q)) - Math.max(...d(p))); } } return m; };
+const kutu = ([x, z, w, d, a]) => [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([u, v]) => { const c = Math.cos(a), s = Math.sin(a); return [x + u * w * c - v * d * s, z + u * w * s + v * d * c]; });
+const parsel = P.PARSEL.map(P.m), k = komsular().map(kutu), X = parsel.map(p => p[0]), Z = parsel.map(p => p[1]);
+console.log('parsel', Math.min(...X).toFixed(1), Math.max(...X).toFixed(1), Math.min(...Z).toFixed(1), Math.max(...Z).toFixed(1));
+test('komşular binamıza ve birbirine girmez', () => { const bina = [[-17.95, -5.9], [15, -5.9], [19.6, -1], [19.6, 4.5], [-17.95, 4.5]]; k.forEach((a, i) => { const b = bosluk(a, bina); console.log(i, b.toFixed(2), bosluk(a, parsel).toFixed(2)); assert(b > 1, `komşu ${i} binaya ${b.toFixed(2)} m`); for (let j = 0; j < i; j++) assert(bosluk(a, k[j]) > .5, `komşu ${i}-${j}`); }); });

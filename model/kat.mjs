@@ -18,7 +18,7 @@ const icinde = (x, z, m) => m.some(poly => inside([x, z], poly[0]) && !poly.slic
 export const odaBul = (x, z) => odalar.find(o => icinde(x, z, o.net)) || balkonlar.find(b => inside([x, z], b.p));
 export const eksen = r => { const e = [0, 1].map(i => [r[i + 1][0] - r[i][0], r[i + 1][1] - r[i][1]]), L = e.map(a => Math.hypot(...a)), k = L[0] >= L[1] ? 0 : 1; return { c: [(r[0][0] + r[2][0]) / 2, (r[0][1] + r[2][1]) / 2], u: e[k].map(a => a / L[k]), w: L[k], t: L[1 - k] }; };
 const cephe = () => 'cephe'; // bütün cephe beyaz
-const DUVAR = { parke: 'boya', salon: 'boya', saft: 'boya_hol', seramik: 'boya', islak: 'seramik_duvar', hol: 'boya_hol', kabin: 'metal_kabin' }, ZEMIN = { parke: 'parke', salon: 'seramik', saft: 'granit', seramik: 'seramik', islak: 'seramik_koyu', hol: 'granit', kabin: 'granit' };
+export const DUVAR = { parke: 'boya', salon: 'boya', saft: 'boya_hol', seramik: 'boya', islak: 'seramik_duvar', hol: 'boya_hol', kabin: 'metal_kabin' }, ZEMIN = { parke: 'parke', salon: 'seramik', saft: 'granit', seramik: 'seramik', islak: 'seramik_koyu', hol: 'granit', kabin: 'granit' };
 const sinif = (y0, y1, ic) => (x, z, nx, nz) => {
   const b = ic && bosluk.find(b => inside([x, z], b.r)); if (b) return [{ k: 'shell|' + (b.tip === 'pencere' ? 'boya' : 'boya'), y0: b.y0, y1: b.y1 }];
   const o = odalar.find(o => icinde(x, z, o.net));
@@ -28,7 +28,7 @@ const sinif = (y0, y1, ic) => (x, z, nx, nz) => {
 export const lambalar = P.LAMBALAR.map(([x, z, g]) => [...P.m([x, z]), g]);
 export const basamak = P.MERDIVEN.dis.slice(0, -1).map((_, i) => mp([P.MERDIVEN.dis[i], P.MERDIVEN.dis[i + 1], P.MERDIVEN.ic[i + 1], P.MERDIVEN.ic[i]]));
 
-function dograma(G, b) {
+export function dograma(G, b) {
   const { c, u } = eksen(b.r), w = eksen(b.r).w, h = b.y1 - b.y0, rot = -Math.atan2(u[1], u[0]) * 180 / Math.PI, o = new Obj(G, 'shell', c[0], c[1], rot, true), F = 'dograma', f = .055, d = .075;
   o.box(F, w, f, d, 0, b.y0, 0, .004).box(F, w, f, d, 0, b.y1 - f, 0, .004).box(F, f, h, d, -w / 2 + f / 2, b.y0, 0, .004).box(F, f, h, d, w / 2 - f / 2, b.y0, 0, .004);
   const cam = (x, ww, z = 0) => { const g = new THREE.PlaneGeometry(ww, h - 2 * f); G.add('cam|cam', g, o.m.clone().multiply(new THREE.Matrix4().makeTranslation(x, b.y0 + h / 2, z))); };
@@ -41,14 +41,14 @@ function dograma(G, b) {
   // mermer denizlik
   o.box('mermer', w + .06, .03, eksen(b.r).t + .06, 0, b.y0 - .03, 0, .005);
 }
-function kasa(G, k) {
+export function kasa(G, k) {
   const { c, u, w, t } = eksen(k.r), o = new Obj(G, 'shell', c[0], c[1], -Math.atan2(u[1], u[0]) * 180 / Math.PI, true), M = k.tip === 'asansor' ? 'metal' : k.tip === 'giris' ? 'kapi_koyu' : 'kasa', h = k.y1;
   for (const s of [-1, 1]) { o.box(M, .045, h, t + .02, s * (w / 2 - .0225), 0, 0, .004); for (const z of [-1, 1]) o.box(M, .075, h + .075, .014, s * (w / 2 + .02), 0, z * (t / 2 + .006), .004); }
   o.box(M, w - .08, .045, t + .02, 0, h - .045, 0, .004); for (const z of [-1, 1]) o.box(M, w + .1, .075, .014, 0, h, z * (t / 2 + .006), .004);
   o.box('mermer', w, .012, t + .01, 0, -.004, 0, .002);
   if (k.tip === 'asansor') for (const s of [-1, 1]) o.box('metal', w / 2 - .05, h - .05, .03, s * (w / 4 - .02), 0, 0, .003);
 }
-function korkuluk(G, dz) { // cam korkuluk
+export function korkuluk(G, dz) { // cam korkuluk
   for (let i = 0; i < dz.length - 1; i++) {
     const [a, b] = [dz[i], dz[i + 1]], dx = b[0] - a[0], d = b[1] - a[1], L = Math.hypot(dx, d), o = new Obj(G, 'shell', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -Math.atan2(d, dx) * 180 / Math.PI, true);
     o.box('dograma', L + .04, .1, .05, 0, 0, 0, .004).box('dograma', L + .04, .035, .055, 0, 1.075, 0, .008);
@@ -59,15 +59,15 @@ function korkuluk(G, dz) { // cam korkuluk
   }
 }
 // korkuluk hattı: balkonun dış hattı, 5 cm içeride (10 cm parapetin ortası)
-const iceri = (p, d) => { const u = p.slice(1).map((b, i) => { const x = b[0] - p[i][0], z = b[1] - p[i][1], L = Math.hypot(x, z); return [x / L, z / L]; }), y = p.reduce((t, a, i) => { const b = p[(i + 1) % p.length]; return t + a[0] * b[1] - b[0] * a[1]; }, 0) > 0 ? 1 : -1;
+export const iceri = (p, d) => { const u = p.slice(1).map((b, i) => { const x = b[0] - p[i][0], z = b[1] - p[i][1], L = Math.hypot(x, z); return [x / L, z / L]; }), y = p.reduce((t, a, i) => { const b = p[(i + 1) % p.length]; return t + a[0] * b[1] - b[0] * a[1]; }, 0) > 0 ? 1 : -1;
   return p.map((q, i) => { const a = u[Math.max(0, i - 1)], b = u[Math.min(u.length - 1, i)], n = [-(a[1] + b[1]) * y, (a[0] + b[0]) * y], L = Math.hypot(...n), k = d / ((n[0] * -a[1] * y + n[1] * a[0] * y) / L); return [q[0] + n[0] / L * k, q[1] + n[1] / L * k]; }); };
 export const korkulukHat = balkonlar.map(b => iceri(b.id === 'B-balkon2' ? b.dis.slice(0, -1) : b.dis, .05));
 
-export function merdiven(G, layer, kot, yuk) { // kot: başlangıç, yuk: çıkılan yükseklik
+export function merdiven(G, layer, kot, yuk, basamaklar = basamak, ic = P.MERDIVEN.ic.map(P.m)) { // kot: başlangıç, yuk: çıkılan yükseklik
   const h = yuk / 17;
-  basamak.forEach((p, i) => { const y1 = kot + h * (i + 1), y0 = y1 - h - .13, u = uni(close(p)); G.flat(layer + '|granit', u, y1, 1, .3); G.flat(layer + '|boya_hol', u, y0, -1, .3); G.yan(u, () => [{ k: layer + '|granit', y0, y1 }], .3); });
+  basamaklar.forEach((p, i) => { const y1 = kot + h * (i + 1), y0 = y1 - h - .13, u = uni(close(p)); G.flat(layer + '|granit', u, y1, 1, .3); G.flat(layer + '|boya_hol', u, y0, -1, .3); G.yan(u, () => [{ k: layer + '|granit', y0, y1 }], .3); });
   // korkuluk: iç kenar boyunca
-  const icp = P.MERDIVEN.ic.map(P.m), o = new Obj(G, layer, 0, 0, 0, true);
+  const icp = ic, o = new Obj(G, layer, 0, 0, 0, true);
   for (let i = 0; i < icp.length - 1; i++) { const a = V(icp[i][0], kot + h * (i + .6) + .92, icp[i][1]), b = V(icp[i + 1][0], kot + h * (i + 1.6) + .92, icp[i + 1][1]), L = a.distanceTo(b), mm = new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()), V(1, 1, 1)); G.add(layer + '|dograma', new THREE.CylinderGeometry(.02, .02, L + .02, 10), mm); const c = a.clone().lerp(b, .5); o.cyl('dograma', .008, .92, c.x, c.y - .92, c.z, .008, 6); }
 }
 

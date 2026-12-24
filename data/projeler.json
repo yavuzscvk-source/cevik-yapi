@@ -18,5 +18,25 @@
       ["cevik-yapi-gece", "Gece"]
     ]
   },
-  { "id": "yeni-proje", "ad": "Yeni projemiz", "yakinda": true, "metin": "Hazırlanıyor. Bittiğinde onu da buradan 3 boyutlu gezebileceksiniz." }
+  {
+    "id": "saricalar",
+    "ad": "Çevik Yapı Sarıcalar",
+    "ek": "Sarıcalar",
+    "konum": "Sarıcalar, Silifke / Mersin",
+    "metin": "İki girişli binada 12 daire ve bir köşe dükkân.",
+    "kapak": ["saricalar-gun-batimi", "Binanın gün batımında önden görünümü"],
+    "daireler": [
+      ["1+1", "net 44 m²"],
+      ["2+1", "net 63 m²"],
+      ["3+1", "net yaklaşık 79 m²"]
+    ],
+    "foto": [
+      ["saricalar-gunduz", "Ön cephe"],
+      ["saricalar-salon", "Salon"],
+      ["saricalar-mutfak", "Mutfak"],
+      ["saricalar-yatak", "Yatak odası"],
+      ["saricalar-teras", "Ortak teras"],
+      ["saricalar-gece", "Gece"]
+    ]
+  }
 ]

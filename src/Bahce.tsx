@@ -6,10 +6,10 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { useS } from './store';
 import { ISIK, malzeme, sabitBake } from './malzeme';
 import { gelen } from './gelen';
-import { plan } from './veri';
+import { IKI, plan } from './veri';
 import { useLogo } from './tabela';
 // Otomatik yana kayar bahçe kapısı: araç ya da yürüyen kişi yaklaşınca açılır, uzaklaşınca kapanır. Hareket ederken ikaz lambası yanıp söner.
-const { kapi: [K0, K1], z0: Z, x0: X0 } = plan.bahce, W = K1 - K0 + .5;
+const { kapi: [K0, K1], z0: Z, x0: X0 } = IKI ? { kapi: [0, 1], z0: 0, x0: 0 } : plan.bahce, W = K1 - K0 + .5;
 export default function Bahce() {
   const kanat = useRef<THREE.Group>(null!), lamba = useRef<THREE.MeshStandardMaterial>(null!), a = useRef(0), gl = useThree(s => s.gl), logo = useLogo();
   const { g, m, tekne } = useMemo(() => {

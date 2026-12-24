@@ -4,9 +4,9 @@
 .anasayfa[hidden]{display:none}
 .anasayfa header{padding:calc(16px + env(safe-area-inset-top,0px)) 4px 16px}.anasayfa header .logo{height:24px}
 .anasayfa main,.anasayfa header,.anasayfa footer{max-width:1240px;margin-inline:auto}
-.proje{display:grid;gap:18px var(--ara)}
+.proje{display:grid;gap:18px var(--ara)}.proje+.proje{margin-top:clamp(40px,6vw,72px)}
 .kapak{display:block;border-radius:16px;overflow:hidden;background:#d9d5cd}.kapak img{display:block;width:100%;height:min(54svh,125vw);object-fit:cover;object-position:50% 62%}
-.bilgi{padding:0 4px}.bilgi h1{font-size:clamp(34px,5.4vw,64px);letter-spacing:-.03em}.konum{color:var(--g);margin-top:6px}.metin{font-size:18px;line-height:1.4;margin-top:14px;max-width:32ch;text-wrap:pretty}
+.bilgi{padding:0 4px}.bilgi h1{font-size:clamp(34px,5.4vw,64px);letter-spacing:-.03em}.bilgi h1 .logo{display:block;height:clamp(30px,4.6vw,54px);width:auto;max-width:100%}.bilgi h1 span{display:block;font-size:.62em;font-weight:600;margin-top:.35em;letter-spacing:-.02em}.konum{color:var(--g);margin-top:6px}.metin{font-size:18px;line-height:1.4;margin-top:14px;max-width:32ch;text-wrap:pretty}
 .dugme{display:block;background:var(--y);color:#fff;font-weight:600;font-size:17px;min-height:54px;padding:0 34px;border-radius:12px;margin-top:20px;transition:background .15s}.dugme:active{background:var(--v)}
 .bilgi .dugme{width:100%}
 .bilgi dl{margin:22px 0 0}.bilgi dl div{display:flex;gap:16px;align-items:baseline;padding:11px 0;border-top:1px solid var(--c)}.bilgi dt{font-weight:600;font-size:16px;color:var(--y);width:3em}.bilgi dd{margin:0;font-size:16px;font-weight:400;color:var(--g);font-variant-numeric:tabular-nums}
@@ -21,4 +21,4 @@
   .kapak img{height:min(76svh,760px)}.bilgi .dugme{width:auto}.serit{grid-column:1/-1;margin-top:20px}
 }
 @media(min-width:1100px){.serit{margin-inline:0;padding-inline:0}.serit li{flex:1 1 0}}
-@media(max-height:500px) and (orientation:landscape){.anasayfa header{padding-block:10px}.anasayfa header .logo{height:18px}.bilgi h1{font-size:32px}.metin{font-size:16px;margin-top:8px}.dugme{min-height:46px;margin-top:12px}.bilgi dl{margin-top:12px}.bilgi dl div{padding:6px 0}.serit li{flex-basis:150px}}
+@media(max-height:500px) and (orientation:landscape){.anasayfa header{padding-block:10px}.anasayfa header .logo{height:18px}.bilgi h1{font-size:32px}.bilgi h1 .logo{height:26px}.metin{font-size:16px;margin-top:8px}.dugme{min-height:46px;margin-top:12px}.bilgi dl{margin-top:12px}.bilgi dl div{padding:6px 0}.serit li{flex-basis:150px}}

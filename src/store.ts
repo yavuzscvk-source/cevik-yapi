@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Veri } from './veri';
-export type Zaman = 'dogum' | 'acik' | 'gunduz' | 'yagmur' | 'batim' | 'gece';
+export type Zaman = 'dogum' | 'acik' | 'gunduz' | 'sis' | 'yagmur' | 'firtina' | 'batim' | 'gece';
 export type Kalite = 'yuksek' | 'orta' | 'dusuk';
 export type Guc = 'serin' | 'denge' | 'tam';
 type S = {
@@ -15,7 +15,7 @@ export const useS = create<S>((set, get) => ({
   set: p => set(p),
   katSec: k => set({ kat: k, daire: null, mod: 'dis', donus: false, kamera: { tip: k === null ? 'genel' : 'kat', n: ++say } }),
   daireSec: kod => { const d = get().veri?.daireler.find(q => q.kod === kod); if (!d) return set({ daire: null }); const once = get().kat; set({ daire: kod, kat: d.kat, mod: 'dis', donus: false, kamera: { tip: 'kat', n: once === d.kat ? get().kamera.n : ++say } }); },
-  gir: (oda, kat) => import('./veri').then(({ NOKTA }) => set({ mod: 'yuru', kat: null, donus: false, panel: false, yuruKat: kat, isinla: { ...NOKTA[oda], kat, n: ++say } })),
+  gir: (oda, kat) => import('./veri').then(({ nokta }) => { const p = nokta(oda, kat); if (p) set({ mod: 'yuru', kat: null, donus: false, panel: false, yuruKat: kat, isinla: { ...p, kat, n: ++say } }); }),
   ucus: () => set({ mod: 'uc', kat: null, daire: null, donus: false, panel: false, lift: false, oda: null, yuruKat: 0 }),
   cik: () => { const k = get().yuruKat; set({ mod: 'dis', kat: k || null, lift: false, oda: null, kamera: { tip: k ? 'kat' : 'genel', n: ++say } }); },
   bak: t => set({ mod: 'dis', kamera: { tip: t, n: ++say }, donus: false, ...(t === 'kat' ? {} : { kat: null, daire: null }) }),

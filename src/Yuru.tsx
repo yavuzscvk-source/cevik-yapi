@@ -1,9 +1,9 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { giris, useS } from './store';
-import { katBul, katKot, icinde, plan } from './veri';
+import { ASANSOR, IKI, katBul, katKot, katPlani, icinde, plan } from './veri';
 import { GOZ, PARKLI, arac, engeller, it, kot } from './fizik';
 import { gelen } from './gelen';
 
@@ -12,7 +12,7 @@ const HASSAS = 1.25, DIKEY = .75, KAYMA = 5.5, YUMUSAK = 20, EGIM = 1.05;
 const HIZ = 1.45, KOSU = 2.8;
 const _v = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 export function Yuru() {
-  const { camera, gl } = useThree(), en = useThree(q => q.size.width), boy = useThree(q => q.size.height), E = useMemo(engeller, []), im = useRef<THREE.Mesh>(null!), tus = useRef<Record<string, boolean>>({}), mod = useS(q => q.mod);
+  const { camera, gl } = useThree(), en = useThree(q => q.size.width), boy = useThree(q => q.size.height), im = useRef<THREE.Mesh>(null!), tus = useRef<Record<string, boolean>>({}), mod = useS(q => q.mod);
   const s = useRef({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, hy: 0, hp: 0, wy: 0, wp: 0, goz: GOZ, vx: 0, vz: 0, n: -1, sal: 0, git: null as { x: number; z: number; t: number } | null });
   useEffect(() => { const dn = (e: KeyboardEvent) => { if ((e.target as HTMLElement).tagName === 'INPUT') return; tus.current[e.code] = true; if (e.code === 'Escape' && useS.getState().mod !== 'dis') useS.getState().cik(); if (useS.getState().mod === 'yuru' && e.code.startsWith('Arrow')) e.preventDefault(); }, up = (e: KeyboardEvent) => { tus.current[e.code] = false; }, bos = () => { tus.current = {}; }; addEventListener('keydown', dn); addEventListener('keyup', up); addEventListener('blur', bos); return () => { removeEventListener('keydown', dn); removeEventListener('keyup', up); removeEventListener('blur', bos); }; }, []);
   // görüş açısı: dik ekranda oda daralmasın diye yatay açı korunur
@@ -43,15 +43,15 @@ export function Yuru() {
     const a = 1 - Math.exp(-dt * 7); q.vx += (hx - q.vx) * a; q.vz += (hz - q.vz) * a; if (Math.hypot(q.vx, q.vz) < .01 && !hx && !hz) q.vx = q.vz = 0;
     const yol = Math.hypot(q.vx, q.vz) * dt, n = Math.max(1, Math.ceil(yol / .07)), x0 = q.x, z0 = q.z;
     if (yol > 1e-5) for (let i = 0; i < n; i++) {
-      const kt = katBul(q.y), l = kt === 0 ? [E.zemin] : o.mobilya ? [E.kat, E.sabit, E.mob] : [E.kat, E.sabit];
-      for (const [dx, dz] of [[q.vx, q.vz], [q.vx, 0], [0, q.vz]]) { const p = { x: q.x + dx * dt / n, z: q.z + dz * dt / n }; if (kt === 0) PARKLI.forEach(c => arac(p, c[0], c[1], c[2])); l.forEach(k => it(p, k)); const y = kot(p.x, p.z, q.y); if (y === null) continue; q.x = p.x; q.z = p.z; q.y = y; break; }
+      const kt = katBul(q.y), E = engeller(kt), l = o.mobilya ? [E.kat, E.sabit, E.mob] : [E.kat, E.sabit];
+      for (const [dx, dz] of [[q.vx, q.vz], [q.vx, 0], [0, q.vz]]) { const p = { x: q.x + dx * dt / n, z: q.z + dz * dt / n }; PARKLI.forEach(c => { if (Math.abs(c[5] - q.y) < 1) arac(p, c[0], c[1], c[2]); }); l.forEach(k => it(p, k)); const y = kot(p.x, p.z, q.y); if (y === null) continue; q.x = p.x; q.z = p.z; q.y = y; break; }
     }
-    if (katBul(q.y) === 0 && q.y < .1 && arac(q, gelen.p.x, gelen.p.z, gelen.a)) it(q, E.zemin);
+    if (!IKI && katBul(q.y) === 0 && q.y < .1 && arac(q, gelen.p.x, gelen.p.z, gelen.a)) it(q, engeller(0).kat);
     const gid = Math.hypot(q.x - x0, q.z - z0); if (q.git) { q.git.t = gid < yol * .25 ? q.git.t + dt : 0; if (q.git.t > .4) q.git = null; } // önünde duvar ya da eşya varsa durur
     im.current.visible = !!q.git;
     q.goz += (q.y + GOZ - q.goz) * (1 - Math.exp(-dt * 8)); q.sal += gid * 4.6;
     camera.rotation.order = 'YXZ'; camera.rotation.set(q.pitch, q.yaw, 0); camera.position.set(q.x, q.goz + Math.sin(q.sal) * .006, q.z); giris.x = q.x; giris.z = q.z; giris.yaw = q.yaw;
-    const kt = katBul(q.y), oda = kt ? plan.odalar.find(r => icinde(q.x, q.z, r.p))?.id ?? o.oda : icinde(q.x, q.z, plan.odalar.find(r => r.id === 'hol')!.p) ? 'hol' : null, as = plan.kapilar.find(k => k.id === 'asansor')!, lift = Math.hypot(q.x - as.c[0] + .4, q.z - as.c[1]) < 1.0 && q.x < as.c[0];
+    const kt = katBul(q.y), oda = kt ? katPlani(kt).odalar.find(r => icinde(q.x, q.z, r.p))?.id ?? o.oda : icinde(q.x, q.z, plan.odalar.find(r => r.id === 'hol')!.p) ? 'hol' : null, as = ASANSOR.find(a => Math.hypot(q.x - a.p[0], q.z - a.p[1]) < 1), lift = !!as && (q.x - as.p[0]) * as.n[0] + (q.z - as.p[1]) * as.n[1] > -.4;
     if (oda !== o.oda || kt !== o.yuruKat || lift !== o.lift) o.set({ oda, yuruKat: kt, lift });
   });
   return <mesh ref={im} visible={false} rotation-x={-Math.PI / 2} renderOrder={7}><ringGeometry args={[.13, .18, 40]} /><meshBasicMaterial color="#fff" transparent opacity={.9} depthWrite={false} toneMapped={false} fog={false} polygonOffset polygonOffsetFactor={-4} /></mesh>;

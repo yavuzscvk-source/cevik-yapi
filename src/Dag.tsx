@@ -2,30 +2,33 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { GUR, ISIK, SIK, doku, gurT } from './malzeme';
+import { GUR, ISIK, PUS, PUSF, SIK, doku, gurT, GOKAC } from './malzeme';
 import { orman } from './maki';
 import { useS } from './store';
-import { plan } from './veri';
+import { IKI, MODEL, ortak as plan } from './veri';
 // Toroslar: arazinin bittiği yerden (3,3 km) 52 km'ye kadar gerçek yükseklik; renk Sentinel-2 uydu görüntüsünden (model/kaynak/uydu.py). Tek çizim; ışık ve pus burada hesaplanır.
 const R0 = 3200, R1 = 52000, H = 96, A = 720; // uydu.py ile aynı
+// Sarıcalar: gerçek yükseklik geniş açıda gözün gördüğünden alçak durur; dağlar %25 yükseltilir (yakın arazi gerçek kotunda kalır)
+const BUYUT = .25;
 let yk: Int16Array | null = null;
 /** Dağın (3,2 km ötesi) sahnedeki yüksekliği; uçuşta yere çarpmamak için */
 export function yerY(x: number, z: number) { if (!yk) return plan.deniz; const u = Math.min(H - 1.001, Math.max(0, Math.log(Math.hypot(x, z) / R0) / Math.log(R1 / R0) * (H - 1))), v = ((Math.atan2(z, x) / Math.PI / 2 + 1) % 1) * A, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, k = (a: number, b: number) => yk![a * A + b % A]; return Math.max(plan.deniz, (k(i, j) * (1 - g) + k(i, j + 1) * g) * (1 - f) + (k(i + 1, j) * (1 - g) + k(i + 1, j + 1) * g) * f + plan.deniz); }
 function ag(b: ArrayBuffer) {
-  const h = yk = new Int16Array(b), n = A + 1, p = new Float32Array(n * H * 3), uv = new Float32Array(n * H * 2), ix: number[] = [], y = (i: number, j: number) => h[i * A + (j % A)];
+  const h = yk = new Int16Array(b); if (IKI) for (let i = 0; i < H; i++) { const k = 1 + BUYUT * THREE.MathUtils.smoothstep(i / (H - 1), .04, .3); for (let j = 0; j < A; j++) if (h[i * A + j] > 0) h[i * A + j] = h[i * A + j] * k; }
+  const n = A + 1, p = new Float32Array(n * H * 3), uv = new Float32Array(n * H * 2), ix: number[] = [], y = (i: number, j: number) => h[i * A + (j % A)];
   for (let i = 0; i < H; i++) for (let j = 0; j < n; j++) { const r = R0 * (R1 / R0) ** (i / (H - 1)), a = j / A * Math.PI * 2, k = i * n + j; p.set([Math.cos(a) * r, y(i, j) + plan.deniz, Math.sin(a) * r], k * 3); uv.set([j / A, 1 - i / (H - 1)], k * 2); }
   for (let i = 0; i < H - 1; i++) for (let j = 0; j < A; j++) { if (Math.max(y(i, j), y(i + 1, j), y(i, j + 1), y(i + 1, j + 1)) < 0) continue; const k = i * n + j; ix.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); } // yalnız deniz olan kareler atlanır
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(ix); return g;
 }
 export default function Dag({ hazir }: { hazir: () => void }) {
   const [g, setG] = useState<THREE.BufferGeometry | null>(null);
-  useEffect(() => { fetch('./model/dag.bin').then(r => { if (!r.ok) throw new Error('dag'); return r.arrayBuffer(); }).then(b => setG(ag(b))).catch(() => undefined).finally(hazir); }, []); // eslint-disable-line
-  const m = useMemo(() => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uD: { value: doku('dag_u') }, uN: { value: doku('dag_un', false) }, uGr: { value: gurT() }, uK: { value: doku('kayalik') }, uKn: { value: doku('kayalik_n', false) }, uC: { value: doku('ucurum', false) }, uS: ISIK.gokT, uA: ISIK.gokA, uArk: ISIK.ark, uGok: ISIK.gok, uL: ISIK.gyon, uLR: ISIK.gren, uB: ISIK.bulut, uIs: ISIK.islak, uT: ISIK.t },
+  useEffect(() => { fetch(MODEL + 'dag.bin').then(r => { if (!r.ok) throw new Error('dag'); return r.arrayBuffer(); }).then(b => setG(ag(b))).catch(() => undefined).finally(hazir); }, []); // eslint-disable-line
+  const m = useMemo(() => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uD: { value: doku('dag_u') }, uN: { value: doku('dag_un', false) }, uGr: { value: gurT() }, uK: { value: doku('kayalik') }, uKn: { value: doku('kayalik_n', false) }, uC: { value: doku('ucurum', false) }, uS: ISIK.gokT, uA: ISIK.gokA, uArk: ISIK.ark, uGk: ISIK.gokK, uGok: ISIK.gok, uL: ISIK.gyon, uLR: ISIK.gren, uB: ISIK.bulut, uIs: ISIK.islak, uT: ISIK.t, uSi: ISIK.sis, uPa: { value: PUS.a } },
     // Uzak derinlik sıkıştırılır: ova ile deniz aynı derinliğe yuvarlanıp titreşmez
     vertexShader: 'varying vec3 vW; varying vec2 vU; void main() { vW = position; vU = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); float w = gl_Position.w; if (w > 1.) { float u = w < 4700. ? w * .97 : 4559. + (w - 4700.) * .15; vec4 q = projectionMatrix * vec4(0., 0., -u, 1.); gl_Position.z = q.z / q.w * w; } }',
     fragmentShader: `#include <common>
-      varying vec3 vW; varying vec2 vU; uniform sampler2D uD, uN, uS, uK, uKn, uC; uniform float uA, uArk, uB, uIs, uT; uniform vec3 uGok, uL, uLR; ${GUR}
-      vec3 gok(vec3 d) { float c = cos(uA), s = sin(uA); d = normalize(vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z)); return textureLod(uS, vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + .5, (asin(d.y) * RECIPROCAL_PI + .03125) / .53125), 4.).rgb * uArk; }
+      varying vec3 vW; varying vec2 vU; uniform sampler2D uD, uN, uS, uK, uKn, uC; uniform float uA, uArk, uB, uIs, uT; uniform vec3 uGok, uL, uLR; uniform vec4 uSi, uPa; ${GUR} ${GOKAC} ${PUSF}
+      vec3 gok(vec3 d) { vec3 d0 = d; float c = cos(uA), s = sin(uA); d = normalize(vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z)); return gokIsi(gokAc(textureLod(uS, vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + .5, (asin(d.y) * RECIPROCAL_PI + .03125) / .53125), 4.).rgb), d0, uL) * uArk; }
       void main() {
         if (vW.y < ${(plan.deniz + .5).toFixed(1)} || max(abs(vW.x), abs(vW.z)) < 3285.) discard;
         vec3 a = texture2D(uD, vU).rgb, n = texture2D(uN, vU).xyz, V = vW - cameraPosition; float d = length(V), k = n.z * 2. - 1.;
@@ -47,7 +50,7 @@ export default function Dag({ hazir }: { hazir: () => void }) {
         a = mix(a, vec3(.62, .64, .68), smoothstep(1850., 2100., vW.y + g2 * 160.) * smoothstep(.72, .9, N.y) * .55); // en yüksek doruklarda kış karı (temsilî)
         N = normalize(N + vec3(kn.x, 0., kn.y));
         float bg = 1. - uB * .6 * smoothstep(.45, .72, gur(vW.xz / 5200. - uT * vec2(.0013, .0005))); vec3 c = a * ((uGok + vec3(.006, .008, .012)) * (.95 + .22 * N.y + .2 * k) + uLR * max(dot(N, normalize(uL)), 0.) * .36 * bg);
-        vec3 yon = normalize(vec3(V.x, max(V.y, d * .015), V.z)); float gs = max(dot(normalize(V), normalize(uL)), 0.); vec3 pus = gok(yon); c = mix(c, pus, 1. - exp(-max(0., d - mix(1800., 250., uIs)) / mix(27000., 850., uIs) * (1. + gs * gs * .8)));
+        vec3 yon = normalize(vec3(V.x, max(V.y, d * .015), V.z)); float gs = max(dot(normalize(V), normalize(uL)), 0.); vec3 pus = gok(yon); c = mix(c, pus, 1. - exp(-max(0., d - mix(1800., 250., uIs)) / mix(27000., 850., uIs) * (1. + gs * gs * .8))); c = mix(c, uSi.rgb, 1. - exp(-d * d * uSi.w * uSi.w) * (1. - pusla(cameraPosition, V, d, uPa)));
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

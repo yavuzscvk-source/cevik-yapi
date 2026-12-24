@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { useStore } from '@react-three/fiber';
 import { giris, useS, type Guc, type Kalite } from './store';
+import { TEST } from './proje';
 import { efekt } from './Efekt';
 // Kare döngüsü. Hareket halinde cihazın kaldırdığı en yüksek basamak aranır; kamera durunca aynı sahne ekranın kendi çözünürlüğünde, kare sayısı giderek azaltılarak çizilir (net görüntü, serin telefon).
 // Görüntü ayarı (guc): serin = hareketteyken 30 kare ve küçük çizim; denge = telefonda “yüksek”e kendiliğinden çıkılmaz, uzun süre gezilirse hareketteki çözünürlük biraz iner; tam = sınırsız. Üçünde de duran görüntü tam çözünürlüktedir.
@@ -15,13 +16,13 @@ export default function Dongu() {
     let b = q ? { dusuk: son1('dusuk'), orta: BASAMAK.findIndex(([k, d]) => k === 'orta' && d >= Math.min(1.6, ekran)), yuksek: tepe }[q] ?? ilkY : 0, ilk = 0, guc: Guc = 'denge'; const sec = (g: Guc) => { guc = g; ilk = b = g === 'serin' ? BASAMAK.reduce((a, [k, d], i) => (k === 'orta' && d <= 1.6 ? i : a), 0) : g === 'denge' && mobil ? son1('orta') : ilkY; tavan = g === 'tam' || (g === 'denge' && !mobil) ? tepe : b; kotu = onceki = iyi = isi = 0; dur = false; bekleyen = true; };
     let bekleyen = false, cizimde = false, son = performance.now(), ciz = 0, once = 0, id = 0, top = 0, say = 0, iyi = 0, tavan = tepe, isi = 0, kotu = 0, onceki = 0, dur = !!q, bekle = son + 3500, kim = son, net = false, dokun = false, saat: ReturnType<typeof setTimeout> | 0 = 0, uyku = 0; const K = new Float64Array(8);
     // tuval sabit kalır; hareketteyken yalnız sahne daha düşük çözünürlükte çizilip keskinleştirilerek büyütülür
-    const tuval = () => Math.min(ekran, Math.max(1, Math.sqrt(6.5e6 / alan())), BASAMAK[b][0] === 'dusuk' ? 1.5 : 9), yuruyen = () => Math.min(BASAMAK[b][1] * (mobil && !q && guc === 'denge' ? (isi > 40 ? .8 : isi > 15 ? .9 : 1) : 1), tuval(), Math.max(1, Math.sqrt(5e6 / alan()))), duran = () => Math.min(tuval(), Math.max(BASAMAK[b][1], guc === 'serin' ? 1.8 : 0) * 1.75), olcek = () => { efekt.net = net; efekt.olcek = Math.min(1, (net ? duran() : yuruyen()) / tuval()); };
+    const tuval = () => Math.min(ekran, Math.max(1, Math.sqrt(6.5e6 / alan())), BASAMAK[b][0] === 'dusuk' ? 2 : 9), yuruyen = () => Math.min(BASAMAK[b][1] * (mobil && !q && guc === 'denge' ? (isi > 40 ? .88 : isi > 15 ? .94 : 1) : 1), tuval(), Math.max(1, Math.sqrt(5e6 / alan()))), duran = () => Math.min(tuval(), Math.max(2.6, BASAMAK[b][1] * 1.75)), olcek = () => { efekt.net = net; efekt.olcek = Math.min(1, (net ? duran() : yuruyen()) / tuval()); };
     // Tuval boyutu değişince görüntü silinir. Basamak bu yüzden karenin sonunda değil, bir sonraki karenin başında, çizimden hemen önce değiştirilir (yoksa bir kare simsiyah kalır).
     const uygula = () => { bekleyen = false; net = false; get().setDpr(tuval()); olcek(); const k = BASAMAK[b][0]; if (useS.getState().kalite !== k) useS.getState().set({ kalite: k }); top = say = 0; bekle = performance.now() + 1500; };
     const netlik = (n: boolean) => { if (net === n) return; net = n; olcek(); top = say = 0; bekle = performance.now() + 250; };
     if (!q) { let g: string | null = null; try { g = localStorage.getItem('guc'); } catch { /* gizli sekme */ } sec(g === 'serin' || g === 'tam' ? g : 'denge'); useS.getState().set({ guc }); }
     uygula();
-    if (location.hash === '#test') (window as unknown as { __r3: typeof get }).__r3 = get;
+    if (TEST()) (window as unknown as { __r3: typeof get }).__r3 = get;
     const canli = () => { son = performance.now(); if (saat) { clearTimeout(saat); saat = 0; id = requestAnimationFrame(f); } }, bas = () => { canli(); dokun = true; }, birak = () => { canli(); dokun = false; };
     const olay = [['pointerdown', bas], ['pointerup', birak], ['pointercancel', birak], ['pointermove', canli], ['wheel', canli], ['keydown', canli], ['keyup', canli], ['resize', () => { canli(); bekleyen = true; }]] as const; olay.forEach(([e, f]) => addEventListener(e, f, { passive: true })); const cikar = useS.subscribe(s => { canli(); if (!q && s.guc !== guc) { sec(s.guc); try { localStorage.setItem('guc', s.guc); } catch { /* gizli sekme */ } } });
     // Pencere/adres çubuğu boyu değişince de aynı anda yeniden çiz

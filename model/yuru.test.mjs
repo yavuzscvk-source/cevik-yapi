@@ -1,7 +1,7 @@
 // Yürüme mantığını (src/fizik.ts) gerçek plan verisiyle sınar
 import test from 'node:test'; import assert from 'node:assert'; import { rolldown } from 'rolldown'; import fs from 'node:fs';
-const b = await rolldown({ input: 'src/fizik.ts' }); const { output } = await b.generate({ format: 'esm' }); fs.writeFileSync('.ara_fizik.mjs', output[0].code); const F = await import('../.ara_fizik.mjs'); fs.rmSync('.ara_fizik.mjs');
-const plan = JSON.parse(fs.readFileSync('data/plan.json')), E = F.engeller(), kot0 = k => k ? 2.72 + (k - 1) * 3 : 0;
+globalThis.__proje = { id: 'cevik-yapi', plan: JSON.parse(fs.readFileSync('data/plan.json')) }; const b = await rolldown({ input: 'src/fizik.ts' }); const { output } = await b.generate({ format: 'esm' }); fs.writeFileSync('.ara_fizik.mjs', output[0].code); const F = await import('../.ara_fizik.mjs'); fs.rmSync('.ara_fizik.mjs');
+const plan = JSON.parse(fs.readFileSync('data/plan.json')), E = { zemin: F.engeller(0).kat, kat: F.engeller(3).kat, sabit: F.engeller(3).sabit }, kot0 = k => k ? 2.72 + (k - 1) * 3 : 0;
 const katBul = y => [0, 1, 2, 3, 4, 5].reduce((a, k) => Math.abs(kot0(k) - y) < Math.abs(kot0(a) - y) ? k : a, 0);
 const adim = (q, dx, dz) => { const l = katBul(q.y) === 0 ? [E.zemin] : [E.kat, E.sabit]; for (const [a, c] of [[dx, dz], [dx, 0], [0, dz]]) { const p = { x: q.x + a, z: q.z + c }; l.forEach(k => F.it(p, k)); const y = F.kot(p.x, p.z, q.y); if (y === null) continue; Object.assign(q, p, { y }); return; } };
 const git = (q, [x, z]) => { for (let i = 0; i < 400 && Math.hypot(x - q.x, z - q.z) > .06; i++) { const d = Math.hypot(x - q.x, z - q.z), s = Math.min(.06, d); adim(q, (x - q.x) / d * s, (z - q.z) / d * s); } return Math.hypot(x - q.x, z - q.z); };

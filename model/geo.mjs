@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import earcut from 'earcut';
 import pc from 'polygon-clipping';
 export const close = p => [p.map(q => [...q])];
-export const uni = (...a) => pc.union(...a);
-export const sub = (a, ...b) => pc.difference(a, ...b);
-export const kes = (a, ...b) => pc.intersection(a, ...b);
+// polygon-clipping, neredeyse çakışan kenarlarda takılabiliyor: o zaman köşeler ızgaraya oturtulup yeniden denenir (0,01–1 mm)
+const yuvarla = (a, k) => typeof a === 'number' ? Math.round(a * k) / k : a.map(v => yuvarla(v, k));
+const dene = f => (...a) => { for (const k of [0, 1e5, 1e4, 1e3]) try { return f(...(k ? yuvarla(a, k) : a)); } catch (h) { if (k === 1e3) throw h; } };
+export const uni = dene(pc.union), sub = dene(pc.difference), kes = dene(pc.intersection);
 export const inside = ([x, y], p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [d, e] = p[j]; if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
 export const alan = mp => Math.abs(mp.reduce((s, poly) => s + poly.reduce((t, r, k) => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return t + (k ? -1 : 1) * Math.abs(a / 2); }, 0), 0));
 
@@ -68,3 +69,26 @@ export class Geo {
     }
   }
 }
+
+const BOS = new Geo(), DUZ = (B, ...a) => BOS.tri(B, ...a);
+/** Yol kenarının dik yüzü (iki yandan görünür): çizgiler boyunca alt → üst */
+export function dikYuz(B, l, alt, ust, boy = 3) {
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  for (const h of l) for (let i = 0; i < h.length - 1; i++) { const [a, b] = h[i], [c, d] = h[i + 1], L = Math.hypot(c - a, d - b), n = Math.ceil(L / boy); if (L < .02) continue;
+    for (let k = 0; k < n; k++) { const p = t => [a + (c - a) * t / n, b + (d - b) * t / n], q = p(k), w = p(k + 1), N = V((d - b) / L, 0, -(c - a) / L), D = [V(q[0], alt(...q), q[1]), V(q[0], ust(...q), q[1]), V(w[0], ust(...w), w[1]), V(w[0], alt(...w), w[1])]; for (let e = 0; e < 2; e++) { N.negate(); DUZ(B, D[0], D[1], D[2], N.clone()); DUZ(B, D[0], D[2], D[3], N.clone()); } } }
+}
+/** Dışbükey parçayı arazi ağının üçgenlerine böler: çizgi, rögar kapağı gibi ince yüzeyler yolun kırığına gömülmez */
+export function otur(AG, c) {
+  const kirp = (p, f) => { const o = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], u = f(a), v = f(b); if (u >= 0) o.push(a); if (u * v < 0) { const t = u / (u - v); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return o; }, o = [];
+  const [x0, x1] = [Math.min(...c.map(p => p[0])), Math.max(...c.map(p => p[0]))], [z0, z1] = [Math.min(...c.map(p => p[1])), Math.max(...c.map(p => p[1]))];
+  for (let i = 0; i < AG.X.length - 1; i++) { const a = AG.X[i], b = AG.X[i + 1]; if (b <= x0 || a >= x1) continue; for (let j = 0; j < AG.Z.length - 1; j++) { const d = AG.Z[j], e = AG.Z[j + 1]; if (e <= z0 || d >= z1) continue; const h = [q => q[0] - a, q => b - q[0], q => q[1] - d, q => e - q[1]].reduce(kirp, c), k = q => (q[1] - d) / (e - d) - (q[0] - a) / (b - a); for (const y of [1, -1]) { const q = kirp(h, w => k(w) * y); if (q.length > 2) o.push(q); } } }
+  return o;
+}
+/** Dikdörtgen beton: yolun kapladığı yer (yollar.json alan, 48 m karolar) çıkarılır, kalanı arazinin üçgenlerine oturur */
+export function kesik(AG, alan, d) {
+  const x = d.map(p => p[0]), z = d.map(p => p[1]), k = v => Math.floor(v / 48), y = []; for (let i = k(Math.min(...x)); i <= k(Math.max(...x)); i++) for (let j = k(Math.min(...z)); j <= k(Math.max(...z)); j++) for (const c of alan[i + ',' + j] ?? []) y.push([c]);
+  const o = []; for (const [dis, ...ic] of y.length ? sub([d], ...y) : [[d]]) { const ac = r => r.length > 1 && r[0][0] === r.at(-1)[0] && r[0][1] === r.at(-1)[1] ? r.slice(0, -1) : r, h = [dis, ...ic].map(ac), v = h.flat(), ix = earcut(v.flat(), h.slice(1).map((_, i) => h.slice(0, i + 1).reduce((s, r) => s + r.length, 0))); for (let i = 0; i < ix.length; i += 3) o.push(...otur(AG, [v[ix[i]], v[ix[i + 1]], v[ix[i + 2]]])); }
+  return o;
+}
+/** Nokta yolun (kaldırım dahil) üstünde mi */
+export const yolda = (alan, x, z) => (alan[Math.floor(x / 48) + ',' + Math.floor(z / 48)] ?? []).some(c => inside([x, z], c));

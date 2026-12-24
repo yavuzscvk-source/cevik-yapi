@@ -1,12 +1,13 @@
 import * as THREE from 'three';
-import { plan } from './veri';
+import { IKI, plan } from './veri';
 // Siteye gelen araç: sokaktan gelir, kapının açılmasını bekler, kapıdan uzaktaki park yerine girer; önüne biri çıkarsa durup bekler; bir süre sonra geri çıkıp yoluna devam eder. Süre döngüseldir.
-const s = plan.yollar.sokak, z0 = plan.bahce.z0, SERIT = 1.55, PARK: [number, number] = [2.12, -5.0];
+// İkinci projede otomatik kapı ve gelen araç yok: aşağıdaki yollar kurulmaz.
+const s = plan.yollar.sokak, z0 = IKI ? 0 : plan.bahce.z0, SERIT = 1.55, PARK: [number, number] = [2.12, -5.0];
 const ofs = (i: number) => { const a = s[i - 1], b = s[i + 1], L = Math.hypot(b[0] - a[0], b[2] - a[2]), ux = (b[0] - a[0]) / L, uz = (b[2] - a[2]) / L; return new THREE.Vector3(s[i][0] + uz * SERIT, s[i][1] + .02, s[i][2] - ux * SERIT); };
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), dizi = (a: number, b: number, d: number) => { const l: THREE.Vector3[] = []; for (let i = a; d > 0 ? i <= b : i >= b; i += d) l.push(ofs(i)); return l; };
-const egri = (p: THREE.Vector3[]) => { const c = new THREE.CatmullRomCurve3(p, false, 'centripetal'), n = 600, l = c.getSpacedPoints(n), L = c.getLength(); return { l, n, L }; };
-const gir = egri([...dizi(50, 37, -1), V(9.6, .08, -22.4), V(4.6, .08, -22.6), V(1.2, .08, -21.0), V(-.2, .05, -18.4), V(.15, .02, -14.6), V(1.45, .02, -10.8), V(PARK[0], .02, -7.6), V(PARK[0], .02, PARK[1])]);
-const cik = egri([V(9.6, .08, -22.4), V(4.6, .08, -23.6), ...dizi(33, 14, -1)]);
+const egri = (yap: () => THREE.Vector3[]) => { const p = IKI ? [V(0, 0, 0), V(1, 0, 0)] : yap(); const c = new THREE.CatmullRomCurve3(p, false, 'centripetal'), n = 600, l = c.getSpacedPoints(n), L = c.getLength(); return { l, n, L }; };
+const gir = egri(() => [...dizi(50, 37, -1), V(9.6, .08, -22.4), V(4.6, .08, -22.6), V(1.2, .08, -21.0), V(-.2, .05, -18.4), V(.15, .02, -14.6), V(1.45, .02, -10.8), V(PARK[0], .02, -7.6), V(PARK[0], .02, PARK[1])]);
+const cik = egri(() => [V(9.6, .08, -22.4), V(4.6, .08, -23.6), ...dizi(33, 14, -1)]);
 // kapı önündeki bekleme noktası ve sokakta geri çıkışın bittiği nokta (yol boyu, m)
 const uz = (z: number) => { for (let i = gir.n; i > 0; i--) if (gir.l[i].z < z) return i / gir.n * gir.L; return 0; }, BEKLE = uz(z0 - 4.6), geri = (() => { let e = 1e9, k = 0; gir.l.forEach((p, i) => { const d = Math.hypot(p.x - 9.6, p.z + 22.4); if (d < e) { e = d; k = i; } }); return k / gir.n * gir.L; })();
 // zaman çizelgesi: [süre, yol başı, yol sonu, eğri, kapı açık mı]

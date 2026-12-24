@@ -1,6 +1,9 @@
-// Ana sayfa ↔ proje geçişi adres sonuyla (#cevik-yapi) yapılır: bağlantı paylaşılabilir, telefonun geri hareketi ana sayfaya döner
+import { kimlik, proje } from './proje';
+// Ana sayfa ↔ proje geçişi adres sonuyla (#cevik-yapi, #saricalar) yapılır: bağlantı paylaşılabilir, telefonun geri hareketi ana sayfaya döner
 let icten = false;
-/** Açık proje; ana sayfadaysa null. `#test` çekim ve ölçüm betikleri içindir, doğrudan 3B'yi açar. */
-export const acikProje = () => { const h = location.hash.slice(1); return h === 'test' ? 'cevik-yapi' : h === 'cevik-yapi' ? h : null; };
+/** Açık proje; ana sayfadaysa null */
+export const acikProje = () => kimlik(location.hash);
 export const projeyeGit = (id: string) => { icten = true; location.hash = id; };
+/** Bellekte başka projenin sahnesi varsa sayfa bir kez yenilenir */
+export const baskaProje = (id: string) => proje.plan !== null && proje.id !== id;
 export const anaSayfa = () => { if (icten) { icten = false; history.back(); return; } history.replaceState(null, '', location.pathname + location.search); dispatchEvent(new PopStateEvent('popstate')); };
