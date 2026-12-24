@@ -28,7 +28,7 @@ Susanoğlu (Silifke/Mersin) 5 kat, 10 daire (5×2+1, 5×1+1) binanın tarayıcı
 - Hava: `Hava.tsx` `AN` 8 durum; sis `PUS`/`ISIK.sis`, şimşek `ISIK.cak`, bulut akışı `ISIK.akis`. Güneş parlaması `Efekt.tsx` `mGun` ve `Hava.tsx` `Disk` (kullanıcı fazla parlamasını istemiyor).
 - Yürürken dışarı çıkılır: avlu rampası, 2. giriş ve dükkân kapısı (`src/fizik.ts` `GECIT`, `adimla`). Dışarının kot/engel ızgarası `yer.bin` (`model/saricalar/yer.mjs`, `cevre` pişirmesinde üretilir); rampa kotu `cevre.mjs` `rampaY`, otomatik kapı `src/AvluKapi.tsx` (temsilî). Trafik, önünde yürüyen varsa durur (`araba.ts` `tempo`).
 - Açılış: yükleme ekranında kare çizilmez, programlar `compileAsync` ile hazırlanır (`Sahne.tsx` `Hazir`); mobilya ekran açıldıktan sonra iner (`Sonra`), modeller `Uygulama.tsx` `onIndir` ile önceden istenir.
-- Merdiven/asansör kuleleri (`kat.mjs` `KULE`) kullanıcının isteğiyle alçak, ince saçaklı ve düz beyaz duvarlı (plandaki 3,60 m değil); üstlerine pano, çıta, siyah yüzey konmaz.
+- Merdiven/asansör kuleleri (`kat.mjs` `KULE`) kullanıcının isteğiyle alçak, ince saçaklı ve düz beyaz duvarlı (plandaki 3,60 m değil); ikisinde de aynı çıkış kapısı var (dam kulesininki temsilî); üstlerine pano, çıta, siyah yüzey konmaz.
 - Mimari dosyalar, pafta fotoğrafları ve kişi bilgileri depoya konmaz.
 
 ## Kurallar
