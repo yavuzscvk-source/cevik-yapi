@@ -5,7 +5,7 @@ import { acikProje, anaSayfa } from '../src/gezinti';
 // Android geri tuşu: açık olanı kapatır, gezerken dışarı çıkar, sonra ana sayfaya döner, orada uygulamayı küçültür
 const mobilGeri = async () => {
   const [{ App }, { useS }] = await Promise.all([import('@capacitor/app'), import('../src/store')]);
-  App.addListener('backButton', () => { const s = useS.getState(); if (!acikProje()) App.minimizeApp(); else if (s.mod === 'yuru') s.cik(); else if (s.daire) s.daireSec(null); else if (s.panel) s.set({ panel: false }); else if (s.kat) s.katSec(null); else anaSayfa(); });
+  App.addListener('backButton', () => { const s = useS.getState(); if (!acikProje()) App.minimizeApp(); else if (s.mod !== 'dis') s.cik(); else if (s.daire) s.daireSec(null); else if (s.panel) s.set({ panel: false }); else if (s.kat) s.katSec(null); else anaSayfa(); });
 };
 export default function Istemci() {
   // çevrimdışı kopya: sayfa açıldıktan sonra kurulur, 3B yüklemeyle yarışmaz; bekleyen yeni sürüm varsa açılışta ona geçilir
