@@ -153,7 +153,7 @@ function Kapilar() {
   return <>{katPlani(k).kapilar.filter(q => q.ac && yakin(q)).map(q => <KapiK key={q.id + k} k={q} kat={k} />)}</>;
 }
 /** İkinci projede bahçe duvarındaki ad (logo) */
-function Tabela() { const t = useLogo(), [x, y, z] = plan2.tabela; return <mesh position={[x, y + 1.12, z - .36]} rotation-y={Math.PI + .035}><planeGeometry args={[3.3, .5355]} /><meshBasicMaterial map={t} transparent polygonOffset polygonOffsetFactor={-2} /></mesh>; }
+function Tabela() { const t = useLogo(), [x, y, z] = plan2.tabela; return <mesh position={[x, y + 1.24, z - .36]} rotation-y={Math.PI + .035}><planeGeometry args={[3.9, .633]} /><meshBasicMaterial map={t} transparent polygonOffset polygonOffsetFactor={-2} /></mesh>; }
 
 // İlk kez görünecek yüzeyler (oda kapısı, seçim şeridi, kat yazısı, ayna) gizli olarak sahnede bekler, programları açılışta derlenir
 function Isinma() {

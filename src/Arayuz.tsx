@@ -1,11 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useProgress } from '@react-three/drei';
-import { giris, useS, type Guc, type Zaman } from './store';
+import { bakis, bakisYaz, giris, useS, type Guc, type Zaman } from './store';
 import { havaYukle } from './Hava';
 import { Logo } from './Marka';
 import { anaSayfa } from './gezinti';
-import { ASANSOR, DURUM, IKI, MERDIVEN, alani, anahtar, ilkOda, katAdi, katPlani, nokta, plan, type Daire, type P2 } from './veri';
+import { ASANSOR, DURUM, IKI, MERDIVEN, alani, anahtar, girisi, ilkOda, katAdi, katPlani, nokta, plan, type Daire, type P2 } from './veri';
 
 const yol = (p: P2[]) => 'M' + p.map(q => q.join(',')).join('L') + 'Z', m2 = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' m²';
 const orta = (p: P2[]) => { let a = 0, x = 0, y = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const f = p[j][0] * p[i][1] - p[i][0] * p[j][1]; a += f; x += (p[j][0] + p[i][0]) * f; y += (p[j][1] + p[i][1]) * f; } return [x / (3 * a), y / (3 * a)]; };
@@ -83,26 +83,50 @@ function Ayarlar() {
       <button className="esya" role="switch" aria-checked={mobilya} onClick={() => set({ mobilya: !mobilya })}>Eşyalar<i /></button>
       {mod === 'dis' && <div className="bakis"><button onClick={() => { bak('genel'); setAc(false); }}>Bina</button><button onClick={() => { bak('ust'); setAc(false); }}>Üstten</button><button aria-pressed={donus} onClick={() => { set({ donus: !donus }); setAc(false); }}>Döndür</button></div>}
       <div className="guc" role="group" aria-label="Görüntü kalitesi"><span>Görüntü</span><div className="bakis">{GUCLER.map(([k, a]) => <button key={k} aria-pressed={k === guc} onClick={() => set({ guc: k })}>{a}</button>)}</div><small>{GUCLER.find(g => g[0] === guc)![2]}</small></div>
+      {mod !== 'dis' && <BakisAyar />}
       <Kur />
     </div>}
     <button className="ayar-ac" aria-expanded={ac} aria-label="Görünüm ayarları" onClick={() => { if (!ac) ANLAR.forEach(([k], i) => setTimeout(() => havaYukle(k), i * 150)); setAc(!ac); }}><Ik d={I.ayar} />{mod === 'dis' && <span>Görünüm</span>}</button>
   </div>;
 }
+/** Oyunlardaki gibi: ekranın sol yarısında parmak nereye konursa kol orada çıkar; kısa dokunuş yere dokunma sayılır */
 function Joystick() {
-  const r = useRef<HTMLDivElement>(null), t = useRef<HTMLDivElement>(null), id = useRef(-1);
-  const g = (e: React.PointerEvent) => { if (e.pointerId !== id.current) return; const b = r.current!.getBoundingClientRect(), R = b.width / 2; let x = (e.clientX - b.left - R) / (R * .72), y = (e.clientY - b.top - R) / (R * .72); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } giris.jx = x; giris.jy = -y; t.current!.style.transform = `translate(${x * R * .55}px,${y * R * .55}px)`; };
-  const b = () => { id.current = -1; giris.jx = giris.jy = 0; if (t.current) t.current.style.transform = ''; }; useEffect(() => b, []);
-  return <div className="joy" ref={r} aria-label="Hareket kolu" onPointerDown={e => { id.current = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); g(e); }} onPointerMove={g} onPointerUp={b} onPointerCancel={b}><div ref={t} /></div>;
+  const a = useRef<HTMLDivElement>(null), r = useRef<HTMLDivElement>(null), t = useRef<HTMLDivElement>(null), s = useRef({ id: -1, x: 0, y: 0, ac: false, t0: 0 });
+  const g = (e: React.PointerEvent) => {
+    const q = s.current; if (e.pointerId !== q.id) return; const R = 52; let x = e.clientX - q.x, y = e.clientY - q.y, l = Math.hypot(x, y); if (!q.ac) { if (l < 7) return; q.ac = true; const k = r.current!, b = a.current!.getBoundingClientRect(); k.style.left = Math.max(4, q.x - b.left - R) + 'px'; k.style.top = q.y - b.top - R + 'px'; k.style.setProperty('bottom', 'auto', 'important'); k.classList.add('ac'); }
+    if (l > R * 1.5) { q.x += x * (1 - R * 1.5 / l); q.y += y * (1 - R * 1.5 / l); x = e.clientX - q.x; y = e.clientY - q.y; l = R * 1.5; } // uzaklaşınca kolun ortası da peşinden gelir
+    const m = Math.max(R * .8, l); giris.jx = x / m; giris.jy = -y / m; t.current!.style.transform = `translate(${x / m * R * .6}px,${y / m * R * .6}px)`;
+  };
+  const b = (e?: React.PointerEvent) => { const q = s.current; if (e && e.pointerId !== q.id) return; if (e?.type === 'pointerup' && !q.ac && e.timeStamp - q.t0 < 350) giris.dokun = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; q.id = -1; q.ac = false; giris.jx = giris.jy = 0; if (t.current) t.current.style.transform = ''; if (r.current) { r.current.removeAttribute('style'); r.current.classList.remove('ac'); } };
+  useEffect(() => () => { giris.jx = giris.jy = 0; }, []);
+  return <div className="kol" ref={a} onPointerDown={e => { if (s.current.id >= 0) return; s.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ac: false, t0: e.timeStamp }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={g} onPointerUp={b} onPointerCancel={b}><div className="joy" ref={r} aria-label="Hareket kolu"><div ref={t} /></div></div>;
+}
+function BakisAyar() {
+  const [, yenile] = useState(0), y = (d: Parameters<typeof bakisYaz>[0]) => { bakisYaz(d); yenile(n => n + 1); };
+  return <div className="guc dok-ayar" role="group" aria-label="Dönüş hızı"><span>Dönüş hızı</span><div className="bakis">{['Yavaş', 'Normal', 'Hızlı'].map((a, i) => <button key={a} aria-pressed={bakis.hiz === i} onClick={() => y({ hiz: i })}>{a}</button>)}</div><button className="esya" role="switch" aria-checked={bakis.ters} onClick={() => y({ ters: !bakis.ters })}>Ters bakış<i /></button></div>;
+}
+type Yer = { id: string; ad: string; kat: number };
+const HOL = (x: number) => (IKI ? 'hol' + girisi(x) : 'hol'), as2 = () => ASANSOR.find(a => a.giris === girisi(giris.x))!;
+/** Alttaki düğmeler: dairedeyken odaları, holdeyken o kattaki daireler */
+function gidilecek(oda: string | null, kat: number, daireler: Daire[]): Yer[] {
+  if (!kat || oda === 'onu') return [IKI && girisi(giris.x) === 2 ? { id: 'holG', ad: 'İçeri gir', kat: 2 } : { id: HOL(-9), ad: 'İçeri gir', kat: 1 }];
+  const l = katPlani(kat).odalar, o = l.find(q => q.id === oda), hol = { id: HOL(giris.x), ad: 'Kat holü', kat }, asn = { id: 'asansor', ad: 'Asansör', kat }; if (!o) return [];
+  if (o.daire) { const s = (q: string) => (/salon|dukkan/.test(q) ? 0 : /yatak/.test(q) ? 1 : /banyo|wc/.test(q) ? 2 : 3), r = l.filter(q => q.daire === o.daire && !q.id.endsWith('antre')).sort((a, b) => s(a.id) - s(b.id)).map(q => ({ id: q.id, ad: q.ad === 'Salon-mutfak' ? 'Salon' : q.ad, kat })); return o.daire === 'D' ? r : [...r, hol]; }
+  const g = girisi(giris.x), d = daireler.filter(q => q.kat === kat && q.kod !== 'D' && (!IKI || (q.giris ?? 1) === g)).map(q => ({ id: ilkOda(q), ad: 'Daire ' + q.kod, kat })), t = l.filter(q => q.ad === 'Ortak teras' && q.giris === g).map(q => ({ id: q.id, ad: 'Teras', kat }));
+  return [...d, ...t, ...(o.id === hol.id ? [] : [hol]), asn];
 }
 function YuruArayuz() {
-  const { oda, yuruKat, lift, gir, cik, set, isinla } = useS(), dar = () => innerWidth < 900 || innerHeight < 500, [har, setHar] = useState(() => !dar()), [ipucu, setIp] = useState(true), o = katPlani(yuruKat).odalar.find(q => q.id === oda), as = ASANSOR.find(a => Math.hypot(giris.x - a.p[0], giris.z - a.p[1]) < 1.6) ?? ASANSOR[0];
-  useEffect(() => { const t = setTimeout(() => setIp(false), 6000); return () => clearTimeout(t); }, []);
+  const { oda, yuruKat, lift, gir, cik, set, isinla } = useS(), dar = () => innerWidth < 900 || innerHeight < 500, [har, setHar] = useState(() => !dar()), [ipucu, setIp] = useState(true), veri = useS(q => q.veri), o = katPlani(yuruKat).odalar.find(q => q.id === oda), as = ASANSOR.find(a => Math.hypot(giris.x - a.p[0], giris.z - a.p[1]) < 1.6) ?? ASANSOR[0];
+  useEffect(() => { giris.yurudu = false; const t = setInterval(() => { if (giris.yurudu) { setIp(false); clearInterval(t); } }, 600); return () => clearInterval(t); }, []);
+  const yerler = gidilecek(oda, yuruKat, veri?.daireler ?? []), sira = useRef<HTMLDivElement>(null); useEffect(() => { sira.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }, [oda]);
+  const yuru = (y: Yer) => { const p = y.id === 'asansor' ? { x: as2().p[0], z: as2().p[1], yaw: Math.atan2(as2().n[0], as2().n[1]) } : nokta(y.id, y.kat); if (!p) return; if (y.kat !== yuruKat || oda === 'onu') gir(y.id, y.kat); else giris.git = { ...p, yoksa: () => gir(y.id === 'asansor' ? HOL(giris.x) : y.id, y.kat) }; };
   const katGit = (k: number) => { const n = nokta('hol', k); set({ yuruKat: k, isinla: IKI ? { x: as.p[0], z: as.p[1], yaw: 0, kat: k, n: (isinla?.n ?? 0) + 1000 } : { x: n!.x, z: n!.z - 1, yaw: -Math.PI / 2, kat: k, n: (isinla?.n ?? 0) + 1000 } }); };
   return <>
     <button className="cik" onClick={cik} aria-label="Dışarı çık"><Ik d={I.cik} /><span>{oda === 'onu' ? 'Bina önü' : yuruKat ? `${katAdi(yuruKat, giris.x)}${o && o.ad !== 'Ortak teras' ? ', ' + o.ad : ''}` : 'Otopark'}</span></button>
     {yuruKat > 0 && oda !== 'onu' && <div className={'harita' + (har ? '' : ' kapali')}><button className="ik" aria-label={har ? 'Haritayı kapat' : 'Harita'} aria-expanded={har} onClick={() => setHar(!har)}><Ik d={har ? I.x : I.harita} /></button>{har && <Plan2D kat={yuruKat} daire={null} konum sec={k => { gir(k, yuruKat); if (dar()) setHar(false); }} />}</div>}
     {lift && <div className="lift" role="group" aria-label="Asansör">{as.katlar.map(k => { const a = IKI ? katAdi(k, as.p[0]) : k ? `${k}. kat` : 'Zemin'; return <button key={k} disabled={k === yuruKat} aria-label={a} onClick={() => katGit(k)}>{IKI ? KISAKAT[a] ?? a[0] : k || 'Z'}</button>; })}</div>}
-    {ipucu && <p className="ipucu"><span className="fare">Gitmek için yere tıklayın, bakmak için sürükleyin.</span><span className="dok">Gitmek için yere dokunun, bakmak için kaydırın.</span></p>}
+    {ipucu && <p className="ipucu"><span className="fare">Alttan oda seçin ya da yere tıklayın. Bakmak için sürükleyin.</span><span className="dok">Sol elle yürüyün, sağ elle bakın. Ya da alttan oda seçin.</span></p>}
+    {!!yerler.length && <div className="odalar" ref={sira} role="group" aria-label="Gidilecek yer">{yerler.map(y => <button key={y.id} aria-current={y.id === oda || undefined} onClick={() => yuru(y)}>{y.ad}</button>)}</div>}
     <Joystick />
   </>;
 }
@@ -117,7 +141,7 @@ function UcusArayuz() {
     <p className="rakim">Rakım <span ref={y}>0 m</span></p>
     <div className="yerler" role="group" aria-label="Uçulacak yer">{YER.map(([a, h]) => <button key={a} onClick={() => { giris.hedef = h; }}>{a}</button>)}</div>
     <div className="yuksel"><button aria-label="Yüksel" {...dg(1)}><Ik d={I.yukari} /></button><button aria-label="Alçal" {...dg(-1)}><Ik d={I.asagi} /></button></div>
-    {ipucu && <p className="ipucu"><span className="fare">Uçmak için W A S D, bakmak için sürükleyin, yükselmek için boşluk.</span><span className="dok">Soldaki kolla uçun, bakmak için kaydırın.</span></p>}
+    {ipucu && <p className="ipucu"><span className="fare">Uçmak için W A S D, bakmak için sürükleyin, yükselmek için boşluk.</span><span className="dok">Sol elle uçun, sağ elle bakın.</span></p>}
     <Joystick />
   </>;
 }

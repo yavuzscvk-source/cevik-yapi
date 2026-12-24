@@ -23,4 +23,8 @@ export const useS = create<S>((set, get) => ({
 // kare hızında okunan girişler (React dışı)
 // jx/jy: yürüme kolu, bx/by: parmağın ya da farenin kaydırdığı piksel, dokun: dokunulan nokta (ekran, -1..1)
 // jz: uçuşta yüksel/alçal; hedef: uçuşta gidilecek nokta (x, y, z, bakılan x, y, z); yuk/hiz: uçuş göstergesi
-export const giris = { jz: 0, hedef: null as number[] | null, yuk: 0, jx: 0, jy: 0, bx: 0, by: 0, surukle: false, dokun: null as [number, number] | null, x: 0, z: 0, yaw: 0 };
+/** Bakış ayarı (telefonda saklanır): hız 0 yavaş, 1 normal, 2 hızlı; ters: görüntü parmağı izler */
+const bakisOku = () => { try { const [h, t] = (localStorage.getItem('bakis') ?? '1,0').split(','); return { hiz: +h || 0, ters: t === '1' }; } catch { return { hiz: 1, ters: false }; } };
+export const bakis = bakisOku();
+export const bakisYaz = (d: Partial<typeof bakis>) => { Object.assign(bakis, d); try { localStorage.setItem('bakis', `${bakis.hiz},${bakis.ters ? 1 : 0}`); } catch { /* yok say */ } };
+export const giris = { jz: 0, hedef: null as number[] | null, git: null as { x: number; z: number; yaw: number; yoksa: () => void } | null, yurudu: false, oto: false, yuk: 0, jx: 0, jy: 0, bx: 0, by: 0, surukle: false, dokun: null as [number, number] | null, x: 0, z: 0, yaw: 0 };

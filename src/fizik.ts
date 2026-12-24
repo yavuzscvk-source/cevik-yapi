@@ -1,4 +1,4 @@
-import { ALT, IKI, MERDIVEN, UST, katBul, katKot, katPlani, icinde, plan, type P2 } from './veri';
+import { ALT, ASANSOR, IKI, MERDIVEN, UST, erisimAl, katBul, katKot, katPlani, icinde, plan, type P2 } from './veri';
 // Yürüme: duvar/eşya çarpışması ve merdiven yüksekliği (React'ten bağımsız, model/yuru.test.mjs ile sınanır)
 export type Seg = [number, number, number, number];
 export const GOZ = 1.62;
@@ -67,3 +67,32 @@ export function kot(x: number, z: number, y: number): number | null {
 export function it(p: { x: number; z: number }, l: Seg[]) {
   for (let n = 0; n < 4; n++) { let d = 0; for (const [a, b, c, e] of l) { const x = c - a, z = e - b, t = Math.max(0, Math.min(1, ((p.x - a) * x + (p.z - b) * z) / (x * x + z * z))), dx = p.x - a - t * x, dz = p.z - b - t * z, m = Math.hypot(dx, dz); if (m < R - 1e-4 && m > 1e-6) { p.x += dx / m * (R - m); p.z += dz / m * (R - m); d = 1; } } if (!d) break; }
 }
+// ——— yol bulma: aynı katta duvarların ve eşyaların çevresinden dolaşan en kısa rahat yol
+type Izgara = { x0: number; z0: number; n: number; m: number; d: Uint8Array }; const A = .1, izgaralar = new Map<string, Izgara>();
+function izgara(k: number, esya: boolean): Izgara {
+  const no = `${IKI ? k : Math.min(k, 1)}${esya}`; if (izgaralar.has(no)) return izgaralar.get(no)!; const E = engeller(k), l = esya ? [...E.kat, ...E.sabit, ...E.mob] : [...E.kat, ...E.sabit]; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+  for (const [a, b, c, d] of l) { x0 = Math.min(x0, a, c); x1 = Math.max(x1, a, c); z0 = Math.min(z0, b, d); z1 = Math.max(z1, b, d); } x0 -= .5; z0 -= .5; const n = Math.ceil((x1 - x0 + .5) / A), m = Math.ceil((z1 - z0 + .5) / A), d = new Uint8Array(n * m); // 0 boş, 1 dar, 2 kapalı
+  for (const [a, b, c, e] of l) for (let j = Math.max(0, Math.floor((Math.min(b, e) - .4 - z0) / A)); j < m && z0 + j * A <= Math.max(b, e) + .4; j++) for (let i = Math.max(0, Math.floor((Math.min(a, c) - .4 - x0) / A)); i < n && x0 + i * A <= Math.max(a, c) + .4; i++) {
+    const X = x0 + i * A, Z = z0 + j * A, x = c - a, z = e - b, t = Math.max(0, Math.min(1, ((X - a) * x + (Z - b) * z) / (x * x + z * z || 1))), u = Math.hypot(X - a - t * x, Z - b - t * z); if (u < .4) d[j * n + i] = Math.max(d[j * n + i], u < R + .02 ? 2 : 1); }
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const X = x0 + i * A, Z = z0 + j * A; if (MERDIVEN.some(q => k >= q.alt && k <= q.ust && icinde(X, Z, q.delik)) || (k === 0 && PARKLI.some(c => arac({ x: X, z: Z }, c[0], c[1], c[2])))) d[j * n + i] = 2; }
+  const g = { x0, z0, n, m, d }; izgaralar.set(no, g); return g;
+}
+/** Bulunulan kattan hedefe köşe köşe yol. Hedef kapalıysa (eşya, duvar) en fazla `pay` metre yakınına gider; yol yoksa null. */
+export function yolBul(q: { x: number; z: number; y: number }, hx: number, hz: number, esya = true, pay = 1.3): P2[] | null {
+  const { x0, z0, n, m, d } = izgara(katBul(q.y), esya), yakin = (x: number, z: number) => { const a = Math.round((x - x0) / A), b = Math.round((z - z0) / A); let en = -1, s = 1e9; for (let j = Math.max(0, b - 4); j <= Math.min(m - 1, b + 4); j++) for (let i = Math.max(0, a - 4); i <= Math.min(n - 1, a + 4); i++) { const u = Math.hypot(i - a, j - b); if (d[j * n + i] < 2 && u < s) { s = u; en = j * n + i; } } return en; };
+  const bas = yakin(q.x, q.z); if (bas < 0) return null; const M = new Float32Array(n * m).fill(1e9), on = new Int32Array(n * m).fill(-1), kova: number[][] = [[bas]]; M[bas] = 0; let en = -1, eu = pay; // kovalı Dijkstra: maliyet ondalıkları 0,1 m
+  for (let k = 0; k < kova.length; k++) for (const c of kova[k] ?? []) {
+    if (Math.floor(M[c]) !== k) continue; const i = c % n, j = (c - i) / n, u = Math.hypot(x0 + i * A - hx, z0 + j * A - hz); if (u < eu - 1e-6) { eu = u; en = c; }
+    for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { if (!a && !b) continue; const I = i + a, J = j + b, e = J * n + I; if (I < 0 || J < 0 || I >= n || J >= m || d[e] > 1 || (a && b && (d[j * n + I] > 1 || d[J * n + i] > 1))) continue; const v = M[c] + (a && b ? 1.415 : 1) * (d[e] ? 1.9 : 1); if (v < M[e] - 1e-4) { M[e] = v; on[e] = c; (kova[Math.floor(v)] ??= []).push(e); } }
+  }
+  if (en < 0) return null; const l: number[] = []; for (let c = en; c >= 0; c = on[c]) l.push(c); l.reverse();
+  const gor = (a: number, b: number) => { const ax = a % n, az = (a - ax) / n, bx = b % n, bz = (b - bx) / n, s = Math.ceil(Math.hypot(bx - ax, bz - az) * 2), dar = d[a] || d[b] ? 1 : 0; for (let t = 1; t < s; t++) if (d[Math.round(az + (bz - az) * t / s) * n + Math.round(ax + (bx - ax) * t / s)] > dar) return false; return true; };
+  const y: P2[] = []; for (let i = 0; i < l.length - 1;) { let j = l.length - 1; while (j > i + 1 && !gor(l[i], l[j])) j--; const c = l[j], a = c % n; y.push([x0 + a * A, z0 + (c - a) / n * A]); i = j; }
+  if (eu < A && y.length) y[y.length - 1] = [hx, hz]; return y;
+}
+const erisimler = new Map<number, (x: number, z: number) => boolean>();
+erisimAl(k => {
+  if (erisimler.has(k)) return erisimler.get(k)!; const { x0, z0, n, m, d } = izgara(k, true), G = new Uint8Array(n * m), hc = (x: number, z: number) => Math.round((z - z0) / A) * n + Math.round((x - x0) / A), l: number[] = [];
+  for (const a of ASANSOR) if (a.katlar.includes(k)) l.push(hc(a.p[0], a.p[1])); for (const c of l) G[c] = 1; for (let c; (c = l.pop()) !== undefined;) for (const e of [c - 1, c + 1, c - n, c + n]) if (e >= 0 && e < d.length && d[e] < 2 && !G[e]) { G[e] = 1; l.push(e); }
+  const f = (x: number, z: number) => G[hc(x, z)] === 1; erisimler.set(k, f); return f;
+});
