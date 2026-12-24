@@ -49,3 +49,4 @@ node model/saricalar/build.mjs   # Sarıcalar modeli (tam kalite ~20 dk, --hizli
   - “[Kia Sportage (SL 2011-2014)](https://sketchfab.com/3d-models/f15205a444fb42f7a2ebf6765a36026a)” – farhad.Guli
   - “[Gourami - Luxury Saloon](https://sketchfab.com/3d-models/bf29aca039c447ab913608e3f6818875)” – Fishboe
   - “[Mercedes S-class](https://sketchfab.com/3d-models/8095e37cc664438d9e0995481280da97)” – SipanBareyan
+  - “[Volvo XC90](https://sketchfab.com/3d-models/10f799e0228d4720837b10746fb7669b)” – Staks (yalnız sürücü kabini)

@@ -1,4 +1,6 @@
 'use client';
+import { RENKLER, kayit, oyun, yaz } from './oyun';
+import { TURLER } from './surus';
 import { useEffect, useRef, useState } from 'react';
 import { useProgress } from '@react-three/drei';
 import { bakis, bakisYaz, giris, useS, type Guc, type Zaman } from './store';
@@ -30,9 +32,9 @@ export function Plan2D({ kat, daire, konum, sec }: { kat: number; daire: Daire |
 
 const UYG = process.env.NEXT_PUBLIC_UYG === '1';
 const Ik = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
-const I = { cik: 'M15 5l-7 7 7 7', harita: 'M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20', ayar: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', kur: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14', ev: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', ust: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', gun: 'M12 7a5 5 0 100 10 5 5 0 000-10zM12 1v2M12 21v2M3 12H1M23 12h-2M5 5L3.6 3.6M20.4 20.4L19 19M19 5l1.4-1.4M3.6 20.4L5 19', dogum: 'M3 18h18M7 18a5 5 0 0110 0M12 9V3M9 6l3-3 3 3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', batim: 'M3 18h18M7 18a5 5 0 0110 0M12 3v6M9 6l3 3 3-3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', bulut: 'M7 19a4 4 0 01-.5-7.97A5.5 5.5 0 0117 10.5 4.2 4.2 0 0117 19zM9 5.2A4 4 0 0116 6', yagmur: 'M7 15a4 4 0 01-.5-7.97A5.5 5.5 0 0117 6.5 4.2 4.2 0 0117 15M8 18l-1 3M12.5 18l-1 3M17 18l-1 3', sis: 'M4 7h16M6 11h13M3 15h15M7 19h12', simsek: 'M7 14a4 4 0 01-.5-7.97A5.5 5.5 0 0117 5.5 4.2 4.2 0 0118 14M13 10l-3 5h4l-3 6', ay: 'M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z', mob: 'M5 11V7a2 2 0 012-2h10a2 2 0 012 2v4M3 12a2 2 0 014 0v3h10v-3a2 2 0 014 0v6H3zM6 18v2M18 18v2', uc: 'M21 3L3 10.5l7 3.5 3.5 7zM10 14L21 3', yukari: 'M6 15l6-6 6 6', asagi: 'M6 9l6 6 6-6', don: 'M20 12a8 8 0 11-2.5-5.8M20 3v4h-4', x: 'M6 6l12 12M18 6L6 18', liste: 'M4 6h16M4 12h16M4 18h16', bak: 'M12 5v14M5 12h14' };
+const I = { okSol: 'M15 4l-8 8 8 8', okSag: 'M9 4l8 8-8 8', okUst: 'M4 15l8-8 8 8', okAlt: 'M4 9l8 8 8-8', araba: 'M4 16v3M20 16v3M3 16h18v-4l-2-1.5L17 6H7l-2 4.5L3 12zM6.5 13.2h.01M17.5 13.2h.01M5 10.5h14', kamera: 'M3 7h4l2-2h6l2 2h4v12H3zM12 9a4 4 0 100 8 4 4 0 000-8z', yola: 'M4 12a8 8 0 108-8H6M9 1L6 4l3 3', ses: 'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12', sessiz: 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5', kupa: 'M7 4h10v5a5 5 0 01-10 0zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8 20h8', korna: 'M3 10v4h3l9 4V6L6 10zM18 9.5a3.5 3.5 0 010 5', cik: 'M15 5l-7 7 7 7', harita: 'M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20', ayar: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', kur: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14', ev: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', ust: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', gun: 'M12 7a5 5 0 100 10 5 5 0 000-10zM12 1v2M12 21v2M3 12H1M23 12h-2M5 5L3.6 3.6M20.4 20.4L19 19M19 5l1.4-1.4M3.6 20.4L5 19', dogum: 'M3 18h18M7 18a5 5 0 0110 0M12 9V3M9 6l3-3 3 3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', batim: 'M3 18h18M7 18a5 5 0 0110 0M12 3v6M9 6l3 3 3-3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', bulut: 'M7 19a4 4 0 01-.5-7.97A5.5 5.5 0 0117 10.5 4.2 4.2 0 0117 19zM9 5.2A4 4 0 0116 6', yagmur: 'M7 15a4 4 0 01-.5-7.97A5.5 5.5 0 0117 6.5 4.2 4.2 0 0117 15M8 18l-1 3M12.5 18l-1 3M17 18l-1 3', sis: 'M4 7h16M6 11h13M3 15h15M7 19h12', simsek: 'M7 14a4 4 0 01-.5-7.97A5.5 5.5 0 0117 5.5 4.2 4.2 0 0118 14M13 10l-3 5h4l-3 6', ay: 'M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z', mob: 'M5 11V7a2 2 0 012-2h10a2 2 0 012 2v4M3 12a2 2 0 014 0v3h10v-3a2 2 0 014 0v6H3zM6 18v2M18 18v2', uc: 'M21 3L3 10.5l7 3.5 3.5 7zM10 14L21 3', yukari: 'M6 15l6-6 6 6', asagi: 'M6 9l6 6 6-6', don: 'M20 12a8 8 0 11-2.5-5.8M20 3v4h-4', x: 'M6 6l12 12M18 6L6 18', liste: 'M4 6h16M4 12h16M4 18h16', bak: 'M12 5v14M5 12h14' };
 
-const ARAC = [['Nissan Sylphy ev 2018', 'Davidson', '26b14a10024e4a3ca5f27af75b0d6d88'], ['Kia Sportage (SL 2011-2014)', 'farhad.Guli', 'f15205a444fb42f7a2ebf6765a36026a'], ['Gourami - Luxury Saloon', 'Fishboe', 'bf29aca039c447ab913608e3f6818875'], ['Mercedes S-class', 'SipanBareyan', '8095e37cc664438d9e0995481280da97']];
+const ARAC = [['Nissan Sylphy ev 2018', 'Davidson', '26b14a10024e4a3ca5f27af75b0d6d88'], ['Kia Sportage (SL 2011-2014)', 'farhad.Guli', 'f15205a444fb42f7a2ebf6765a36026a'], ['Gourami - Luxury Saloon', 'Fishboe', 'bf29aca039c447ab913608e3f6818875'], ['Mercedes S-class', 'SipanBareyan', '8095e37cc664438d9e0995481280da97'], ['Volvo XC90', 'Staks', '10f799e0228d4720837b10746fb7669b']];
 const KISAKAT: Record<string, string> = { Bodrum: 'B', 'Zemin kat': 'Z', Teras: 'T' };
 const Nokta = ({ d }: { d: Daire['durum'] }) => <i className={'nk ' + d} aria-hidden />;
 function Liste() {
@@ -72,7 +74,7 @@ function Kur() {
   const [tarif, setT] = useState(false); if (!UYG || kurulu() || !(pencere().__kur || ios())) return null;
   return <>{tarif ? <p className="tarif">Safari’de <b>Paylaş</b>’a, sonra <b>Ana Ekrana Ekle</b>’ye dokunun.</p> : <button className="kur" onClick={() => { const k = pencere().__kur; if (k) { k.prompt(); delete pencere().__kur; } setT(!k); }}><Ik d={I.kur} />Uygulama olarak ekle</button>}</>;
 }
-const GUCLER: [Guc, string, string][] = [['serin', 'Serin', 'Telefon ısınmasın, pil uzun gitsin.'], ['denge', 'Dengeli', 'Net görüntü, telefonu yormaz.'], ['tam', 'En yüksek', 'En iyi görüntü. Telefonu ısıtabilir.']];
+const GUCLER: [Guc, string, string][] = [['serin', 'Serin', 'Telefon ısınmasın, pil uzun gitsin.'], ['denge', 'Dengeli', 'Net görüntü, telefonu yormaz.'], ['tam', 'En yüksek', 'En iyi görüntü, bütün ayrıntılar açık.']];
 /** Tek düğmede toplanan ayarlar: hava ve saat, eşyalar, bakış, görüntü kalitesi */
 function Ayarlar() {
   const { zaman, mobilya, donus, mod, guc, set, bak } = useS(), [ac, setAc] = useState(false), r = useRef<HTMLDivElement>(null);
@@ -83,7 +85,7 @@ function Ayarlar() {
       <button className="esya" role="switch" aria-checked={mobilya} onClick={() => set({ mobilya: !mobilya })}>Eşyalar<i /></button>
       {mod === 'dis' && <div className="bakis"><button onClick={() => { bak('genel'); setAc(false); }}>Bina</button><button onClick={() => { bak('ust'); setAc(false); }}>Üstten</button><button aria-pressed={donus} onClick={() => { set({ donus: !donus }); setAc(false); }}>Döndür</button></div>}
       <div className="guc" role="group" aria-label="Görüntü kalitesi"><span>Görüntü</span><div className="bakis">{GUCLER.map(([k, a]) => <button key={k} aria-pressed={k === guc} onClick={() => set({ guc: k })}>{a}</button>)}</div><small>{GUCLER.find(g => g[0] === guc)![2]}</small></div>
-      {mod !== 'dis' && <BakisAyar />}
+      {mod === 'sur' ? <SurAyar /> : mod !== 'dis' && <BakisAyar />}
       <Kur />
     </div>}
     <button className="ayar-ac" aria-expanded={ac} aria-label="Görünüm ayarları" onClick={() => { if (!ac) ANLAR.forEach(([k], i) => setTimeout(() => havaYukle(k), i * 150)); setAc(!ac); }}><Ik d={I.ayar} />{mod === 'dis' && <span>Görünüm</span>}</button>
@@ -100,6 +102,18 @@ function Joystick() {
   const b = (e?: React.PointerEvent) => { const q = s.current; if (e && e.pointerId !== q.id) return; if (e?.type === 'pointerup' && !q.ac && e.timeStamp - q.t0 < 350) giris.dokun = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; q.id = -1; q.ac = false; giris.jx = giris.jy = 0; if (t.current) t.current.style.transform = ''; if (r.current) { r.current.removeAttribute('style'); r.current.classList.remove('ac'); } };
   useEffect(() => () => { giris.jx = giris.jy = 0; }, []);
   return <div className="kol" ref={a} onPointerDown={e => { if (s.current.id >= 0) return; s.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ac: false, t0: e.timeStamp }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={g} onPointerUp={b} onPointerCancel={b}><div className="joy" ref={r} aria-label="Hareket kolu"><div ref={t} /></div></div>;
+}
+/** Sürüş kontrolü seçimi: kol ya da ok tuşları, direksiyonun tepkisi */
+function SurAyar() {
+  const { kon, set } = useS(), [, yenile] = useState(0);
+  return <div className="guc dok-ayar"><span>Sürüş kontrolü</span><div className="bakis" role="group" aria-label="Sürüş kontrolü">{([['kol', 'Kol'], ['ok', 'Ok tuşları']] as const).map(([k, a]) => <button key={k} aria-pressed={kon === k} onClick={() => { kayit.kon = k; yaz(); set({ kon: k }); }}>{a}</button>)}</div><span>Direksiyon</span><div className="bakis" role="group" aria-label="Direksiyon tepkisi">{['Yumuşak', 'Normal', 'Keskin'].map((a, i) => <button key={a} aria-pressed={kayit.has === i} onClick={() => { kayit.has = i; yaz(); yenile(n => n + 1); }}>{a}</button>)}</div></div>;
+}
+/** Ok tuşlarıyla direksiyon: parmak kaldırmadan bir oktan öbürüne kayılabilir */
+function OkTuslari() {
+  const r = useRef<HTMLDivElement>(null), id = useRef(-1), ver = (y: number) => { giris.jx = y; r.current?.children[0].classList.toggle('ac', y < 0); r.current?.children[1].classList.toggle('ac', y > 0); };
+  const yon = (e: React.PointerEvent) => { if (e.pointerId !== id.current) return; const k = r.current!.getBoundingClientRect(); ver(e.clientX < k.left + k.width / 2 ? -1 : 1); }, b = (e: React.PointerEvent) => { if (e.pointerId === id.current) { id.current = -1; ver(0); } };
+  useEffect(() => () => { giris.jx = 0; }, []);
+  return <div ref={r} className="oklar" role="group" aria-label="Direksiyon" onPointerDown={e => { id.current = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); yon(e); }} onPointerMove={yon} onPointerUp={b} onPointerCancel={b} onContextMenu={e => e.preventDefault()}><button aria-label="Sola"><Ik d={I.okSol} /></button><button aria-label="Sağa"><Ik d={I.okSag} /></button></div>;
 }
 function BakisAyar() {
   const [, yenile] = useState(0), y = (d: Parameters<typeof bakisYaz>[0]) => { bakisYaz(d); yenile(n => n + 1); };
@@ -145,8 +159,50 @@ function UcusArayuz() {
     <Joystick />
   </>;
 }
+// ——— sürüş: direksiyon solda, pedallar sağda; hız, küçük harita, altın ve yarış
+const sure = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+function KucukHarita() {
+  const r = useRef<HTMLCanvasElement>(null);
+  useEffect(() => { const c = r.current!, k = c.getContext('2d')!, B = 118, D = Math.min(3, devicePixelRatio || 1); c.width = c.height = B * D; let id = 0;
+    const ciz = () => { const q = oyun.q, v = oyun.veri; if (!q || !v) return; const g = 230 + Math.min(200, Math.abs(q.vf) * 6), o = B / 2 / g, y = giris.yaw, C = Math.cos(y), S = Math.sin(y), P = (x: number, z: number) => { const dx = x - q.x, dz = z - q.z; return [B / 2 + (dx * C - dz * S) * o, B * .6 + (dx * S + dz * C) * o] as const; };
+      k.setTransform(D, 0, 0, D, 0, 0); k.clearRect(0, 0, B, B); k.save(); k.beginPath(); k.arc(B / 2, B / 2, B / 2, 0, 7); k.clip(); k.fillStyle = '#e8ece6'; k.fillRect(0, 0, B, B); k.lineCap = 'round';
+      const R = g * 1.4; for (const [ek, renk] of [[1.6, '#a9b2b8'], [0, '#ffffff']] as const) for (const [a, b] of [[0, 3], [3, 99]]) { k.beginPath(); k.strokeStyle = renk; k.lineWidth = (a ? 4.4 : 2.4) + ek; for (let i = 0; i < v.k.length; i += 3) { const w = v.k[i + 2]; if (w < a || w >= b) continue; const m = v.k[i] * 2, n = v.k[i + 1] * 2, x = v.n[m], z = v.n[m + 1]; if (Math.abs(x - q.x) > R || Math.abs(z - q.z) > R) continue; const s = P(x, z), t = P(v.n[n], v.n[n + 1]); k.moveTo(s[0], s[1]); k.lineTo(t[0], t[1]); } k.stroke(); }
+      k.fillStyle = '#e89b00'; for (let i = 0; i < v.altin.length; i += 2) { if (kayit.altin.has(i / 2) || Math.abs(v.altin[i] - q.x) > R || Math.abs(v.altin[i + 1] - q.z) > R) continue; const s = P(v.altin[i], v.altin[i + 1]); k.fillRect(s[0] - 1.2, s[1] - 1.2, 2.4, 2.4); }
+      const nk = (x: number, z: number, renk: string, b: number) => { let [a, e] = P(x, z); const dx = a - B / 2, dy = e - B / 2, l = Math.hypot(dx, dy), m = B / 2 - 8; if (l > m) { a = B / 2 + dx / l * m; e = B / 2 + dy / l * m; } k.beginPath(); k.arc(a, e, b, 0, 7); k.fillStyle = renk; k.fill(); k.lineWidth = 1.5; k.strokeStyle = '#fff'; k.stroke(); };
+      nk(0, 0, '#1c5a8c', 4.5); const yr = oyun.yaris; if (yr && !yr.bitti) { const p = v.tur[yr.i].p; if (p[yr.sira + 1]) nk(p[yr.sira + 1][0], p[yr.sira + 1][1], '#7fb6e6', 3.5); nk(p[yr.sira][0], p[yr.sira][1], '#ff5320', 5); }
+      const s = P(q.x, q.z), a = -q.a + y; k.translate(s[0], s[1]); k.rotate(a); k.beginPath(); k.moveTo(8, 0); k.lineTo(-5, 5); k.lineTo(-2.5, 0); k.lineTo(-5, -5); k.closePath(); k.fillStyle = '#12324a'; k.fill(); k.strokeStyle = '#fff'; k.lineWidth = 1.4; k.stroke(); k.restore(); };
+    const f = () => { ciz(); id = window.setTimeout(f, 90); }; f(); return () => clearTimeout(id); }, []);
+  return <canvas ref={r} className="kharita" aria-label="Küçük harita" />;
+}
+function SurArayuz() {
+  const { cik, kon } = useS(), h = useRef<HTMLElement>(null), al = useRef<HTMLSpanElement>(null), yr = useRef<HTMLDivElement>(null), ms = useRef<HTMLParagraphElement>(null), [, yenile] = useState(0), [ac, setAc] = useState<'' | 'araba' | 'yaris'>(''), [ip, setIp] = useState(true), [haz, setHaz] = useState(oyun.hazir);
+  useEffect(() => { const i = setInterval(() => { const q = oyun.q, v = oyun.veri; setHaz(oyun.hazir); if (!q || !v) return; h.current!.textContent = String(Math.round(Math.hypot(q.vx, q.vz) * 3.6)); al.current!.textContent = `${kayit.altin.size}/${v.altin.length / 2}`; if (Math.abs(q.vf) > 6) setIp(false);
+      const y = oyun.yaris, e = yr.current!; e.hidden = !y; if (y) { const T = v.tur[y.i], r = kayit.rekor[T.ad]; e.textContent = y.say > 0 ? String(Math.ceil(Math.min(3, y.say))) : y.bitti ? `${sure(y.t)}${y.yeni ? ' Yeni rekor!' : ` Rekor ${sure(r)}`}` : `${sure(y.t)}  ${y.sira}/${T.p.length}`; e.className = 'yaris' + (y.say > 0 ? ' say' : ''); if (y.bitti && performance.now() - y.bitti > 7000) oyun.yaris = null; }
+      const m = ms.current!, a = performance.now() - oyun.mesajT < 2600 && !!oyun.mesaj; m.hidden = !a; if (a) m.textContent = oyun.mesaj; }, 90); return () => { clearInterval(i); oyun.gaz = 0; oyun.el = oyun.korna = false; }; }, []);
+  const bas = (f: (v: boolean) => void) => ({ onPointerDown: (e: React.PointerEvent) => { e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.classList.add('ac'); f(true); }, onPointerUp: (e: React.PointerEvent) => { e.currentTarget.classList.remove('ac'); f(false); }, onPointerCancel: (e: React.PointerEvent) => { e.currentTarget.classList.remove('ac'); f(false); }, onContextMenu: (e: React.MouseEvent) => e.preventDefault() }), pedal = useRef({ g: false, f: false }), ped = (k: 'g' | 'f') => bas(v => { pedal.current[k] = v; oyun.gaz = pedal.current.f ? -1 : pedal.current.g ? 1 : 0; });
+  const deg = (f: () => void) => { f(); yaz(); yenile(n => n + 1); };
+  return <>
+    <button className="cik" onClick={cik} aria-label="Sürüşten çık"><Ik d={I.cik} /><span>Sürüş</span></button>
+    <KucukHarita />
+    <div className="gosterge"><b ref={h}>0</b><small>km/sa</small><span className="altin"><i /><span ref={al} /></span></div>
+    <div ref={yr} className="yaris" hidden aria-live="polite" /><p ref={ms} className="mesaj" hidden role="status" />
+    <div className="surdug" role="group" aria-label="Sürüş seçenekleri">
+      <button aria-label="Araba seç" aria-expanded={ac === 'araba'} onClick={() => setAc(ac === 'araba' ? '' : 'araba')}><Ik d={I.araba} /></button>
+      <button aria-label="Yarışlar" aria-expanded={ac === 'yaris'} onClick={() => setAc(ac === 'yaris' ? '' : 'yaris')}><Ik d={I.kupa} /></button>
+      <button aria-label="Kamerayı değiştir" onClick={() => deg(() => { kayit.kam = (kayit.kam + 1) % 4; })}><Ik d={I.kamera} /></button>
+      <button aria-label="Yola dön" onClick={() => { oyun.istek = { don: true }; }}><Ik d={I.yola} /></button>
+      <button aria-label={kayit.ses ? 'Sesi kapat' : 'Sesi aç'} onClick={() => deg(() => { kayit.ses = !kayit.ses; })}><Ik d={kayit.ses ? I.ses : I.sessiz} /></button>
+    </div>
+    {ac === 'araba' && <div className="surpanel" role="group" aria-label="Araba"><div className="bakis">{TURLER.map((t, i) => <button key={t.ad} aria-pressed={kayit.tip === i} onClick={() => deg(() => { kayit.tip = i; })}>{t.ad}</button>)}</div><div className="renkler">{RENKLER.map((r, i) => <button key={r} aria-label={['Beyaz', 'Siyah', 'Kırmızı', 'Lacivert', 'Gri', 'Altın'][i]} aria-pressed={kayit.renk === i} style={{ background: r }} onClick={() => deg(() => { kayit.renk = i; })} />)}</div></div>}
+    {ac === 'yaris' && <div className="surpanel" role="group" aria-label="Yarışlar">{oyun.veri?.tur.map((t, i) => <button key={t.ad} className="tur" onClick={() => { setAc(''); oyun.istek = { tur: i }; }}><b>{t.ad}</b><span>{(t.boy / 1000).toFixed(1).replace('.', ',')} km{kayit.rekor[t.ad] ? `, rekor ${sure(kayit.rekor[t.ad])}` : ''}</span></button>)}<p>Yarışı bırakmak için yola dön düğmesine basın.</p></div>}
+    <div className="pedal"><button className="elfr" aria-label="El freni" {...bas(v => { oyun.el = v; })}>El freni</button><button className="korna" aria-label="Korna" {...bas(v => { oyun.korna = v; })}><Ik d={I.korna} /></button><button className="fren" aria-label="Fren ve geri" {...ped('f')}>{kon === 'ok' ? <Ik d={I.okAlt} /> : 'Fren'}</button><button className="gaz" aria-label="Gaz" {...ped('g')}>{kon === 'ok' ? <Ik d={I.okUst} /> : 'Gaz'}</button></div>
+    {!haz && <p className="mesaj">Harita hazırlanıyor</p>}
+    {ip && haz && <p className="ipucu"><span className="fare">W gaz, S fren ve geri, A D direksiyon, boşluk el freni, C kamera, R yola dön.</span><span className="dok">Sol elle direksiyon, sağ elle gaz ve fren. Durunca fren geri gider. Kontrolleri ayarlardan değiştirebilirsiniz.</span></p>}
+    {kon === 'ok' ? <OkTuslari /> : <Joystick />}
+  </>;
+}
 export default function Arayuz() {
-  const { veri, mod, panel, set, hazir, daire, gir, ucus } = useS(), { progress } = useProgress(), d = veri?.daireler.find(q => q.kod === daire);
+  const { veri, mod, panel, set, hazir, daire, gir, ucus, surus } = useS(), { progress } = useProgress(), d = veri?.daireler.find(q => q.kod === daire);
   useEffect(() => { if (innerWidth > 900 && innerHeight > 560) set({ panel: true }); }, [set]);
   return <div className={'ui ' + mod}>
     {!hazir && <div className="yukle"><div><Logo /><div className="cubuk"><i style={{ width: Math.max(6, progress) + '%' }} /></div><p>3B model yükleniyor</p></div></div>}
@@ -156,6 +212,7 @@ export default function Arayuz() {
       <Kars /></>}
     {mod === 'yuru' && <YuruArayuz key="y" />}
     {mod === 'uc' && <UcusArayuz key="u" />}
-    <nav className="arac" aria-label="Menü">{mod === 'dis' && <button className="dl" aria-expanded={panel} onClick={() => set({ panel: d ? true : !panel, daire: null })}>Daireler</button>}{mod === 'dis' && <button className="gez" aria-label="İçeriyi gez" onClick={() => { const v = d ?? veri?.daireler.find(q => q.kod === (IKI ? 'A6' : '5A')); if (v) gir(ilkOda(v), v.kat); }}><Ik d={I.ev} />Gez</button>}{mod === 'dis' && <button className="gez" aria-label="Serbest uçuş" onClick={ucus}><Ik d={I.uc} />Uç</button>}<Ayarlar /></nav>
+    {mod === 'sur' && <SurArayuz key="s" />}
+    <nav className="arac" aria-label="Menü">{mod === 'dis' && <button className="dl" aria-expanded={panel} onClick={() => set({ panel: d ? true : !panel, daire: null })}>Daireler</button>}{mod === 'dis' && <button className="gez" aria-label="İçeriyi gez" onClick={() => { const v = d ?? veri?.daireler.find(q => q.kod === (IKI ? 'A6' : '5A')); if (v) gir(ilkOda(v), v.kat); }}><Ik d={I.ev} />Gez</button>}{mod === 'dis' && <button className="gez" aria-label="Serbest uçuş" onClick={ucus}><Ik d={I.uc} />Uç</button>}{mod === 'dis' && <button className="gez" aria-label="Araba sür" onClick={surus}><Ik d={I.araba} />Sür</button>}<Ayarlar /></nav>
   </div>;
 }
