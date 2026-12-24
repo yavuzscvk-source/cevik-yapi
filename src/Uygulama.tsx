@@ -38,7 +38,7 @@ export default function Uygulama() {
   }, []);
   // 3B bir kez kurulur, ana sayfaya dönünce yalnız durur (store `ara`): ikinci açılış beklemeden gelir
   return <>
-    <div className="ana" ref={ana} hidden={!!acik}>
+    <div className="anasayfa" ref={ana} hidden={!!acik}>
       <header><Logo /></header>
       <main>{(projeler as Proje[]).map((p, i) => <Kart key={p.id} p={p} ilk={!i} />)}</main>
       <footer>Görseller 3B modelden alındı. Eşyalar, araçlar ve çevre temsilîdir.</footer>
