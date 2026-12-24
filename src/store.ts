@@ -4,10 +4,10 @@ export type Zaman = 'dogum' | 'acik' | 'gunduz' | 'yagmur' | 'batim' | 'gece';
 export type Kalite = 'yuksek' | 'orta' | 'dusuk';
 export type Guc = 'serin' | 'denge' | 'tam';
 type S = {
-  veri: Veri | null; mod: 'dis' | 'yuru'; kat: number | null; daire: string | null; mobilya: boolean; zaman: Zaman; donus: boolean; kalite: Kalite; guc: Guc; hazir: boolean; ara: boolean;
+  veri: Veri | null; mod: 'dis' | 'yuru' | 'uc'; kat: number | null; daire: string | null; mobilya: boolean; zaman: Zaman; donus: boolean; kalite: Kalite; guc: Guc; hazir: boolean; ara: boolean;
   oda: string | null; yuruKat: number; lift: boolean; panel: boolean; kars: string[]; kamera: { tip: 'genel' | 'kat' | 'ust'; n: number };
   isinla: { x: number; z: number; yaw: number; kat: number; n: number } | null;
-  set: (p: Partial<S>) => void; katSec: (k: number | null) => void; daireSec: (k: string | null) => void; gir: (oda: string, kat: number) => void; cik: () => void; bak: (t: 'genel' | 'kat' | 'ust') => void;
+  set: (p: Partial<S>) => void; katSec: (k: number | null) => void; daireSec: (k: string | null) => void; gir: (oda: string, kat: number) => void; ucus: () => void; cik: () => void; bak: (t: 'genel' | 'kat' | 'ust') => void;
 };
 let say = 0;
 export const useS = create<S>((set, get) => ({
@@ -16,9 +16,11 @@ export const useS = create<S>((set, get) => ({
   katSec: k => set({ kat: k, daire: null, mod: 'dis', donus: false, kamera: { tip: k === null ? 'genel' : 'kat', n: ++say } }),
   daireSec: kod => { const d = get().veri?.daireler.find(q => q.kod === kod); if (!d) return set({ daire: null }); const once = get().kat; set({ daire: kod, kat: d.kat, mod: 'dis', donus: false, kamera: { tip: 'kat', n: once === d.kat ? get().kamera.n : ++say } }); },
   gir: (oda, kat) => import('./veri').then(({ NOKTA }) => set({ mod: 'yuru', kat: null, donus: false, panel: false, yuruKat: kat, isinla: { ...NOKTA[oda], kat, n: ++say } })),
+  ucus: () => set({ mod: 'uc', kat: null, daire: null, donus: false, panel: false, lift: false, oda: null, yuruKat: 0 }),
   cik: () => { const k = get().yuruKat; set({ mod: 'dis', kat: k || null, lift: false, oda: null, kamera: { tip: k ? 'kat' : 'genel', n: ++say } }); },
   bak: t => set({ mod: 'dis', kamera: { tip: t, n: ++say }, donus: false, ...(t === 'kat' ? {} : { kat: null, daire: null }) }),
 }));
 // kare hızında okunan girişler (React dışı)
 // jx/jy: yürüme kolu, bx/by: parmağın ya da farenin kaydırdığı piksel, dokun: dokunulan nokta (ekran, -1..1)
-export const giris = { jx: 0, jy: 0, bx: 0, by: 0, surukle: false, dokun: null as [number, number] | null, x: 0, z: 0, yaw: 0 };
+// jz: uçuşta yüksel/alçal; hedef: uçuşta gidilecek nokta (x, y, z, bakılan x, y, z); yuk/hiz: uçuş göstergesi
+export const giris = { jz: 0, hedef: null as number[] | null, yuk: 0, jx: 0, jy: 0, bx: 0, by: 0, surukle: false, dokun: null as [number, number] | null, x: 0, z: 0, yaw: 0 };

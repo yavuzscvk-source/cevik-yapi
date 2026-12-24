@@ -14,6 +14,8 @@ import { araclar } from './araba';
 import { katKot, plan, px, type Kapi, type P2 } from './veri';
 import { Yuru } from './Yuru';
 import Dongu from './Dongu';
+import Dag from './Dag';
+import { Ucus } from './Ucus';
 import { Aynalar, aynaMalzemesi } from './Ayna';
 import { useLogo } from './tabela';
 import Bahce from './Bahce';
@@ -48,7 +50,7 @@ function Katlar() {
     const kes = mod === 'dis' && !!secili, gor = kes ? HEP.filter(k => k <= secili!) : HEP, komsu = icte ? HEP.filter(k => Math.abs(k - yuruKat) <= 1) : gor;
     for (const c of g.children as Orn[]) { const { kt, ad } = c.userData.p; let l = gor;
       if (kt === 'kesit') l = kes ? [secili!] : []; else if (kt === 'tavan') l = (icte ? komsu : gor).filter(k => !kes || k < secili!); else if (kt === 'merdiven') l = komsu.filter(k => k < 5 && (!kes || k < secili!));
-      else if (kt === 'sabit') l = mod === 'yuru' ? (yuruKat ? [yuruKat] : []) : kes ? [secili!] : kalite === 'yuksek' ? HEP : []; else if (IC.has(ad)) l = !icte && mod === 'dis' && !kes && kalite !== 'yuksek' && (['supurgelik', 'kasa', 'metal_kabin'].includes(ad) || (kalite === 'dusuk' && ['seramik_duvar', 'boya_hol', 'granit', 'seramik_koyu'].includes(ad))) ? [] : komsu;
+      else if (kt === 'sabit') l = mod === 'yuru' ? (yuruKat ? [yuruKat] : []) : kes ? [secili!] : kalite === 'yuksek' ? HEP : []; else if (IC.has(ad)) l = !icte && mod !== 'yuru' && !kes && kalite !== 'yuksek' && (['supurgelik', 'kasa', 'metal_kabin'].includes(ad) || (kalite === 'dusuk' && ['seramik_duvar', 'boya_hol', 'granit', 'seramik_koyu'].includes(ad))) ? [] : komsu;
       yerlestir(c, l); }
     golgeYenile(gl);
   }, [g, secili, mod, yuruKat, kalite, icte, gl]);
@@ -140,7 +142,7 @@ function Hazir() {
   const { gl, scene, camera } = useThree(), { progress, active } = useProgress();
   useEffect(() => { if (active || progress < 100) return; let iptal = false; const bekle = (ms: number) => new Promise(r => setTimeout(r, ms));
     (async () => {
-      for (let i = 0; i < 160 && !(ISIK.gokT.value && ek.n >= 3); i++) await bekle(50); await bekle(60); if (iptal) return; // hava ve ayrı inen yerleşimler (pencere, ot, orman) de hazır olsun
+      for (let i = 0; i < 160 && !(ISIK.gokT.value && ek.n >= 4); i++) await bekle(50); await bekle(60); if (iptal) return; // hava ve ayrı inen yerleşimler (pencere, ot, orman) de hazır olsun
       scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; for (const d of [m?.map, m?.normalMap]) if (d && (d.image as HTMLImageElement)?.width) gl.initTexture(d); });
       try { const once = gl.getRenderTarget(); gl.setRenderTarget(efekt.rt); const der = gl.compileAsync(scene, camera); gl.setRenderTarget(once); await Promise.race([der, bekle(9000)]); if (iptal) return; efekt.isit?.(); const g = scene.getObjectByName('isinma'); if (g) g.visible = true; golgeYenile(gl); efekt.ciz?.(); if (g) g.visible = false; golgeYenile(gl); } catch { /* derleme ilk çizimde olur */ }
       useS.getState().set({ hazir: true });
@@ -156,10 +158,10 @@ const opak = (p: { canvas: unknown }) => {
 };
 export default function Sahne() {
   return <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop="never" gl={opak} camera={{ fov: 42, near: .12, far: 60000, position: [26, 16, -21] }} style={{ touchAction: 'none' }}>
-    <Dongu /><Hava /><DisKamera /><Aynalar /><Deniz /><Secim /><Kapilar /><Yuru />
+    <Dongu /><Hava /><DisKamera /><Aynalar /><Deniz /><Secim /><Kapilar /><Yuru /><Ucus />
     <Suspense fallback={null}><Katlar /><Zemin /><Bahce /><Cati /><SonKorkuluk /></Suspense>
     <Suspense fallback={null}><Cevre /></Suspense>
     <Suspense fallback={null}><Mobilyalar /></Suspense>
-    <KatYazi /><Isinma /><Hazir /><Efekt />
+    <KatYazi /><Dag hazir={() => ek.n++} /><Isinma /><Hazir /><Efekt />
   </Canvas>;
 }
