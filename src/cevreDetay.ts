@@ -72,6 +72,7 @@ float rz = uT * 1.9 + instanceMatrix[3].x * .8 + instanceMatrix[3].z * .6; trans
 }
 /** Yamaçtaki kireçtaşı kayalar */
 export function kayalar(mk: Maki[]) {
-  const r = sira(5), g = tasGeo(), mal = tasMal(), l = mk.filter((a, i) => i % 6 === 0 && Math.hypot(a.x, a.z) < 240), im = new THREE.InstancedMesh(g, mal, l.length), c = new THREE.Color(), e = new THREE.Euler();
-  l.forEach((a, i) => { const s = (r() > .9 ? .95 : .28) * (.6 + r()); M4.compose(P.set(a.x + 1.6 + r(), a.y - s * .18, a.z + (r() - .5) * 2), Q.setFromEuler(e.set((r() - .5) * .5, r() * 6.28, (r() - .5) * .5)), O.set(s * (1 + r() * .7), s, s)); im.setMatrixAt(i, M4); im.setColorAt(i, c.setScalar(.8 + r() * .45)); }); im.computeBoundingSphere(); im.receiveShadow = false; return im;
+  const r = sira(5), mal = tasMal(), l = mk.filter((a, i) => i % 6 === 0 && Math.hypot(a.x, a.z) < 240), c = new THREE.Color(), e = new THREE.Euler(), grup = new THREE.Group(), T: [THREE.Matrix4, number][][] = [[], []];
+  for (const a of l) { const s = (r() > .9 ? .95 : .28) * (.6 + r()); M4.compose(P.set(a.x + 1.6 + r(), a.y - s * .18, a.z + (r() - .5) * 2), Q.setFromEuler(e.set((r() - .5) * .5, r() * 6.28, (r() - .5) * .5)), O.set(s * (1 + r() * .7), s, s)); T[Math.hypot(a.x, a.z) < (s > .5 ? 110 : 45) ? 0 : 1].push([M4.clone(), .8 + r() * .45]); }
+  T.forEach((q, k) => { if (!q.length) return; const im = new THREE.InstancedMesh(tasGeo(k ? 0 : 1), mal, q.length); q.forEach(([m, t], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c.setScalar(t)); }); im.computeBoundingSphere(); im.receiveShadow = false; grup.add(im); }); return grup;
 }

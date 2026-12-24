@@ -33,8 +33,15 @@ const canak = (o, x, y, z, r) => { o.box(K(GRI, 1, '_y'), .04, 1.05, .04, x, y, 
 // Her binanın sıvası kendi yaşında: açık renkler farklı derecede solmuş, sararmış ya da grileşmiş (aynı ölçü → aynı ton)
 const ESKI = [[.80, .77, .71], [.74, .74, .74], [.88, .85, .78], [.82, .72, .58], [.70, .75, .78], [.84, .79, .74], [.90, .89, .86], [.78, .68, .60]];
 const eskit = (T, h, det) => { const e = Math.floor(Math.abs(Math.sin(h) * 43758.5) % 1 * ESKI.length), g = det === 2 ? .45 : 1, k = ESKI[e], c = x => [0, 2, 4].map((i, j) => Math.round(parseInt(x.slice(i, i + 2), 16) * (1 - g + g * k[j] * 1.06)).toString(16).padStart(2, '0')).join(''); return { ...T, d: c(T.d), v2: c(T.v2) }; };
+/** Eğimde duran bina: zemin kat arazinin en yüksek köşesine oturur (hiçbir kat toprağa gömülmez), aşağıda kalan taraf taş etekle kapanır, kapı en yüksek cepheye alınır.
+ * dus: kapı önünde inilecek yükseklik */
+export function oturt({ x, z, w, d, a }, yon, araziY) {
+  const c = Math.cos(a), s = Math.sin(a), h = (u, v) => araziY(x + u * w / 2 * c + v * d / 2 * s, z - u * w / 2 * s + v * d / 2 * c), l = [-1, -.5, 0, .5, 1].flatMap(u => [-1, -.5, 0, .5, 1].map(v => h(u, v))), alt = Math.min(...l), y = Math.max(...l) + .1;
+  const giris = [[0, h(0, 1.25)], [1, h(1.25, 0)], [2, h(0, -1.25)], [3, h(-1.25, 0)]].filter(q => !yon.includes(q[0])).sort((p, q) => q[1] - p[1])[0] ?? [0, y];
+  return { y, etek: Math.max(5, y - alt + 1), giris: giris[0], dus: Math.max(0, y - giris[1]) };
+}
 /** w: x genişliği, d: z derinliği, n: kat, det: 2 yakın · 1 orta · 0 uzak, yon: balkonlu cepheler (0 +z, 1 +x, 2 −z, 3 −x), giris: giriş cephesi */
-export function bina(G, { w, d, n, st, det = 2, yon = [0], giris = 2, dukkan = false, cati = 'duz', cam = true, etek = 7, H0 = 3 }, r) {
+export function bina(G, { w, d, n, st, det = 2, yon = [0], giris = 2, dukkan = false, cati = 'duz', cam = true, etek = 7, H0 = 3, dus = 0 }, r) {
   const T = eskit(typeof st === 'number' ? TARZ[st % TARZ.length] : st, w * 7.3 + d * 13.7 + n * 3.1, det), o = new Obj(G, 'cevre', 0, 0, 0, true), H = n * H0, kv = m => 'cevre|' + m, x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, bol = det === 2 ? 1.2 : det ? 3.2 : 7;
   const F = [[x0, z1, x1, z1], [x1, z1, x1, z0], [x1, z0, x0, z0], [x0, z0, x0, z1]];
   F.forEach(([ax, az, cx, cz], fi) => {
@@ -50,6 +57,7 @@ export function bina(G, { w, d, n, st, det = 2, yon = [0], giris = 2, dukkan = f
     for (let j = 0; j < m; j++) {
       const t = (j + .5) * mw, q = tur(j), pen = (y, e, tip = 0, dt = 0) => { if (!cam) return; const [x, z] = P(t + dt, e + .035); camEkle(G, x, y + (tip % 2 ? 1.13 : 1.62), z, nx, nz, det === 2 ? tip : tip + 2); };
       if (q === 'S') { // merdiven camı ve giriş
+        if (det && dus > .2) { const nb = Math.min(9, Math.ceil(dus / .17)), bh = dus / nb; for (let i = 0; i < nb; i++) { const en = 1.1 + (nb - 1 - i) * .3; kutu(K(T.tas, 4), t, -dus - .4, en / 2, 2.1, (i + 1) * bh + .4 - .02, en); } }
         if (det) { kutu(K(CAM, 3), t, 3.1, .05, 1.5, H - 3.6, .1); for (let i = 1; i < n * 2; i++) kutu(K(BYZ, 1, '_x'), t, 3 + i * 1.5 - 1.45, .09, 1.56, .07, .06); for (const s of [-.78, 0, .78]) kutu(K(BYZ, 1, '_x'), t + s, 3.1, .09, .07, H - 3.6, .07); }
         kutu(K(CAM, 3), t, .16, .05, 1.7, 2.3, .1); if (!det) continue; kutu(K(T.v, T.vt), t - 1.25, 0, .07, .7, 2.9, .14); kutu(K(T.v, T.vt), t + 1.25, 0, .07, .7, 2.9, .14); kutu(K(T.v2, 1), t, 2.72, .85, 3.6, .2, 1.7); kutu(K('b9b4aa', 4), t, -.35, .8, 3, .5, 1.6); kutu(K('b9b4aa', 4), t, -.6, 1.15, 3.4, .55, 1.6);
         if (det === 2) { for (const s of [-.86, 0, .86]) kutu(K(KOYU, 1), t + s, .16, .11, .06, 2.32, .06); kutu(K(MET, 8), t + .16, .9, .16, .04, .6, .05); for (const s of [-1.6, 1.6]) kutu(K(MET, 8), t + s, .15, 1.55, .07, 2.6, .07); kutu(K('fff2d8', 1), t, 2.69, .9, 1.2, .03, .2); }
