@@ -26,9 +26,10 @@
     "metin": "İki girişli binada 12 daire ve bir köşe dükkân.",
     "kapak": ["saricalar-gun-batimi", "Binanın gün batımında önden görünümü"],
     "daireler": [
-      ["1+1", "net 44 m²"],
-      ["2+1", "net 63 m²"],
-      ["3+1", "net yaklaşık 79 m²"]
+      ["1+1", "brüt 54 m², net 44 m²"],
+      ["2+1", "brüt 79 m², net 63 m²"],
+      ["3+1", "brüt 90 m², net 79 m²"],
+      ["Dükkân", "brüt 142 m²"]
     ],
     "foto": [
       ["saricalar-gunduz", "Ön cephe"],
