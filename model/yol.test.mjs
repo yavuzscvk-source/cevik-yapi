@@ -1,0 +1,12 @@
+// Yollar araziye tam oturur (toprak asfaltın içinden çıkmaz), komşu bina ve bahçe betonu yola taşmaz. İki proje de ölçülür.
+import test from 'node:test'; import assert from 'node:assert/strict'; import * as THREE from 'three'; import { MeshBVH } from 'three-mesh-bvh'; import { hazir } from './pisir.mjs';
+const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), q = V(), ray = new THREE.Ray(V(), new THREE.Vector3(0, -1, 0));
+const birlestir = (l, ad) => { const p = [], i = []; for (const k of l) if (ad.test(k.ad)) { const o = p.length / 3; for (const v of k.p) p.push(v); for (const n of k.i) i.push(n + o); } if (!i.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(i), 1)); return g; };
+// yüzeyi eşit noktalarla tarar: f(nokta) doğruysa o noktanın alanı toplanır
+const tara = (g, uzak, f) => { const p = g.attributes.position, ix = g.index; let t = 0; for (let k = 0; k < ix.count; k += 3) { a.fromBufferAttribute(p, ix.getX(k)); b.fromBufferAttribute(p, ix.getX(k + 1)); c.fromBufferAttribute(p, ix.getX(k + 2)); const al = Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) / 2; if (al < .02) continue; const n = Math.max(1, Math.min(30, Math.ceil(al))); for (let j = 0; j < n; j++) { let u = (j + .5) / n, v = (j * .618034 + .3) % 1; if (u + v > 1) { u = 1 - u; v = 1 - v; } q.copy(a).multiplyScalar(1 - u - v).addScaledVector(b, u).addScaledVector(c, v); if (Math.hypot(q.x, q.z) < uzak && f(q)) t += al / n; } } return t; };
+const vur = (bvh, x, z) => { ray.origin.set(x, 500, z); return bvh.raycastFirst(ray, THREE.DoubleSide); };
+for (const [ad, yol] of [['Susanoğlu', './cevre.mjs'], ['Sarıcalar', './saricalar/cevre.mjs']]) test(`yollar: ${ad}`, async () => {
+  const l = hazir((await import(yol)).cevre()), zemin = new MeshBVH(birlestir(l, /^(arazi|toprak)$/)), ust = new MeshBVH(birlestir(l, /^(asfalt|kaldirim)$/));
+  for (const m of ['asfalt', 'kaldirim', 'cizgi']) { const t = tara(birlestir(l, new RegExp(`^${m}$`)), 900, n => { const h = vur(zemin, n.x, n.z); return h && h.point.y > n.y + .002; }); assert(t < 1, `${m}: ${t.toFixed(1)} m² toprağın altında`); }
+  for (const m of ['komsu', 'avlu']) { const g = birlestir(l, new RegExp(`^${m}(~|$|@)`)), t = g ? tara(g, 300, n => { const h = vur(ust, n.x, n.z); return h && n.y > h.point.y + .05 && n.y < h.point.y + 2.5; }) : 0; assert(t < 25, `${m}: ${t.toFixed(1)} m² yolun üstünde`); }
+});

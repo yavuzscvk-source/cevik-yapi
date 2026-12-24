@@ -1,6 +1,6 @@
 // Işık pişirme ve GLB yazımı: iki projenin üreticisi de bunu kullanır.
 import fs from 'node:fs'; import os from 'node:os'; import { Worker } from 'node:worker_threads'; import * as THREE from 'three';
-import { Document, NodeIO } from '@gltf-transform/core'; import { quantize, reorder } from '@gltf-transform/functions'; import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions'; import { MeshoptEncoder } from 'meshoptimizer';
+import { Document, NodeIO, PropertyType } from '@gltf-transform/core'; import { prune, quantize, reorder } from '@gltf-transform/functions'; import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions'; import { MeshoptEncoder } from 'meshoptimizer';
 const T = Date.now(), ISCI = Math.max(1, Math.min(8, os.availableParallelism()));
 const ALB = { parke: .45, boya: .85, boya_hol: .78, tavan: .88, seramik: .6, seramik_duvar: .75, seramik_koyu: .4, dolap: .75, beyaz: .85, hali: .6, cephe_koyu: .15, cephe_ahsap: .35, siyah: .03, asfalt: .12, arazi: .25, cim: .2, metal_kabin: .6, kumas: .5, keten: .8, nevresim: .7, kilit: .45, kaldirim: .4, komsu: .75, bahce: .85 };
 const SAYDAM = ['cam', 'cam_korkuluk', 'perde', 'yaprak', 'isik'];
@@ -21,7 +21,12 @@ export async function pisir(parca, engel, lamba, sek = 4, N = 160) { // parca: [
 }
 export const hazir = G => { for (const [k, b] of G.b) { [b.kt, b.ad] = k.split('|'); b.key = k; } return [...G.b.values()].filter(b => b.i.length); };
 export const opak = l => l.filter(b => !SAYDAM.includes(b.ad) && !b.ad.endsWith('_x') && b.kt !== 'kesit'), dy = (l, y) => l.map(b => ({ b, dy: y }));
-export async function sikistir(doc, yol, konum, normal, hacim = 'mesh') { await MeshoptEncoder.ready; doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }); await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'performance' }), quantize({ quantizePosition: konum, quantizeNormal: normal, quantizationVolume: hacim })); await new NodeIO().registerExtensions([KHRMeshQuantization, EXTMeshoptCompression]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(yol, doc); }
+const TAM = /^cevre\|(arazi|asfalt|bordur|kaldirim|toprak|avlu|cizgi|cim)$/;
+export async function sikistir(doc, yol, konum, normal, hacim = 'mesh') { await MeshoptEncoder.ready; doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }); await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'performance' }));
+  // geniş zeminler (kilometrelerce) 16 bitte 10 cm'lik basamaklara yuvarlanır, yolla toprak iç içe geçerdi: bunların konumu tam hassasiyetle yazılır
+  const tam = doc.getRoot().listMeshes().filter(m => TAM.test(m.getName())).flatMap(m => m.listPrimitives()).map(p => [p, p.getAttribute('POSITION')]); const bos = doc.createAccessor().setType('VEC3').setArray(new Float32Array([-1, -1, -1, 1, 1, 1])).setBuffer(doc.getRoot().listBuffers()[0]); for (const [p] of tam) p.setAttribute('POSITION', bos.clone()); // yer tutucu: düğüm ölçeği 1 kalır
+  await doc.transform(quantize({ quantizePosition: konum, quantizeNormal: normal, quantizationVolume: hacim, cleanup: false })); for (const [p, a] of tam) { p.getAttribute('POSITION').dispose(); p.setAttribute('POSITION', a); } bos.dispose(); await doc.transform(prune({ propertyTypes: [PropertyType.ACCESSOR] }));
+  await new NodeIO().registerExtensions([KHRMeshQuantization, EXTMeshoptCompression]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(yol, doc); }
 /** klasor: public/model altındaki yer; sahne: bütün ağlar aynı nicemleme kutusunu paylaşır (çalışma anında birleştirilebilir) */
 export async function yaz(ad, liste, bake, klasor = 'public/model', sahne = false) {
   const doc = new Document(), buf = doc.createBuffer(), sc = doc.createScene(); let tri = 0, ver = 0;

@@ -41,7 +41,7 @@ export function bina(G, { w, d, n, st, det = 2, yon = [0], giris = 2, dukkan = f
     const L = Math.hypot(cx - ax, cz - az), ux = (cx - ax) / L, uz = (cz - az) / L, ox = -uz, oz = ux, nx = fi === 1 ? 1 : fi === 3 ? -1 : 0, nz = fi === 0 ? 1 : fi === 2 ? -1 : 0, rot = -Math.atan2(uz, ux), bal = yon.includes(fi) && n > 1, giriste = fi === giris;
     const P = (t, e) => [ax + ux * t + nx * e, az + uz * t + nz * e], kutu = (m, t, y, e, W, h, D, rx = 0) => { const [x, z] = P(t, e); o.box(m, W, h, D, x, y, z, 0, rot, rx); };
     const cubuk = (m, t, y, e, k, h) => { const [x, z] = P(t, e); o.put(m, CUBUK.clone().scale(k, h, k), x, y + h / 2, z, 0, rot, 0); };
-    const pervane = (t, e, y) => { const [x, z] = P(t, e); o.put(K(KOYU, 1, '_y'), PERVANE, x, y, z, 0, Math.atan2(nx, nz), 0); };
+    const pervane = (t, e, y) => { const [x, z] = P(t, e); o.put(K(KOYU, 1, '_y'), PERVANE.clone(), x, y, z, 0, Math.atan2(nx, nz), 0); };
     const duv = (y0, y1, m, c) => G.quad(kv(m), V(ax, y0, az), V(cx, y0, cz), V(cx, y1, cz), V(ax, y1, az), c);
     duv(-etek, .75, K(T.tas, 4), det === 2 ? 2 : 6); duv(.75, H, K(T.d), bol); if (det) kutu(K(BYZ, 1, '_x'), L / 2, .73, .03, L + .07, .06, .07);
     const m = Math.max(1, Math.round(L / (det ? 3.4 : 4.4))), mw = L / m, orta = m >> 1, tur = j => (bal ? (m < 3 ? (j === 0 ? 'K' : 'P') : j % 3 === 1 ? 'K' : T.cumba && det && j % 3 === 0 && (j < m - 1 || j % 3 === 0) ? 'C' : 'P') : giriste && j === orta ? 'S' : 'P');
@@ -60,19 +60,19 @@ export function bina(G, { w, d, n, st, det = 2, yon = [0], giris = 2, dukkan = f
         if (q === 'C' && i > 0) continue;
         if (q === 'K' && i > 0) {
           const bw = Math.min(mw * 1.5, mw + 1.6), D = 1.4; pen(y, 0, 1); if (bw > 4.4) pen(y, 0, 0, bw * .36);
-          kutu(K(T.v2, 0), t, y - .17, D / 2, bw, .17, D); if (!det) { kutu(K(T.ray === 'dolu' ? T.d : MET, 1), t, y + .05, D - .04, bw, .85, .05); continue; }
+          kutu(K(T.v2, 0), t, y - .17, D / 2, bw, .17, D); if (!det) { kutu(K(T.ray === 'dolu' ? T.d : MET, 1), t, y - .02, D - .04, bw, .9, .05); continue; }
           const ry = y, ren = T.ray_r ?? MET;
           if (T.ray === 'dolu') { kutu(K(T.v), t, ry, D - .06, bw, .82, .1); for (const s of [-1, 1]) kutu(K(T.v), t + s * (bw / 2 - .05), ry, D / 2, .1, .82, D); kutu(K(BYZ, 1, '_x'), t, ry + .82, D - .06, bw + .06, .05, .18); if (det === 2) kutu(K(MET, 8), t, ry + .98, D - .06, bw, .04, .04); }
           else if (T.ray === 'cam') { kutu(K('8fa9ae', 3), t, ry + .08, D - .05, bw - .06, .86, .02); for (const s of [-1, 1]) kutu(K('8fa9ae', 3), t + s * (bw / 2 - .03), ry + .08, D / 2, .02, .86, D - .1); kutu(K(MET, 8), t, ry + .96, D - .05, bw, .045, .05); if (det === 2) for (const s of [-.5, -.17, .17, .5]) kutu(K(MET, 8), t + s * (bw - .1), ry, D - .05, .04, .96, .05); }
-          else { for (const [h, k] of det === 2 ? [[.1, .03], [.98, .05]] : [[.3, .07], [.6, .07], [.95, .07]]) kutu(K(ren, 1), t, ry + h, D - .05, bw, k, .05); const ad = det === 2 ? Math.round(bw / .3) : 3; for (let q2 = 0; q2 <= ad; q2++) cubuk(K(ren, 1, '_y'), t - bw / 2 + .03 + (bw - .06) * q2 / ad, ry + .1, D - .05, det === 2 ? .032 : .06, .9); if (det === 2) for (const s of [-1, 1]) { kutu(K(ren, 1), t + s * (bw / 2 - .03), ry + .98, D / 2, .05, .05, D); for (let q2 = 1; q2 < 5; q2++) cubuk(K(ren, 1, '_y'), t + s * (bw / 2 - .03), ry + .1, D * q2 / 5, .032, .9); } }
+          else { for (const [h, k] of det === 2 ? [[.1, .03], [.98, .05]] : [[.3, .07], [.6, .07], [.95, .07]]) kutu(K(ren, 1), t, ry + h, D - .05, bw, k, .05); const ad = det === 2 ? Math.round(bw / .3) : 3; for (let q2 = 0; q2 <= ad; q2++) cubuk(K(ren, 1, '_y'), t - bw / 2 + .03 + (bw - .06) * q2 / ad, ry, D - .05, det === 2 ? .032 : .06, 1); if (det === 2) for (const s of [-1, 1]) { kutu(K(ren, 1), t + s * (bw / 2 - .03), ry + .98, D / 2, .05, .05, D); for (let q2 = 1; q2 < 5; q2++) cubuk(K(ren, 1, '_y'), t + s * (bw / 2 - .03), ry, D * q2 / 5, .032, 1); } }
           if (r() < .55 || i === 1) for (const s of r() < .5 ? [-1, 1] : [r() < .5 ? -1 : 1]) kutu(K(T.d), t + s * (bw / 2 - .06), y, D / 2 - .05, .12, H0 - .17, D - .1); // yan perde duvar
           if (det === 2) { const a = r();
-                        if (a < .16) { for (const e of [.45, .75]) kutu(K(MET, 1, '_y'), t, y + 1.5, e, bw - .5, .015, .015); for (let c = 0; c < 5; c++) if (r() < .8) kutu(K(CAMASIR[r() * 6 | 0], 1, '_y'), t - bw * .34 + c * bw * .17, y + 1.5 - .62 - r() * .2, c % 2 ? .45 : .75, .42 + r() * .16, .62 + r() * .2, .02); }
-            if (r() < .4) { kutu(K(KUTU, 1), t + bw * .32, y + 2.05, .22, .8, .5, .3); pervane(t + bw * .32 - .08, .375, y + 2.3); } }
+                        if (a < .16) { for (const e of [.45, .75]) kutu(K(MET, 1, '_y'), t, y + 1.5, e, bw - .06, .015, .015); for (let c = 0; c < 5; c++) if (r() < .8) { const rk = CAMASIR[r() * 6 | 0], en = .42 + r() * .16, boy = .62 + r() * .2; r(); kutu(K(rk, 1, '_y'), t - bw * .34 + c * bw * .17, y + 1.51 - boy, c % 2 ? .45 : .75, en, boy, .02); } }
+            if (r() < .4) { kutu(K(KUTU, 1), t + bw * .32, y + 2.05, .15, .8, .5, .3); pervane(t + bw * .32 - .08, .305, y + 2.3); } }
           continue; }
         const genis = det === 2 && mw > 3.7 && !bal; pen(y, 0, 0, genis ? -.8 : 0); if (genis) pen(y, 0, 0, .8); if (!det) continue;
         if (T.panjur) kutu(K(T.v2, 1, '_x'), t, y + 2.34, .06, 1.56, .2, .13); else if (det === 2) kutu(K(T.v2, 1, '_x'), t, y + 2.36, .05, 1.7, .08, .12);
-        if (det === 2 && r() < .3) { kutu(K(KUTU, 1), t + .1, y + .2, .2, .8, .54, .3); pervane(t, .357, y + .47); }
+        if (det === 2 && r() < .3) { kutu(K(KUTU, 1), t + .1, y + .2, .15, .8, .54, .3); pervane(t, .37, y + .47); }
       }
       if (q === 'C') { const D = .85, bw = mw - .25; pen(0, 0, 0); kutu(K(T.v, T.vt), t, H0 - .2, D / 2, bw, H - H0 - .1, D); for (let i = 1; i < n; i++) { pen(i * H0, D, 0); if (i > 1) kutu(K(T.v2, 1, '_x'), t, i * H0 - .13, D + .01, bw + .05, .12, .05); if (T.panjur) kutu(K(T.v2, 1, '_x'), t, i * H0 + 2.34, D + .06, 1.56, .2, .13); } kutu(K(T.v2, 1), t, H - .3, D / 2 + .05, bw + .2, .12, D + .2); }
     }
@@ -87,7 +87,7 @@ export function bina(G, { w, d, n, st, det = 2, yon = [0], giris = 2, dukkan = f
     if (!det) { o.box(K(T.d, 1), 3.8, 2.4, 3.2, 0, H, 0, 0); for (const i of [-1, 1]) if (r() < .75) o.box(K('26313c', 3), 1.9, .08, 1.7, i * w * .3, H + .8, d * .25, 0, 0, .6); return; } const mx = (r() - .5) * w * .3;
     if (w > 11) { o.box(K(T.d), 4.2, 2.6, 3.4, mx, H, 0, 0).box(K(T.v2, 1), 4.7, .16, 3.9, mx, H + 2.6, 0, 0).box(K(KOYU, 1), .9, 2.05, .06, mx, H, 1.73, 0); if (det === 2) { o.box(K(MET, 8), .05, 2.6, .05, mx + 1.4, H + 2.7, .6, 0); for (let i = 0; i < 4; i++) o.box(K(MET, 8), .9 - i * .15, .03, .03, mx + 1.4, H + 4.2 + i * .28, .6, 0); } }
     const sat = Math.max(2, Math.floor((w - 2.4) / 2.7)); for (const z of d > 13 ? [z1 - 2.4, z0 + 2.6] : [z1 - 2.2]) for (let i = 0; i < sat; i++) { const x = x0 + 1.9 + i * (w - 3.8) / Math.max(1, sat - 1); if (Math.abs(x - mx) < 3.2 && Math.abs(z) < 3) continue; if (r() < (det === 2 ? .8 : .55)) gunes(o, x, H, z, (r() - .5) * .16, det === 2); }
-    if (det === 2) { for (let i = 0; i < 2; i++) canak(o, x0 + 1 + r() * (w - 2), H, z0 + .8 + r() * .5, r() * .6 - .3); for (const x of [x0 + 1.4, x1 - 1.6]) o.box(K('b8ada0', 4), .55, 1.35, .55, x, H, 0, 0).box(K(GRI, 1), .75, .08, .75, x, H + 1.45, 0, 0);
+    if (det === 2) { for (let i = 0; i < 2; i++) canak(o, x0 + 1 + r() * (w - 2), H, z0 + .8 + r() * .5, r() * .6 - .3); for (const x of [x0 + 1.4, x1 - 1.6]) o.box(K('b8ada0', 4), .55, 1.35, .55, x, H, 0, 0).box(K(GRI, 1), .75, .08, .75, x, H + 1.35, 0, 0);
       for (let i = 0; i < 2; i++) o.put(K('3d5f8a', 1), new THREE.CylinderGeometry(.55, .55, 1.3, 14, 1), mx + 3.1 + i * 1.25, H + .75, -1.2); if (T.pergola) { const px = x1 - 3.2; for (const a of [-2.3, 2.3]) for (const b of [-1.6, 1.6]) o.box(K('7a5a3e', 5), .12, 2.4, .12, px + a * .9, H, b, 0); for (let i = 0; i < 9; i++) o.box(K('7a5a3e', 5), .07, .14, 3.8, px - 2.2 + i * .55, H + 2.4, 0, 0); o.box(K('d8d2c4', 1), 1.6, .06, .9, px, H + .72, 0, 0).box(K(KOYU, 1), .5, .72, .3, px, H, 0, 0); } }
   }
 }

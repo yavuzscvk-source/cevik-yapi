@@ -21,8 +21,8 @@ cat, kesek, kuru, yes = (duz(lin(al(a + '_diff'))) for a in ('dry_ground_rocks',
 hc, hk, ho, hy = (ger(al(a + '_disp', 'L')) for a in ('dry_ground_rocks', 'brown_mud_dry', 'withered_grass', 'brown_mud_leaves_01')); nc, nk, no, ny = (al(a + '_nor_gl') for a in ('dry_ground_rocks', 'brown_mud_dry', 'withered_grass', 'brown_mud_leaves_01'))
 m = kes((gurultu(N, (5, 11, 23, 61), 4) - .56) * 5 + .5 + (hk - hc) * .6)
 r = ort(cat, (.37, .285, .20)) * (1 - m[..., None]) + ort(kesek, (.30, .225, .15)) * m[..., None]; r = ort(r, (.355, .277, .195)); yaz(np.clip(r, 0, 1) ** (1 / 2.2), 'toprak', 80)
-n = nc * (1 - m[..., None]) + nk * m[..., None]; n[..., :2] = .5 + (n[..., :2] - .5) * 1.1; yaz(n, 'toprak_n', 80, 1024)
+n = nc * (1 - m[..., None]) + nk * m[..., None]; n[..., :2] = .5 + (n[..., :2] - .5) * 1.1; yaz(n, 'toprak_n', 62, 2048)
 # yeşil yapraklar taramadan ayrılıp kuru otun üstüne konur
 ye = kes((yes[..., 1] - yes[..., 0] * .92) * 16) * kes((gurultu(N, (4, 9, 19), 9) - .30) * 4); ot = ort(kuru, (.33, .262, .155)); yp = yes * np.array((1.0, 1.05, .9), np.float32) * 1.35
 g = ot * (1 - ye[..., None]) + yp * ye[..., None]; print('yeşil payı', ye.mean(), 'ortalama', r.mean((0, 1)), g.mean((0, 1))); yaz(np.clip(g, 0, 1) ** (1 / 2.2), 'kirec', 78)
-n = no * (1 - ye[..., None]) + ny * ye[..., None]; yaz(n, 'kirec_n', 78, 1024); h1 = hc * (1 - m) + hk * m; h2 = np.clip(ho * .7 + ye * .4, 0, 1); yaz(np.dstack([h1, h2, (h1 + h2) / 2]), 'yer_h', 88, 1024)
+n = no * (1 - ye[..., None]) + ny * ye[..., None]; yaz(n, 'kirec_n', 62, 2048); h1 = hc * (1 - m) + hk * m; h2 = np.clip(ho * .7 + ye * .4, 0, 1); yaz(np.dstack([h1, h2, (h1 + h2) / 2]), 'yer_h', 88, 1024)

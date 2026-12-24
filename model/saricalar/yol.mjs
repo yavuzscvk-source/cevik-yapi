@@ -7,5 +7,5 @@ export const S654 = [T([-62, -36]), [-24.3, -13.2], [-17.5, -13.1], [-5, -12.7],
 export const enYakin = ([x, z], l) => { let e = [1e9, 0, 0]; for (let i = 0; i < l.length - 1; i++) { const [a, b] = l[i], dx = l[i + 1][0] - a, dz = l[i + 1][1] - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))), u = Math.hypot(x - a - t * dx, z - b - t * dz); if (u < e[0]) e = [u, a + t * dx, b + t * dz]; } return e; };
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const OZEL = [S654, S683], ham = HR.yol.map(({ t, p }) => ({ t, p: p.map(T) })).filter(y => !OZEL.some(l => y.p.every(p => enYakin(p, l)[0] < 11)));
-  fs.writeFileSync(process.argv[2], JSON.stringify({ ham, S654, S683, parsel: P.PARSEL.map(P.m) }));
+  const { AG } = await import('./ag.mjs'); fs.writeFileSync(process.argv[2], JSON.stringify({ ham, ozel: [{ p: S654, g: 2.55, k: 3.5 }, { p: S683, g: 5, k: 7.3 }], parsel: P.PARSEL.map(P.m), ...AG }));
 }

@@ -43,7 +43,7 @@ node model/saricalar/build.mjs   # Sarıcalar modeli (tam kalite ~20 dk, --hizli
 ## Kaynaklar ve lisanslar
 - **Dağlar ve arazi:** Contains modified Copernicus Sentinel data 2026. Copernicus DEM GLO-30: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Yakın arazi: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM vb.). Kaya dokusu: Poly Haven (CC0).
 - **Harita:** `model/harita.json`, `model/saricalar/harita.json` ve `yollar.json` yol, nehir, sur ve bina izleri © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), Microsoft ML Buildings ve [Overture Maps](https://overturemaps.org) verisinden üretildi; bu dosya [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) ile paylaşılır.
-- **Gökyüzü, ağaç, toprak, kaya ve kale taşı taramaları:** Poly Haven (CC0). **Arazi yüksekliği:** açık Terrarium/SRTM verisi.
+- **Gökyüzü, ağaç yaprağı, ot, çalı, toprak, kaya ve kale taşı taramaları:** Poly Haven (CC0). **Arazi yüksekliği:** açık Terrarium/SRTM verisi.
 - **Araç modelleri** (Sketchfab, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); görünmeyen parçalar çıkarıldı, sadeleştirildi, yeniden boyandı):
   - “[Nissan Sylphy ev 2018](https://sketchfab.com/3d-models/26b14a10024e4a3ca5f27af75b0d6d88)” – Davidson
   - “[Kia Sportage (SL 2011-2014)](https://sketchfab.com/3d-models/f15205a444fb42f7a2ebf6765a36026a)” – farhad.Guli

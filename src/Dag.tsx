@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { GUR, ISIK, PUS, PUSF, SIK, doku, gurT } from './malzeme';
+import { GUR, ISIK, PUS, PUSF, SIK, doku, gurT, GOKAC } from './malzeme';
 import { orman } from './maki';
 import { useS } from './store';
 import { IKI, MODEL, ortak as plan } from './veri';
@@ -23,12 +23,12 @@ function ag(b: ArrayBuffer) {
 export default function Dag({ hazir }: { hazir: () => void }) {
   const [g, setG] = useState<THREE.BufferGeometry | null>(null);
   useEffect(() => { fetch(MODEL + 'dag.bin').then(r => { if (!r.ok) throw new Error('dag'); return r.arrayBuffer(); }).then(b => setG(ag(b))).catch(() => undefined).finally(hazir); }, []); // eslint-disable-line
-  const m = useMemo(() => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uD: { value: doku('dag_u') }, uN: { value: doku('dag_un', false) }, uGr: { value: gurT() }, uK: { value: doku('kayalik') }, uKn: { value: doku('kayalik_n', false) }, uC: { value: doku('ucurum', false) }, uS: ISIK.gokT, uA: ISIK.gokA, uArk: ISIK.ark, uGok: ISIK.gok, uL: ISIK.gyon, uLR: ISIK.gren, uB: ISIK.bulut, uIs: ISIK.islak, uT: ISIK.t, uSi: ISIK.sis, uPa: { value: PUS.a } },
+  const m = useMemo(() => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uD: { value: doku('dag_u') }, uN: { value: doku('dag_un', false) }, uGr: { value: gurT() }, uK: { value: doku('kayalik') }, uKn: { value: doku('kayalik_n', false) }, uC: { value: doku('ucurum', false) }, uS: ISIK.gokT, uA: ISIK.gokA, uArk: ISIK.ark, uGk: ISIK.gokK, uGok: ISIK.gok, uL: ISIK.gyon, uLR: ISIK.gren, uB: ISIK.bulut, uIs: ISIK.islak, uT: ISIK.t, uSi: ISIK.sis, uPa: { value: PUS.a } },
     // Uzak derinlik sıkıştırılır: ova ile deniz aynı derinliğe yuvarlanıp titreşmez
     vertexShader: 'varying vec3 vW; varying vec2 vU; void main() { vW = position; vU = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); float w = gl_Position.w; if (w > 1.) { float u = w < 4700. ? w * .97 : 4559. + (w - 4700.) * .15; vec4 q = projectionMatrix * vec4(0., 0., -u, 1.); gl_Position.z = q.z / q.w * w; } }',
     fragmentShader: `#include <common>
-      varying vec3 vW; varying vec2 vU; uniform sampler2D uD, uN, uS, uK, uKn, uC; uniform float uA, uArk, uB, uIs, uT; uniform vec3 uGok, uL, uLR; uniform vec4 uSi, uPa; ${GUR} ${PUSF}
-      vec3 gok(vec3 d) { float c = cos(uA), s = sin(uA); d = normalize(vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z)); return textureLod(uS, vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + .5, (asin(d.y) * RECIPROCAL_PI + .03125) / .53125), 4.).rgb * uArk; }
+      varying vec3 vW; varying vec2 vU; uniform sampler2D uD, uN, uS, uK, uKn, uC; uniform float uA, uArk, uB, uIs, uT; uniform vec3 uGok, uL, uLR; uniform vec4 uSi, uPa; ${GUR} ${GOKAC} ${PUSF}
+      vec3 gok(vec3 d) { vec3 d0 = d; float c = cos(uA), s = sin(uA); d = normalize(vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z)); return gokIsi(gokAc(textureLod(uS, vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + .5, (asin(d.y) * RECIPROCAL_PI + .03125) / .53125), 4.).rgb), d0, uL) * uArk; }
       void main() {
         if (vW.y < ${(plan.deniz + .5).toFixed(1)} || max(abs(vW.x), abs(vW.z)) < 3285.) discard;
         vec3 a = texture2D(uD, vU).rgb, n = texture2D(uN, vU).xyz, V = vW - cameraPosition; float d = length(V), k = n.z * 2. - 1.;
