@@ -22,7 +22,7 @@ function kapar(q: (typeof K)[0], c: THREE.Vector3, h: number[], pay: number) {
 }
 export function gizleGuncelle(cam: THREE.Camera, dt: number) {
   const dis = useS.getState().mod === 'dis', c = cam.position; let j = 0;
-  for (const q of K) { const g = !dis ? 0 : HEDEF.reduce((n, h) => n + (kapar(q, c, h, 1.8) ? 1 : 0), 0), hed = g >= (q.k < .5 ? 1 : 2) ? 0 : 1; q.k += (hed - q.k) * (1 - Math.exp(-Math.min(dt, .1) * 7)); if (Math.abs(hed - q.k) < .004) q.k = hed;
+  for (const q of K) { const g = !dis ? 0 : HEDEF.reduce((n, h) => n + (kapar(q, c, h, 1.8) ? 1 : 0), 0), hed = g >= (q.k < .5 ? 1 : 2) ? 0 : 1; q.k += (hed - q.k) * (1 - Math.exp(-Math.max(0, Math.min(dt, .1)) * 7)); if (Math.abs(hed - q.k) < .004) q.k = hed;
     if (q.k < 1 && j < N) { A[j].set(q.x, q.z, q.c, q.s); B[j].set(q.w + 2.85, q.d + 2.85, q.y, q.k); j++; } }
   while (j < N) B[j++].w = 1;
 }

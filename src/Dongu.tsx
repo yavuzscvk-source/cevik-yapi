@@ -14,9 +14,9 @@ export default function Dongu() {
     const q = new URLSearchParams(location.search).get('kalite'), mobil = matchMedia('(pointer: coarse)').matches;
     // telefon: hareket ederken de ekranın ~%83'ü çizilir (düşük çözünürlük hareket bulanıklığı gibi görünüyordu); yetişemeyen cihazda basamak kendiliğinden iner
     let b = q ? { dusuk: son1('dusuk'), orta: BASAMAK.findIndex(([k, d]) => k === 'orta' && d >= Math.min(1.6, ekran)), yuksek: tepe }[q] ?? ilkY : 0, ilk = 0, guc: Guc = 'denge'; const sec = (g: Guc) => { guc = g; ilk = b = g === 'serin' ? BASAMAK.reduce((a, [k, d], i) => (k === 'orta' && d <= 1.6 ? i : a), 0) : g === 'denge' && mobil ? son1('orta') : ilkY; tavan = g === 'tam' || (g === 'denge' && !mobil) ? tepe : b; kotu = onceki = iyi = isi = 0; dur = false; bekleyen = true; };
-    let bekleyen = false, cizimde = false, son = performance.now(), ciz = 0, once = 0, id = 0, top = 0, say = 0, iyi = 0, tavan = tepe, isi = 0, kotu = 0, onceki = 0, dur = !!q, bekle = son + 3500, kim = son, net = false, dokun = false, saat: ReturnType<typeof setTimeout> | 0 = 0, uyku = 0; const K = new Float64Array(8);
+    let bekleyen = false, cizimde = false, son = performance.now(), ciz = 0, once = 0, id = 0, top = 0, say = 0, iyi = 0, tavan = tepe, isi = 0, kotu = 0, onceki = 0, dur = !!q, bekle = son + 3500, kim = son, net = false, dokun = false, yavas = false, saat: ReturnType<typeof setTimeout> | 0 = 0, uyku = 0; const K = new Float64Array(8);
     // tuval sabit kalır; hareketteyken yalnız sahne daha düşük çözünürlükte çizilip keskinleştirilerek büyütülür
-    const tuval = () => Math.min(ekran, Math.max(1, Math.sqrt(6.5e6 / alan())), BASAMAK[b][0] === 'dusuk' ? 2 : 9), yuruyen = () => Math.min(BASAMAK[b][1] * (mobil && !q && guc === 'denge' ? (isi > 40 ? .88 : isi > 15 ? .94 : 1) : 1), tuval(), Math.max(1, Math.sqrt(5e6 / alan()))), duran = () => Math.min(tuval(), Math.max(2.6, BASAMAK[b][1] * 1.75)), olcek = () => { efekt.net = net; efekt.olcek = Math.min(1, (net ? duran() : yuruyen()) / tuval()); };
+    const tuval = () => Math.min(ekran, Math.max(1, Math.sqrt(6.5e6 / alan())), BASAMAK[b][0] === 'dusuk' ? 2 : 9), yuruyen = () => Math.min(BASAMAK[b][1] * (mobil && !q && guc === 'denge' ? (isi > 50 ? .76 : isi > 25 ? .82 : isi > 8 ? .88 : .94) : 1), tuval(), Math.max(1, Math.sqrt(5e6 / alan()))), duran = () => Math.min(tuval(), Math.max(2.6, BASAMAK[b][1] * 1.75)), olcek = () => { efekt.net = net; efekt.olcek = Math.min(1, (net ? duran() : yuruyen()) / tuval()); };
     // Tuval boyutu değişince görüntü silinir. Basamak bu yüzden karenin sonunda değil, bir sonraki karenin başında, çizimden hemen önce değiştirilir (yoksa bir kare simsiyah kalır).
     const uygula = () => { bekleyen = false; net = false; get().setDpr(tuval()); olcek(); const k = BASAMAK[b][0]; if (useS.getState().kalite !== k) useS.getState().set({ kalite: k }); top = say = 0; bekle = performance.now() + 1500; };
     const netlik = (n: boolean) => { if (net === n) return; net = n; olcek(); top = say = 0; bekle = performance.now() + 250; };
@@ -31,17 +31,17 @@ export default function Dongu() {
     const oynadi = () => { const c = get().camera, y = [c.position.x, c.position.y, c.position.z, c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w]; let f = 0; for (let i = 0; i < 7; i++) { f = Math.max(f, Math.abs(y[i] - K[i])); K[i] = y[i]; } return f > 4e-5; };
     const olc = (ms: number) => {
       if (dur || ms > 400) return; top += ms; if (++say < 45) return; const ort = top / say; top = say = 0;
-      if (ort > (guc === 'serin' ? 42 : 21)) { // yavaş: basamak düş; iki düşüş de işe yaramazsa sınır cihazın kendisindedir (ör. pil tasarrufu)
+      if (ort > (guc === 'serin' || yavas ? 42 : 21)) { // yavaş: basamak düş; iki düşüş de işe yaramazsa sınır cihazın kendisindedir (ör. pil tasarrufu)
         kotu = onceki && ort > onceki * .93 ? kotu + 1 : 0; if (kotu >= 2) { b = Math.min(ilk, b + 2); dur = true; bekleyen = true; return; }
         onceki = ort; iyi = 0; if (b > 0) { b = Math.max(0, b - (ort > 48 ? 2 : 1)); tavan = b; bekleyen = true; }
-      } else { onceki = 0; kotu = 0; if (guc !== 'serin' && ort < 17.8 && b < tavan) { if (++iyi >= 3) { iyi = 0; b++; bekleyen = true; } } else iyi = 0; }
+      } else { onceki = 0; kotu = 0; if (guc !== 'serin' && !yavas && ort < 17.8 && b < tavan) { if (++iyi >= 3) { iyi = 0; b++; bekleyen = true; } } else iyi = 0; }
     };
     // Seyrek çizilirken ekran her tazelendiğinde boşuna uyanılmaz: sıradaki kareye kadar uyunur, dokununca hemen uyanılır (canli)
     const f = (t: number) => { uyku = 0; kare(t); if (uyku > 60) saat = setTimeout(() => { saat = 0; id = requestAnimationFrame(f); }, uyku - 18); else id = requestAnimationFrame(f); };
     const kare = (t: number) => {
       const o = useS.getState(), an = performance.now(), bos = an - son, akt = !net && (bos < 2600 || o.donus || Math.abs(giris.jx) + Math.abs(giris.jy) + Math.abs(giris.jz) > .01 || !!giris.hedef);
-      // 120 Hz ekranda 60 kare yeter; kendi kendine dönerken telefonda 30. Kamera dururken kıpırdayan tek şey trafik, deniz ve yağmurdur: önce 24, sonra 12, uzun süre dokunulmazsa 2 kare; daire içinde daha da az. Telefonda bu inişler çok daha erken (2,5 / 8 / 25 sn).
-      const ic = o.mod === 'yuru' && o.yuruKat > 0, ak = guc === 'serin' ? 29 : 10.5, ara = dokun ? ak : akt ? (mobil && o.donus && bos > 400 ? 29 : ak) : guc === 'tam' ? 30 : guc === 'denge' && !mobil ? (bos > 45000 ? 490 : bos > 12000 ? (ic ? 240 : 80) : ic ? 95 : 39) : bos > 25000 ? 490 : bos > 8000 ? (ic ? 490 : 160) : bos > 2500 ? (ic ? 240 : 80) : ic || guc === 'serin' ? 95 : 39;
+      // 120 Hz ekranda 60 kare yeter; kendi kendine dönerken telefonda 30. Kamera dururken kıpırdayan tek şey trafik, deniz ve yağmurdur: önce 24, sonra 12, uzun süre dokunulmazsa 2 kare; daire içinde daha da az. Telefonda 16 → 10 → 5 → 2 kare (2 / 6 / 15 sn). Telefonda aralıksız ~50 sn gezilirse hareket de 30 kareye iner, soğuyunca 60'a döner.
+      const ic = o.mod === 'yuru' && o.yuruKat > 0, ak = guc === 'serin' || (yavas = mobil && guc === 'denge' && isi > (yavas ? 30 : 50)) ? 29 : 10.5, ara = dokun ? ak : akt ? (mobil && o.donus && bos > 400 ? 29 : ak) : guc === 'tam' ? 30 : guc === 'denge' && !mobil ? (bos > 45000 ? 490 : bos > 12000 ? (ic ? 240 : 80) : ic ? 95 : 39) : bos > 15000 ? 490 : bos > 6000 ? (ic ? 490 : 200) : bos > 2000 ? (ic ? 330 : 100) : ic || guc === 'serin' ? 120 : 62;
       if (o.ara) { once = 0; son = an; uyku = 300; return; } // ana sayfa açık: 3B durur, telefon ısınmaz
       if (!o.hazir) { son = an; bekle = an + 1500; if (t - ciz < 1000) return; } // yükleme ekranının arkasında boşuna çizilmez: açılış hızlanır
       if (t - ciz < ara) { if (!akt) once = 0; return; }

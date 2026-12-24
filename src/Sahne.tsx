@@ -7,6 +7,7 @@ import { useS } from './store';
 import { ISIK, malzeme, sabitBake } from './malzeme';
 import { bitkiler } from './bitki';
 import { sehir } from './sehir';
+import { uzakYol } from './uzakyol';
 import { makiler, oku, type Maki } from './maki';
 import { Hava } from './Hava';
 import Deniz from './Deniz';
@@ -89,13 +90,13 @@ function Cati() { const c = useParca('cati').map(p => (p.ad === 'tavan' ? { ...p
 const ek = { n: 0 };
 function Cevre() {
   const c = useParca('cevre'), gl = useThree(s => s.gl), kalite = useS(s => s.kalite), g = useMemo(() => { const q = kur(c, 0, true); q.children.forEach(m => { const a = (m as THREE.Mesh).material as THREE.Material; if (ZEMINLER.includes(a.name)) { m.castShadow = false; m.renderOrder = a.name === 'arazi' ? 3 : 2; } }); return q; }, [c]);
-  const b = useMemo(() => bitkiler(), []), ar = useGLTF('./model/araba.glb', false, true).scene, a = useMemo(() => araclar(ar), [ar]), [cam, setCam] = useState<THREE.Group | null>(null), [mk, setMk] = useState<Maki[] | null>(null), [ot, setOt] = useState<THREE.Group | null>(null), [sh, setSh] = useState<THREE.InstancedMesh | null>(null), mg = useMemo(() => mk && makiler(mk), [mk]), k = useMemo(() => mk && kayalar(mk), [mk]);
-  useEffect(() => { if (IKI) fetch(MODEL + 'sehir.bin').then(r => r.arrayBuffer()).then(v => setSh(sehir(v))).catch(() => undefined); }, []);
+  const b = useMemo(() => bitkiler(), []), ar = useGLTF('./model/araba.glb', false, true).scene, a = useMemo(() => araclar(ar), [ar]), [cam, setCam] = useState<THREE.Group | null>(null), [mk, setMk] = useState<Maki[] | null>(null), [ot, setOt] = useState<THREE.Group | null>(null), [sh, setSh] = useState<THREE.InstancedMesh | null>(null), [uy, setUy] = useState<THREE.Mesh | null>(null), mg = useMemo(() => mk && makiler(mk), [mk]), k = useMemo(() => mk && kayalar(mk), [mk]);
+  useEffect(() => { if (IKI) { fetch(MODEL + 'sehir.bin').then(r => r.arrayBuffer()).then(v => setSh(sehir(v))).catch(() => undefined); fetch(MODEL + 'yol.bin').then(r => r.arrayBuffer()).then(v => setUy(uzakYol(v))).catch(() => undefined); } }, []);
   useEffect(() => { fetch(MODEL + 'cam.bin').then(r => r.arrayBuffer()).then(v => setCam(pencereler(new Float32Array(v)))).catch(() => undefined).finally(() => ek.n++); fetch(MODEL + 'ot.bin').then(r => r.arrayBuffer()).then(v => setOt(otlar(new Float32Array(v)))).catch(() => undefined).finally(() => ek.n++); fetch(MODEL + 'maki.bin').then(r => r.arrayBuffer()).then(v => setMk(oku(v))).catch(() => undefined).finally(() => ek.n++); }, []);
   useEffect(() => { mg?.children.forEach(m => { const q = m as THREE.Mesh, o = kalite === 'yuksek' ? 1 : kalite === 'orta' ? .85 : .55; if (q.userData.golge) q.visible = kalite !== 'dusuk'; if (q.userData.uzak) (q.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.floor(q.userData.tam * o); }); }, [mg, kalite]);
   useFrame((q, dt) => { a.yurut(ISIK.t.value, q.camera.position); gizleGuncelle(q.camera, dt); if (ot) { const o = useS.getState(); ot.visible = !(o.mod === 'yuru' && !!o.oda && !disarida(o.oda)); } }); // evin içindeyken otlar çizilmez
   useEffect(() => { b.children.forEach(m => { const i = m as THREE.InstancedMesh; if (i.userData.cim) { i.visible = kalite !== 'dusuk'; i.count = Math.floor(i.userData.tam * (kalite === 'yuksek' ? 1 : .6)); } }); ot?.children.forEach(m => { const i = m as THREE.InstancedMesh; if (i.userData.ot) i.count = Math.floor(i.userData.tam * (kalite === 'yuksek' ? 1 : .55)); }); g.children.forEach(m => { const a = m.userData.ad as string; if (a === 'komsu@20') m.visible = kalite === 'yuksek'; }); golgeYenile(gl); }, [b, g, ot, kalite, gl]);
-  return <><primitive object={g} /><primitive object={b} /><primitive object={a.grup} />{mg && <primitive object={mg} />}{k && kalite !== 'dusuk' && <primitive object={k} />}{ot && kalite !== 'dusuk' && <primitive object={ot} />}{cam && <primitive object={cam} />}{sh && <primitive object={sh} />}</>;
+  return <><primitive object={g} /><primitive object={b} /><primitive object={a.grup} />{mg && <primitive object={mg} />}{k && kalite !== 'dusuk' && <primitive object={k} />}{ot && kalite !== 'dusuk' && <primitive object={ot} />}{cam && <primitive object={cam} />}{sh && <primitive object={sh} />}{uy && <primitive object={uy} />}</>;
 }
 const SERIT = new THREE.MeshBasicMaterial({ color: '#ff5320', side: THREE.DoubleSide, toneMapped: false });
 // Çokgen kenarı boyunca düz bant

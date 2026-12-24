@@ -32,7 +32,7 @@ def egri(p): # köşeli eksen yumuşatılır (uçlar yerinde kalır)
 yakin = [y for y in L if min(math.hypot(*q) for q in y['p']) < D.get('uzak', 1250)]
 duz = lambda p: egri(p.coords[:]) if len(p.coords) < 40 else p
 asf = yum(unary_union([egri(y['p']).buffer(EN[y['t']], quad_segs=5) for y in yakin] + [duz(p).buffer(g, quad_segs=6) for p, g, _ in OZ]), 3.2).buffer(-.05).buffer(.05)
-dis = yum(unary_union([egri(y['p']).buffer(EN[y['t']] + KA[y['t']], quad_segs=5) for y in yakin if y['t'] and min(math.hypot(*q) for q in y['p']) < 520] + [duz(p).buffer(k, quad_segs=6) for p, _, k in OZ]), 2.4)
+dis = yum(unary_union([egri(y['p']).buffer(EN[y['t']] + KA[y['t']], quad_segs=5) for y in yakin if y['t'] and (y['t'] == 2 or min(math.hypot(*q) for q in y['p']) < 520)] + [duz(p).buffer(k, quad_segs=6) for p, _, k in OZ]), 2.4)
 if ANA: # yan yollar ana yolun kenarında biter
     asf = asf.difference(ANA.buffer(10.4, cap_style=2)); dis = dis.difference(ANA.buffer(14, cap_style=2))
 asf = asf.simplify(.06); P = Polygon(D['parsel']).buffer(.02) if D.get('parsel') else Polygon()
@@ -68,4 +68,25 @@ if ANA:
     ser = [l for k in (2.02, 9.37) for i in (k, -k) for l in [yan(i)]]; kes = [substring(l, t, t + 3) for i in (5.7, -5.7) for l in [yan(i)] for t in range(0, int(l.length) - 3, 9)]; Y9 = Point(0, 0).buffer(900)
     ser[2:] = [l.difference(asf.buffer(1.5)) for l in ser[2:]]
     C |= {'ana': parcala(B(1.5, 10.4)), 'refuj': parcala(ANA.buffer(1.35, cap_style=2)), 'refuj_tas': parcala(B(1.35, 1.52)), 'banket': parcala(B(10.4, 14).difference(asf).difference(dis)), 'serit': parcala(unary_union([l.buffer(.075, cap_style=2) for l in ser + kes]).intersection(Y9)), 'rkenar': kenar(ANA.buffer(1.52, cap_style=2), box(-9e3, -9e3, 9e3, 9e3))}
+# geniş mahalle yolları (sınıf 2): kesik orta çizgi, iki kenar çizgisi, yan sokak ağızlarında yaya geçidi (temsilî)
+G2 = [LineString(egri(y['p'])) for y in yakin if y['t'] == 2 and len(y['p']) > 1]; G2 = linemerge(unary_union(G2)); G2 = [l for l in getattr(G2, 'geoms', [G2]) if l.length > 12]
+yan2 = unary_union([egri(y['p']).buffer(EN[y['t']] + 1.1) for y in yakin if y['t'] < 2] + [p.buffer(g + 1.4) for p, g, _ in OZ] + ([ANA.buffer(11.5)] if ANA else [])); ciz = []; gec = []
+uclar = [Point(q) for y in yakin if y['t'] == 1 for q in (y['p'][0], y['p'][-1])]
+for n, l in enumerate(G2):
+    dig = unary_union([m.buffer(EN[2] + 1.1) for k, m in enumerate(G2) if k != n and m.distance(l) < 1] or [Polygon()]); eng = yan2.union(dig); son = -99
+    for q in sorted((l.project(u) for u in uclar if l.distance(u) < 1.2 and math.hypot(u.x, u.y) < 700)):
+        s = q + 6.2
+        if s - son < 70 or s > l.length - 5: continue
+        o = l.interpolate(s); w = l.interpolate(s + .5); dx, dy = (w.x - o.x) * 2, (w.y - o.y) * 2
+        if eng.distance(o) < 2: continue
+        son = s; gec.append(o.buffer(3.2)); e = -EN[2] + .4
+        while e < EN[2] - .4: gec.append(Polygon([(o.x + dx * a - dy * b, o.y + dy * a + dx * b) for a, b in ((-1.4, e), (1.4, e), (1.4, e + .48), (-1.4, e + .48))])); e += .95
+    sil = unary_union([z for z in gec if z.area > 5] or [Polygon()])
+    for t in range(4, int(l.length) - 6, 9):
+        c = substring(l, t, t + 3)
+        if not c.intersects(eng) and not c.intersects(sil): ciz.append(c.buffer(.065, cap_style=2))
+    for k in (EN[2] - .3, .3 - EN[2]):
+        c = l.parallel_offset(abs(k), 'left' if k > 0 else 'right').difference(eng).difference(sil)
+        if not c.is_empty: ciz.append(c.simplify(.04).buffer(.05, cap_style=2))
+C['serit2'] = parcala(unary_union([*ciz, *[z for z in gec if z.area < 5]]).intersection(asf))
 json.dump(C, open(sys.argv[2], 'w'), separators=(',', ':')); print({k: len(v) for k, v in C.items()}, 'bağlanan uç', len(bag))
