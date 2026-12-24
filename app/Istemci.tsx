@@ -13,8 +13,11 @@ export default function Istemci() {
     if (process.env.NEXT_PUBLIC_MOBIL === '1') { mobilGeri(); return; } // mağaza uygulaması: dosyalar zaten telefonda
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return; const s = navigator.serviceWorker; let t = 0;
     const eski = !!s.controller; let yenilendi = false; s.addEventListener('controllerchange', () => { if (eski && !yenilendi) { yenilendi = true; location.reload(); } });
-    s.getRegistration().then(r => { if (r?.waiting && eski) r.waiting.postMessage('gec'); else t = window.setTimeout(() => s.register('./sw.js').catch(() => undefined), 12000); }).catch(() => undefined);
-    return () => clearTimeout(t);
+    // yeni sürüm hazır olunca ana sayfadaysak hemen, 3B açıksa ana sayfaya dönünce geçilir
+    let r: ServiceWorkerRegistration | undefined; const gec = () => { if (eski && r?.waiting && !acikProje()) r.waiting.postMessage('gec'); }, izle = () => r?.installing?.addEventListener('statechange', gec);
+    s.getRegistration().then(q => { if (q?.waiting && eski) { q.waiting.postMessage('gec'); return; } t = window.setTimeout(() => s.register('./sw.js').then(k => { r = k; izle(); k.addEventListener('updatefound', izle); gec(); return k.update(); }).catch(() => undefined), eski && !acikProje() ? 1500 : 12000); }).catch(() => undefined);
+    addEventListener('popstate', gec); addEventListener('hashchange', gec);
+    return () => { clearTimeout(t); removeEventListener('popstate', gec); removeEventListener('hashchange', gec); };
   }, []);
   return <Uygulama />;
 }
