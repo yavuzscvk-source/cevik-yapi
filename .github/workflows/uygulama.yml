@@ -4,7 +4,7 @@ name: Uygulama
 on:
   push:
     branches: [main]
-    paths: [android/**, ios/**, capacitor.config.json, package.json, app/**, src/**, public/**, .github/workflows/uygulama.yml]
+    paths: [android/**, ios/**, capacitor.config.json, package.json, app/**, src/**, data/**, public/**, .github/workflows/uygulama.yml]
   pull_request:
     paths: [android/**, ios/**, capacitor.config.json, package.json, .github/workflows/uygulama.yml]
   workflow_dispatch:
@@ -55,6 +55,7 @@ jobs:
         working-directory: ios/App
         run: |
           set -o pipefail; printf '%s' "$ASC_ANAHTAR" > "$RUNNER_TEMP/asc.p8"; Y=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8" -authenticationKeyID "$ASC_KIMLIK" -authenticationKeyIssuerID "$ASC_VEREN")
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$TAKIM" CURRENT_PROJECT_VERSION="$SURUM_NO" "${Y[@]}" archive | tail -20
+          # arşiv imzasız: yoksa her derleme makinesi yeni bir geliştirme sertifikası ister, ikincisinde Apple reddeder. Dağıtım imzası aşağıdaki aktarımda, Apple'ın bulut sertifikasıyla atılır.
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$TAKIM" CURRENT_PROJECT_VERSION="$SURUM_NO" CODE_SIGNING_ALLOWED=NO archive | tail -20
           printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>%s</string></dict></plist>' "$TAKIM" > "$RUNNER_TEMP/secenek.plist"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/secenek.plist" -exportPath "$RUNNER_TEMP/cikti" "${Y[@]}" | tail -20
