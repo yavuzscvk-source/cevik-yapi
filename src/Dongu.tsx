@@ -39,7 +39,7 @@ export default function Dongu() {
     // Seyrek çizilirken ekran her tazelendiğinde boşuna uyanılmaz: sıradaki kareye kadar uyunur, dokununca hemen uyanılır (canli)
     const f = (t: number) => { uyku = 0; kare(t); if (uyku > 60) saat = setTimeout(() => { saat = 0; id = requestAnimationFrame(f); }, uyku - 18); else id = requestAnimationFrame(f); };
     const kare = (t: number) => {
-      const o = useS.getState(), an = performance.now(), bos = an - son, akt = !net && (bos < 2600 || o.donus || Math.abs(giris.jx) + Math.abs(giris.jy) + Math.abs(giris.jz) > .01 || !!giris.hedef);
+      const o = useS.getState(), an = performance.now(), bos = an - son, akt = !net && (bos < 2600 || o.donus || Math.abs(giris.jx) + Math.abs(giris.jy) + Math.abs(giris.jz) > .01 || !!giris.hedef || giris.oto);
       // 120 Hz ekranda 60 kare yeter; kendi kendine dönerken telefonda 30. Kamera dururken kıpırdayan tek şey trafik, deniz ve yağmurdur: önce 24, sonra 12, uzun süre dokunulmazsa 2 kare; daire içinde daha da az. Telefonda 16 → 10 → 5 → 2 kare (2 / 6 / 15 sn). Telefonda aralıksız ~50 sn gezilirse hareket de 30 kareye iner, soğuyunca 60'a döner.
       const ic = o.mod === 'yuru' && o.yuruKat > 0, ak = guc === 'serin' || (yavas = mobil && guc === 'denge' && isi > (yavas ? 30 : 50)) ? 29 : 10.5, ara = dokun ? ak : akt ? (mobil && o.donus && bos > 400 ? 29 : ak) : guc === 'tam' ? 30 : guc === 'denge' && !mobil ? (bos > 45000 ? 490 : bos > 12000 ? (ic ? 240 : 80) : ic ? 95 : 39) : bos > 15000 ? 490 : bos > 6000 ? (ic ? 490 : 200) : bos > 2000 ? (ic ? 330 : 100) : ic || guc === 'serin' ? 120 : 62;
       if (o.ara) { once = 0; son = an; uyku = 300; return; } // ana sayfa açık: 3B durur, telefon ısınmaz

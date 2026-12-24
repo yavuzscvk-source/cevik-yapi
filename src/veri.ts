@@ -41,12 +41,17 @@ export const ASANSOR: { p: P2; n: P2; katlar: number[]; giris: number }[] = IKI
   : [{ p: [plan.kapilar.find(k => k.id === 'asansor')!.c[0] - .4, plan.kapilar.find(k => k.id === 'asansor')!.c[1]], n: [-1, 0], katlar: [0, 1, 2, 3, 4, 5], giris: 1 }];
 type Nokta = { x: number; z: number; yaw: number };
 const n = (x: number, z: number, bx: number, bz: number) => { const a = px(x, z), b = px(bx, bz); return { x: a[0], z: a[1], yaw: Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])) }; };
+/** Bir katta asansörden yürünerek varılan yerler; src/fizik.ts doldurur (o bu dosyayı içe aktardığı için tersi olmaz) */
+let erisim: (kat: number) => ((x: number, z: number) => boolean) | null = () => null;
+export const erisimAl = (f: typeof erisim) => { erisim = f; };
 /** Eşyaya ve duvara değmeyen, odayı boydan boya gören duruş noktası */
-function durus(o: Oda, k: KatPlan): Nokta {
+function durus(o: Oda, k: KatPlan, kat: number): Nokta {
   const p = o.p, S: number[][] = []; for (const q of [p, ...k.ayakSabit, ...k.ayakMob]) q.forEach((a, i) => { const b = q[(i + 1) % q.length]; S.push([a[0], a[1], b[0], b[1]]); });
   const uz = (x: number, z: number, s: number[]) => { const dx = s[2] - s[0], dz = s[3] - s[1], t = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - s[0] - t * dx, z - s[1] - t * dz); }, engel = [...k.ayakSabit, ...k.ayakMob], KP = k.kapilar.filter(d => d.ac).map(d => { const y = d.mentese![1] === '+' ? 1 : -1, u = d.mentese![0] === 'x' ? [1, 0] : [0, 1], hx = d.c[0] + u[0] * y * d.w / 2, hz = d.c[1] + u[1] * y * d.w / 2; return [hx, hz, hx + d.ac![0] * d.w, hz + d.ac![1] * d.w]; });
-  const xs = p.map(q => q[0]), zs = p.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs); let en = { s: -1, x: (x0 + x1) / 2, z: (z0 + z1) / 2, yaw: 0 };
-  for (let i = 1; i < 14; i++) for (let j = 1; j < 14; j++) { const x = x0 + (x1 - x0) * i / 14, z = z0 + (z1 - z0) * j / 14; if (!icinde(x, z, p) || engel.some(e => icinde(x, z, e)) || KP.some(s => uz(x, z, s) < .7)) continue; const pay = Math.min(...S.map(s => uz(x, z, s))); if (pay < .26) continue;
+  const xs = p.map(q => q[0]), zs = p.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs); 
+  const acik = erisim(kat), bir = !!acik && (() => { for (let x = x0; x < x1; x += .15) for (let z = z0; z < z1; z += .15) if (icinde(x, z, p) && acik(x, z)) return true; return false; })(), kapali = (x: number, z: number) => bir && !acik!(x, z); // kapıdan yürünerek varılamayan köşeye (yatakla dolap arası) kimse bırakılmaz
+  let en = { s: -1, x: (x0 + x1) / 2, z: (z0 + z1) / 2, yaw: 0 };
+  for (let i = 1; i < 14; i++) for (let j = 1; j < 14; j++) { const x = x0 + (x1 - x0) * i / 14, z = z0 + (z1 - z0) * j / 14; if (kapali(x, z) || !icinde(x, z, p) || engel.some(e => icinde(x, z, e)) || KP.some(s => uz(x, z, s) < .7)) continue; const pay = Math.min(...S.map(s => uz(x, z, s))); if (pay < .26) continue;
     for (let a = 0; a < 16; a++) { const y = a / 16 * Math.PI * 2, dx = -Math.sin(y), dz = -Math.cos(y); let L = 0; while (L < 12 && icinde(x + dx * (L + .2), z + dz * (L + .2), p)) L += .2; let g = 0, dar = 9; for (const e of [-.62, -.3, .3, .62]) { const ex = -Math.sin(y + e), ez = -Math.cos(y + e); let q = 0; while (q < 12 && icinde(x + ex * (q + .3), z + ez * (q + .3), p)) q += .3; g += q; dar = Math.min(dar, q); } const s = Math.min(L, 6) + g * .2 + Math.min(dar, 2.4) * 1.6 + Math.min(pay, .5) * 1.5; if (s > en.s) en = { s, x, z, yaw: y }; } }
   return { x: en.x, z: en.z, yaw: en.yaw };
 }
@@ -56,7 +61,7 @@ export const NOKTA: Record<string, Nokta> = IKI ? {} : {
   'B-salon': n(300, 1015, 180, 1300), 'B-balkon': n(260, 1385, 420, 1540), 'B-yatak': n(600, 875, 830, 1010), 'B-antre': n(345, 850, 500, 915), 'B-banyo': n(285, 850, 60, 900), 'B-balkon2': n(1000, 830, 1060, 960), hol: n(440, 780, 400, 600), otopark: n(700, 200, 420, 500),
 };
 /** Odanın duruş noktası; ikinci projede ilk istendiğinde hesaplanır */
-export const nokta = (id: string, kat: number): Nokta | null => { const a = IKI ? kat + id : id; if (NOKTA[a]) return NOKTA[a]; if (!IKI) return null; const k = katPlani(kat), o = k.odalar.find(q => q.id === id); return o && !id.startsWith('asansor') ? (NOKTA[a] = durus(o, k)) : null; };
+export const nokta = (id: string, kat: number): Nokta | null => { const a = IKI ? kat + id : id; if (NOKTA[a]) return NOKTA[a]; if (!IKI) return null; const k = katPlani(kat), o = k.odalar.find(q => q.id === id); return o && !id.startsWith('asansor') ? (NOKTA[a] = durus(o, k, kat)) : null; };
 /** Dairenin gezmeye başlanan odası */
 export const ilkOda = (d: Daire) => (IKI && d.kod === 'D' ? 'D-dukkan' : anahtar(d) + '-salon');
 /** Yağmurun girmediği hacimler: taban çokgeni ve üst kot */
