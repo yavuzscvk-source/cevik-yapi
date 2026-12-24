@@ -88,5 +88,19 @@ for n, l in enumerate(G2):
     for k in (EN[2] - .3, .3 - EN[2]):
         c = l.parallel_offset(abs(k), 'left' if k > 0 else 'right').difference(eng).difference(sil)
         if not c.is_empty: ciz.append(c.simplify(.04).buffer(.05, cap_style=2))
+# mahalle sokakları (sınıf 1): kesik orta çizgi; kaldırımsız dar sokaklar (sınıf 0): kenar çizgisi. Kavşak ağzında kesilir
+for sinif in (1, 0):
+    N1 = linemerge(unary_union([egri(y['p']) for y in yakin if y['t'] == sinif and len(y['p']) > 1])); N1 = [l for l in getattr(N1, 'geoms', [N1]) if l.length > 14]
+    oteki = [LineString(egri(y['p'])).buffer(EN[y['t']] + .9) for y in yakin if y['t'] != sinif] + [p.buffer(g + 1.2) for p, g, _ in OZ] + ([ANA.buffer(11.5)] if ANA else []); ot = STRtree(oteki); nt = STRtree(N1)
+    for n, l in enumerate(N1):
+        eng = unary_union([oteki[m] for m in ot.query(l)] + [N1[m].buffer(EN[sinif] + .9) for m in nt.query(l.buffer(1)) if m != n and N1[m].distance(l) < 1] or [Polygon()])
+        if sinif == 1:
+            for t in range(3, int(l.length) - 5, 8):
+                c = substring(l, t, t + 2.4)
+                if not c.intersects(eng): ciz.append(c.buffer(.055, cap_style=2))
+        else:
+            for k in (EN[0] - .22, .22 - EN[0]):
+                c = l.parallel_offset(abs(k), 'left' if k > 0 else 'right').difference(eng)
+                if not c.is_empty: ciz.append(c.simplify(.04).buffer(.05, cap_style=2))
 C['serit2'] = parcala(unary_union([*ciz, *[z for z in gec if z.area < 5]]).intersection(asf))
 json.dump(C, open(sys.argv[2], 'w'), separators=(',', ':')); print({k: len(v) for k, v in C.items()}, 'bağlanan uç', len(bag))

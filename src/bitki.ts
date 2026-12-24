@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ISIK, doku, isikYama } from './malzeme';
+import { ISIK, KES, doku, isikYama } from './malzeme';
 import { IKI, plan } from './veri';
 // Ağaçlar: gövde ve dallar borulardan, yapraklar gerçek dal taramasının kartlarından (yaprak.webp; hücreler 0–1 geniş yapraklı dal, 2 servi, 3 palmiye). Normaller tepenin dışına bakar, içi koyudur.
 type V3 = [number, number, number];
@@ -45,7 +45,7 @@ const salla = (s: THREE.WebGLProgramParametersWithUniforms, yaprak = '') => { s.
 float rz = uT * 1.5 + instanceMatrix[3].x * .35 + instanceMatrix[3].z * .27; transformed.xz += (vec2(sin(rz), cos(rz * .83)) * .018 + vec2(.02, .012) * max(uRz - 1., 0.) * (1. + .6 * sin(rz * .6))) * uRz * position.y * min(1., position.y * .4)${yaprak};
 #endif`); };
 export function bitkiler() {
-  const grup = new THREE.Group(), yap = isikYama(new THREE.MeshStandardMaterial({ map: doku('yaprak'), alphaTest: .4, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0 }), 0, false, s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); salla(s, ' + sqrt(uRz) * vec2(sin(uT * 4.1 + position.x * 7. + rz), cos(uT * 3.6 + position.z * 6.)) * .012'); });
+  const grup = new THREE.Group(), yap = isikYama(new THREE.MeshStandardMaterial({ map: doku('yaprak'), alphaTest: .4, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0 }), 0, false, s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;').replace('#include <map_fragment>', KES('vViewPosition.z') + '#include <map_fragment>').replace('#include <common>', '#include <common>\nuniform float uKs;'); s.uniforms.uKs = ISIK.kes; salla(s, ' + sqrt(uRz) * vec2(sin(uT * 4.1 + position.x * 7. + rz), cos(uT * 3.6 + position.z * 6.)) * .012'); });
   const govde = isikYama(new THREE.MeshStandardMaterial({ map: doku('ahsap'), color: '#a39a8c', roughness: 1, envMapIntensity: 0 }), 0, false, s => salla(s), 'govde'), [pY, pG] = palmiye(true), [pY2, pG2] = palmiye(false), A = [0, 1].flatMap(d => [agac(0, !!d), agac(1, !!d)]), uz = agac(2, false), cok = agac(3, false);
   // tür → [yaprak, gövde] sırayla yakın, orta, uzak
   type Iki = [THREE.BufferGeometry, THREE.BufferGeometry?]; const sv: Iki[] = [[selvi(true)], [selvi(false)], [selvi(false)]], cl: Iki[] = [[cali(true)], [cali(false)], [cali(false)]], tur: Record<string, [Iki[], string[]]> = { agac: [[A[0], A[1], uz, cok], ['#a2a876', '#92986a', '#aaa872', '#889466']], agac2: [[A[2], A[3], uz, cok], ['#94a070', '#a6a66e', '#869462']], selvi: [sv, ['#6f8f62', '#7b9a6a']], cali: [cl, ['#a4ae74', '#aeb07a']], palmiye: [[[pY, pG], [pY, pG], [pY2, pG2]], ['#c2cc9c', '#b4c492']] };

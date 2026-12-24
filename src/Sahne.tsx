@@ -22,7 +22,10 @@ import Dag from './Dag';
 import { Ucus } from './Ucus';
 import { Aynalar, aynaMalzemesi } from './Ayna';
 import { useLogo } from './tabela';
+import { Sur } from './Sur';
+import { nehir } from './nehir';
 import Bahce from './Bahce';
+import { kenar, kenarlar } from './kenar';
 import AvluKapi from './AvluKapi';
 import { EVRE } from './gelen';
 import { gizleGuncelle } from './gizle';
@@ -61,22 +64,22 @@ function yigin(l: Parca[]) {
 function goster(q: THREE.Object3D, katlar: number[]) {
   if (!IKI) return yerlestir(q as Orn, katlar); const y = q as Yig, a = katlar.map(k => y.userData.aralik[k]).filter(Boolean); y.visible = a.length > 0; if (a.length) y.geometry.setDrawRange(a[0][0], a[a.length - 1][1] - a[0][0]);
 }
-const HEP = [1, 2, 3, 4, 5], IC = new Set(['boya', 'boya_hol', 'supurgelik', 'seramik_duvar', 'metal_kabin', 'parke', 'seramik', 'seramik_koyu', 'granit', 'kasa']);
+const HEP = [1, 2, 3, 4, 5], IC = new Set(['boya', 'boya_hol', 'supurgelik', 'seramik_duvar', 'metal_kabin', 'parke', 'seramik', 'seramik_koyu', 'granit', 'kasa']), DISI = new Set(['cephe', 'cephe_alt', 'bant', 'dograma', 'boya', 'kolon', 'cam', 'cam_korkuluk', 'metal', 'celik_koyu']); // uzaktan sürerken ya da uçarken evin içi çizilmez
 function Katlar() {
-  const kat = useParca('kat'), gl = useThree(s => s.gl), { kat: secili, mod, yuruKat, kalite, oda } = useS(), g = useMemo(() => (IKI ? yigin(kat) : ornek(kat)), [kat]), icte = mod === 'yuru' && yuruKat > 0 && !!oda && !disarida(oda);
+  const kat = useParca('kat'), gl = useThree(s => s.gl), { kat: secili, mod, yuruKat, kalite, oda, uzakta } = useS(), g = useMemo(() => (IKI ? yigin(kat) : ornek(kat)), [kat]), icte = mod === 'yuru' && yuruKat > 0 && !!oda && !disarida(oda);
   useEffect(() => {
     const kes = mod === 'dis' && !!secili, gor = kes ? HEP.filter(k => k <= secili!) : HEP, komsu = icte ? HEP.filter(k => Math.abs(k - yuruKat) <= 1) : gor;
     for (const c of g.children) { const { kt, ad } = c.userData.p; let l = gor;
       if (kt === 'kesit') l = kes ? [secili!] : []; else if (kt === 'tavan') l = (icte ? komsu : gor).filter(k => !kes || k < secili!); else if (kt === 'merdiven') l = komsu.filter(k => k < 5 && (!kes || k < secili!));
       else if (kt === 'sabit') l = mod === 'yuru' ? (yuruKat ? [yuruKat] : []) : kes ? [secili!] : kalite === 'yuksek' ? HEP : []; else if (IC.has(ad)) l = !icte && mod !== 'yuru' && !kes && kalite !== 'yuksek' && (['supurgelik', 'kasa', 'metal_kabin'].includes(ad) || (kalite === 'dusuk' && ['seramik_duvar', 'boya_hol', 'granit', 'seramik_koyu'].includes(ad))) ? [] : komsu;
-      goster(c, l); }
+      if (uzakta && !DISI.has(ad)) l = []; goster(c, l); }
     golgeYenile(gl);
-  }, [g, secili, mod, yuruKat, kalite, icte, gl]);
+  }, [g, secili, mod, yuruKat, kalite, icte, uzakta, gl]);
   return <primitive object={g} />;
 }
 function Mobilyalar() {
-  const mob = useParca('mobilya'), gl = useThree(s => s.gl), { kat: secili, mod, yuruKat, mobilya, kalite } = useS(), g = useMemo(() => (IKI ? yigin(mob) : ornek(mob)), [mob]);
-  useEffect(() => { ISIK.dolu.value = mobilya ? 1 : 0; const l = !mobilya ? [] : mod === 'yuru' ? (yuruKat ? [yuruKat] : []) : secili ? [secili] : kalite === 'yuksek' ? HEP : []; const dis = !mobilya ? [] : mod === 'dis' && secili ? HEP.filter(k => k <= secili) : HEP; g.children.forEach(c => goster(c, c.userData.p.kt === 'bmob' ? dis : l)); golgeYenile(gl); }, [g, secili, mod, yuruKat, mobilya, kalite, gl]);
+  const mob = useParca('mobilya'), gl = useThree(s => s.gl), { kat: secili, mod, yuruKat, mobilya, kalite, uzakta } = useS(), g = useMemo(() => (IKI ? yigin(mob) : ornek(mob)), [mob]);
+  useEffect(() => { ISIK.dolu.value = mobilya ? 1 : 0; const l = !mobilya ? [] : mod === 'yuru' ? (yuruKat ? [yuruKat] : []) : secili ? [secili] : kalite === 'yuksek' ? HEP : []; const dis = !mobilya ? [] : mod === 'dis' && secili ? HEP.filter(k => k <= secili) : HEP; g.children.forEach(c => goster(c, uzakta ? [] : c.userData.p.kt === 'bmob' ? dis : l)); golgeYenile(gl); }, [g, secili, mod, yuruKat, mobilya, kalite, uzakta, gl]);
   useEffect(() => () => { ISIK.dolu.value = 0; }, []);
   return <primitive object={g} />;
 }
@@ -98,13 +101,13 @@ function Cati() { const c = useParca('cati').map(p => (p.ad === 'tavan' ? { ...p
 const ek = { n: 0 };
 function Cevre() {
   const c = useParca('cevre'), gl = useThree(s => s.gl), kalite = useS(s => s.kalite), g = useMemo(() => { const q = kur(c, 0, true); q.children.forEach(m => { const a = (m as THREE.Mesh).material as THREE.Material; if (ZEMINLER.includes(a.name)) { m.castShadow = false; m.renderOrder = a.name === 'arazi' ? 3 : 2; } }); return q; }, [c]);
-  const b = useMemo(() => bitkiler(), []), ar = useGLTF('./model/araba.glb', false, true).scene, a = useMemo(() => araclar(ar), [ar]), [cam, setCam] = useState<THREE.Group | null>(null), [mk, setMk] = useState<Maki[] | null>(null), [ot, setOt] = useState<THREE.Group | null>(null), [sh, setSh] = useState<THREE.InstancedMesh | null>(null), [uy, setUy] = useState<THREE.Mesh | null>(null), mg = useMemo(() => mk && makiler(mk), [mk]), k = useMemo(() => mk && kayalar(mk), [mk]);
-  useEffect(() => { if (IKI) { fetch(MODEL + 'sehir.bin').then(r => r.arrayBuffer()).then(v => setSh(sehir(v))).catch(() => undefined); fetch(MODEL + 'yol.bin').then(r => r.arrayBuffer()).then(v => setUy(uzakYol(v))).catch(() => undefined); } }, []);
-  useEffect(() => { fetch(MODEL + 'cam.bin').then(r => r.arrayBuffer()).then(v => setCam(pencereler(new Float32Array(v)))).catch(() => undefined).finally(() => ek.n++); fetch(MODEL + 'ot.bin').then(r => r.arrayBuffer()).then(v => setOt(otlar(new Float32Array(v)))).catch(() => undefined).finally(() => ek.n++); fetch(MODEL + 'maki.bin').then(r => r.arrayBuffer()).then(v => setMk(oku(v))).catch(() => undefined).finally(() => ek.n++); }, []);
+  const b = useMemo(() => bitkiler(), []), ar = useGLTF('./model/araba.glb', false, true).scene, a = useMemo(() => araclar(ar), [ar]), [cam, setCam] = useState<THREE.Group | null>(null), [mk, setMk] = useState<Maki[] | null>(null), [ot, setOt] = useState<THREE.Group | null>(null), [sh, setSh] = useState<THREE.InstancedMesh | null>(null), [uy, setUy] = useState<ReturnType<typeof uzakYol> | null>(null), [nh, setNh] = useState<THREE.Group | null>(null), [kr, setKr] = useState<THREE.Group | null>(null), mg = useMemo(() => mk && makiler(mk), [mk]), k = useMemo(() => mk && kayalar(mk), [mk]);
+  useEffect(() => { if (IKI) { fetch(MODEL + 'sehir.bin').then(r => r.arrayBuffer()).then(v => setSh(sehir(v))).catch(() => undefined); fetch(MODEL + 'nehir.bin').then(r => r.arrayBuffer()).then(v => setNh(nehir(v))).catch(() => undefined); fetch(MODEL + 'yol.bin').then(r => r.arrayBuffer()).then(v => setUy(uzakYol(v))).catch(() => undefined); } }, []);
+  useEffect(() => { fetch(MODEL + 'kenar.bin').then(r => (r.ok ? r.arrayBuffer() : null)).then(v => { kenarlar.v = kenar(v); setKr(kenarlar.v.grup); }).catch(() => undefined); fetch(MODEL + 'cam.bin').then(r => r.arrayBuffer()).then(v => setCam(pencereler(new Float32Array(v)))).catch(() => undefined).finally(() => ek.n++); fetch(MODEL + 'ot.bin').then(r => r.arrayBuffer()).then(v => setOt(otlar(new Float32Array(v)))).catch(() => undefined).finally(() => ek.n++); fetch(MODEL + 'maki.bin').then(r => r.arrayBuffer()).then(v => setMk(oku(v))).catch(() => undefined).finally(() => ek.n++); }, []);
   useEffect(() => { mg?.children.forEach(m => { const q = m as THREE.Mesh, o = kalite === 'yuksek' ? 1 : kalite === 'orta' ? .85 : .55; if (q.userData.golge) q.visible = kalite !== 'dusuk'; if (q.userData.uzak) (q.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.floor(q.userData.tam * o); }); }, [mg, kalite]);
-  useFrame((q, dt) => { a.yurut(ISIK.t.value, q.camera.position); gizleGuncelle(q.camera, dt); if (ot) { const o = useS.getState(); ot.visible = !(o.mod === 'yuru' && !!o.oda && !disarida(o.oda)); } }); // evin içindeyken otlar çizilmez
+  useFrame((q, dt) => { a.yurut(ISIK.t.value, q.camera.position); uy?.guncelle(q.camera.position); kenarlar.v?.guncelle(q.camera.position.x, q.camera.position.z); { const s = useS.getState(), u = Math.hypot(q.camera.position.x, q.camera.position.z), z = s.mod === 'sur' || s.mod === 'uc' && u > (s.uzakta ? 110 : 135); if (z !== s.uzakta) s.set({ uzakta: z }); } gizleGuncelle(q.camera, dt); const uzk = Math.hypot(q.camera.position.x, q.camera.position.z) > 480; if (k) k.visible = !uzk; if (ot) { const o = useS.getState(); ot.visible = !uzk && !(o.mod === 'yuru' && !!o.oda && !disarida(o.oda)); } }); // evin içindeyken otlar çizilmez
   useEffect(() => { b.children.forEach(m => { const i = m as THREE.InstancedMesh; if (i.userData.cim) { i.visible = kalite !== 'dusuk'; i.count = Math.floor(i.userData.tam * (kalite === 'yuksek' ? 1 : .6)); } }); ot?.children.forEach(m => { const i = m as THREE.InstancedMesh; if (i.userData.ot) i.count = Math.floor(i.userData.tam * (kalite === 'yuksek' ? 1 : .55)); }); g.children.forEach(m => { const a = m.userData.ad as string; if (a === 'komsu@20') m.visible = kalite === 'yuksek'; }); golgeYenile(gl); }, [b, g, ot, kalite, gl]);
-  return <><primitive object={g} /><primitive object={b} /><primitive object={a.grup} />{mg && <primitive object={mg} />}{k && kalite !== 'dusuk' && <primitive object={k} />}{ot && kalite !== 'dusuk' && <primitive object={ot} />}{cam && <primitive object={cam} />}{sh && <primitive object={sh} />}{uy && <primitive object={uy} />}</>;
+  return <><primitive object={g} /><primitive object={b} /><primitive object={a.grup} />{mg && <primitive object={mg} />}{k && kalite !== 'dusuk' && <primitive object={k} />}{ot && kalite !== 'dusuk' && <primitive object={ot} />}{cam && <primitive object={cam} />}{sh && <primitive object={sh} />}{uy && <primitive object={uy.grup} />}{nh && <primitive object={nh} />}{kr && <primitive object={kr} />}</>;
 }
 const SERIT = new THREE.MeshBasicMaterial({ color: '#ff5320', side: THREE.DoubleSide, toneMapped: false });
 // Çokgen kenarı boyunca düz bant
@@ -205,7 +208,7 @@ const opak = (p: { canvas: unknown }) => {
 };
 export default function Sahne() {
   return <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop="never" gl={opak} camera={{ fov: 42, near: .12, far: 60000, position: IKI ? [-25, 16, -31] : [26, 16, -21] }} style={{ touchAction: 'none' }}>
-    <Dongu /><Hava /><DisKamera /><Aynalar /><Deniz /><Secim /><Kapilar /><Yuru /><Ucus />
+    <Dongu /><Hava /><DisKamera /><Aynalar /><Deniz /><Secim /><Kapilar /><Yuru /><Ucus /><Sur />
     <Suspense fallback={null}><Katlar />{IKI ? <><Tabela /><AvluKapi /></> : <><Zemin /><Bahce /><SonKorkuluk /></>}<Cati /></Suspense>
     <Suspense fallback={null}><Cevre /></Suspense>
     <Sonra />
