@@ -99,8 +99,8 @@ function YuruArayuz() {
   useEffect(() => { const t = setTimeout(() => setIp(false), 6000); return () => clearTimeout(t); }, []);
   const katGit = (k: number) => { const n = nokta('hol', k); set({ yuruKat: k, isinla: IKI ? { x: as.p[0], z: as.p[1], yaw: 0, kat: k, n: (isinla?.n ?? 0) + 1000 } : { x: n!.x, z: n!.z - 1, yaw: -Math.PI / 2, kat: k, n: (isinla?.n ?? 0) + 1000 } }); };
   return <>
-    <button className="cik" onClick={cik} aria-label="Dışarı çık"><Ik d={I.cik} /><span>{yuruKat ? `${katAdi(yuruKat, giris.x)}${o && o.ad !== 'Ortak teras' ? ', ' + o.ad : ''}` : 'Otopark'}</span></button>
-    {yuruKat > 0 && <div className={'harita' + (har ? '' : ' kapali')}><button className="ik" aria-label={har ? 'Haritayı kapat' : 'Harita'} aria-expanded={har} onClick={() => setHar(!har)}><Ik d={har ? I.x : I.harita} /></button>{har && <Plan2D kat={yuruKat} daire={null} konum sec={k => { gir(k, yuruKat); if (dar()) setHar(false); }} />}</div>}
+    <button className="cik" onClick={cik} aria-label="Dışarı çık"><Ik d={I.cik} /><span>{oda === 'onu' ? 'Bina önü' : yuruKat ? `${katAdi(yuruKat, giris.x)}${o && o.ad !== 'Ortak teras' ? ', ' + o.ad : ''}` : 'Otopark'}</span></button>
+    {yuruKat > 0 && oda !== 'onu' && <div className={'harita' + (har ? '' : ' kapali')}><button className="ik" aria-label={har ? 'Haritayı kapat' : 'Harita'} aria-expanded={har} onClick={() => setHar(!har)}><Ik d={har ? I.x : I.harita} /></button>{har && <Plan2D kat={yuruKat} daire={null} konum sec={k => { gir(k, yuruKat); if (dar()) setHar(false); }} />}</div>}
     {lift && <div className="lift" role="group" aria-label="Asansör">{as.katlar.map(k => { const a = IKI ? katAdi(k, as.p[0]) : k ? `${k}. kat` : 'Zemin'; return <button key={k} disabled={k === yuruKat} aria-label={a} onClick={() => katGit(k)}>{IKI ? KISAKAT[a] ?? a[0] : k || 'Z'}</button>; })}</div>}
     {ipucu && <p className="ipucu"><span className="fare">Gitmek için yere tıklayın, bakmak için sürükleyin.</span><span className="dok">Gitmek için yere dokunun, bakmak için kaydırın.</span></p>}
     <Joystick />

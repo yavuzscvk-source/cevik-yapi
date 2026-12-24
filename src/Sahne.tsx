@@ -23,6 +23,7 @@ import { Ucus } from './Ucus';
 import { Aynalar, aynaMalzemesi } from './Ayna';
 import { useLogo } from './tabela';
 import Bahce from './Bahce';
+import AvluKapi from './AvluKapi';
 import { EVRE } from './gelen';
 import { gizleGuncelle } from './gizle';
 import Efekt, { efekt } from './Efekt';
@@ -79,6 +80,13 @@ function Mobilyalar() {
   useEffect(() => () => { ISIK.dolu.value = 0; }, []);
   return <primitive object={g} />;
 }
+// Eşyalar dışarıdan görünmez: ekran açıldıktan sonra iner, programları arka planda hazırlanınca bir kerede belirir (açılış kısalır)
+function Hazirlanan({ children }: { children: React.ReactNode }) {
+  const { gl, scene, camera } = useThree(), r = useRef<THREE.Group>(null!);
+  useEffect(() => { let iptal = false; const g = r.current, ac = () => { if (!iptal) { g.visible = true; golgeYenile(gl); } }, o = gl.getRenderTarget(); try { gl.setRenderTarget(efekt.rt); const d = gl.compileAsync(g, camera, scene); gl.setRenderTarget(o); Promise.race([d, new Promise(q => setTimeout(q, 4000))]).then(ac, ac); } catch { ac(); } return () => { iptal = true; }; }, [gl, scene, camera]);
+  return <group ref={r} name="esya" visible={false}>{children}</group>;
+}
+function Sonra() { const hazir = useS(s => s.hazir); return hazir ? <Suspense fallback={null}><Hazirlanan><Mobilyalar /></Hazirlanan></Suspense> : null; }
 function Zemin() {
   const z = useParca('zemin'), g = useMemo(() => kur(z), [z]);
   const t = useLogo();
@@ -176,14 +184,16 @@ function DisKamera() {
 }
 // Bütün gölgelendiriciler ve dokular ekran açılmadan hazırlanır; içeri girince takılma olmaz.
 function Hazir() {
-  const { gl, scene, camera } = useThree(), { progress, active } = useProgress();
+  const { gl, scene, camera, advance } = useThree(), { progress, active } = useProgress();
   useEffect(() => { if (active || progress < 100) return; let iptal = false; const bekle = (ms: number) => new Promise(r => setTimeout(r, ms));
     (async () => {
       for (let i = 0; i < 160 && !(ISIK.gokT.value && ek.n >= 4); i++) await bekle(50); await bekle(60); if (iptal) return; // hava ve ayrı inen yerleşimler (pencere, ot, orman) de hazır olsun
+      const im = new Set<HTMLImageElement>(); scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; for (const d of [m?.map, m?.normalMap]) { const r = d?.image as HTMLImageElement | undefined; if (r?.decode) im.add(r); } });
+      await Promise.race([Promise.allSettled([...im].map(r => r.decode())), bekle(4000)]); if (iptal) return; // resimler arka planda açılır, ana iş parçacığı beklemez
       scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; for (const d of [m?.map, m?.normalMap]) if (d && (d.image as HTMLImageElement)?.width) gl.initTexture(d); });
-      try { const once = gl.getRenderTarget(); gl.setRenderTarget(efekt.rt); const der = gl.compileAsync(scene, camera); gl.setRenderTarget(once); await Promise.race([der, bekle(9000)]); if (iptal) return; efekt.isit?.(); const g = scene.getObjectByName('isinma'); if (g) g.visible = true; golgeYenile(gl); efekt.ciz?.(); if (g) g.visible = false; golgeYenile(gl); } catch { /* derleme ilk çizimde olur */ }
+      try { const once = gl.getRenderTarget(); gl.setRenderTarget(efekt.rt); const der = gl.compileAsync(scene, camera); gl.setRenderTarget(once); await Promise.race([der, bekle(9000)]); if (iptal) return; advance(performance.now() / 1000); efekt.isit?.(); const g = scene.getObjectByName('isinma'); if (g) g.visible = true; golgeYenile(gl); efekt.ciz?.(); if (g) g.visible = false; golgeYenile(gl); } catch { /* derleme ilk çizimde olur */ }
       useS.getState().set({ hazir: true });
-    })(); return () => { iptal = true; }; }, [active, progress, gl, scene, camera]);
+    })(); return () => { iptal = true; }; }, [active, progress, gl, scene, camera, advance]);
   return null;
 }
 // three `alpha: false` verilse bile saydam tuval açıyor; yaprak kenarlarından sayfanın zemini sızmasın diye bağlam burada opak açılır. Kenar yumuşatma Efekt.tsx içindeki 4x MSAA hedefte.
@@ -196,9 +206,9 @@ const opak = (p: { canvas: unknown }) => {
 export default function Sahne() {
   return <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop="never" gl={opak} camera={{ fov: 42, near: .12, far: 60000, position: IKI ? [-25, 16, -31] : [26, 16, -21] }} style={{ touchAction: 'none' }}>
     <Dongu /><Hava /><DisKamera /><Aynalar /><Deniz /><Secim /><Kapilar /><Yuru /><Ucus />
-    <Suspense fallback={null}><Katlar />{IKI ? <Tabela /> : <><Zemin /><Bahce /><SonKorkuluk /></>}<Cati /></Suspense>
+    <Suspense fallback={null}><Katlar />{IKI ? <><Tabela /><AvluKapi /></> : <><Zemin /><Bahce /><SonKorkuluk /></>}<Cati /></Suspense>
     <Suspense fallback={null}><Cevre /></Suspense>
-    <Suspense fallback={null}><Mobilyalar /></Suspense>
+    <Sonra />
     <KatYazi /><Dag hazir={() => ek.n++} /><Isinma /><Hazir /><Efekt />
   </Canvas>;
 }
