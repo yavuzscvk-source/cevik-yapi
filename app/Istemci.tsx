@@ -1,11 +1,11 @@
 'use client';
-import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
-const Showroom = dynamic(() => import('../src/Showroom'), { ssr: false, loading: () => <h1 style={{ font: '600 32px system-ui', padding: 32 }}>Çevik Yapı</h1> });
-// Android geri tuşu: açık olanı kapatır, gezerken dışarı çıkar, en sonda uygulamayı küçültür
+import Uygulama from '../src/Uygulama';
+import { acikProje, anaSayfa } from '../src/gezinti';
+// Android geri tuşu: açık olanı kapatır, gezerken dışarı çıkar, sonra ana sayfaya döner, orada uygulamayı küçültür
 const mobilGeri = async () => {
   const [{ App }, { useS }] = await Promise.all([import('@capacitor/app'), import('../src/store')]);
-  App.addListener('backButton', () => { const s = useS.getState(); if (s.mod === 'yuru') s.cik(); else if (s.daire) s.daireSec(null); else if (s.panel) s.set({ panel: false }); else if (s.kat) s.katSec(null); else App.minimizeApp(); });
+  App.addListener('backButton', () => { const s = useS.getState(); if (!acikProje()) App.minimizeApp(); else if (s.mod === 'yuru') s.cik(); else if (s.daire) s.daireSec(null); else if (s.panel) s.set({ panel: false }); else if (s.kat) s.katSec(null); else anaSayfa(); });
 };
 export default function Istemci() {
   // çevrimdışı kopya: sayfa açıldıktan sonra kurulur, 3B yüklemeyle yarışmaz; bekleyen yeni sürüm varsa açılışta ona geçilir
@@ -16,5 +16,5 @@ export default function Istemci() {
     s.getRegistration().then(r => { if (r?.waiting && eski) r.waiting.postMessage('gec'); else t = window.setTimeout(() => s.register('./sw.js').catch(() => undefined), 12000); }).catch(() => undefined);
     return () => clearTimeout(t);
   }, []);
-  return <Showroom />;
+  return <Uygulama />;
 }

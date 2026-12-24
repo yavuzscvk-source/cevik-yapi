@@ -11,6 +11,9 @@ Tek dosya: `public/veri/daireler.json`
 - `whatsapp` / `telefon`: doldurulunca iletişim düğmeleri görünür (WhatsApp ülke koduyla, ör. `90532...`)
 - `ornekVeri`: gerçek bilgiler girilince `false` yapın; “Durumlar örnektir” notu kalkar
 
+## Ana sayfa ve yeni proje
+Ana sayfadaki projeler `data/projeler.json` dosyasındadır; görseller `public/foto/` klasöründe durur. `"yakinda": true` olan proje yalnız adı ve yazısıyla görünür.
+
 ## Kesin olanlar ve temsilî olanlar
 - **Plandan:** duvarlar, odalar, kapı ve pencere yerleri, balkonlar, merdiven, asansör, kolonlar ve m² değerleri 1/50 ölçekli “1. Kat Planı” üzerindeki yazılı ölçülerden alındı (2+1: net 51, brüt 67 m²; 1+1: net 37, brüt 54 m²).
 - **Açık veriden:** arazi yüksekliği, denizin yönü, bina kotu (deniz + yaklaşık 38,8 m), çevredeki yolların ve binaların yerleri.

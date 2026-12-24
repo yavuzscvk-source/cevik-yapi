@@ -4,14 +4,14 @@ export type Zaman = 'dogum' | 'acik' | 'gunduz' | 'yagmur' | 'batim' | 'gece';
 export type Kalite = 'yuksek' | 'orta' | 'dusuk';
 export type Guc = 'serin' | 'denge' | 'tam';
 type S = {
-  veri: Veri | null; mod: 'dis' | 'yuru'; kat: number | null; daire: string | null; mobilya: boolean; zaman: Zaman; donus: boolean; kalite: Kalite; guc: Guc; hazir: boolean;
+  veri: Veri | null; mod: 'dis' | 'yuru'; kat: number | null; daire: string | null; mobilya: boolean; zaman: Zaman; donus: boolean; kalite: Kalite; guc: Guc; hazir: boolean; ara: boolean;
   oda: string | null; yuruKat: number; lift: boolean; panel: boolean; kars: string[]; kamera: { tip: 'genel' | 'kat' | 'ust'; n: number };
   isinla: { x: number; z: number; yaw: number; kat: number; n: number } | null;
   set: (p: Partial<S>) => void; katSec: (k: number | null) => void; daireSec: (k: string | null) => void; gir: (oda: string, kat: number) => void; cik: () => void; bak: (t: 'genel' | 'kat' | 'ust') => void;
 };
 let say = 0;
 export const useS = create<S>((set, get) => ({
-  veri: null, mod: 'dis', kat: null, daire: null, mobilya: true, zaman: 'gunduz', donus: false, kalite: 'yuksek', guc: 'denge', hazir: false, oda: null, yuruKat: 0, lift: false, panel: false, kars: [], kamera: { tip: 'genel', n: 0 }, isinla: null,
+  veri: null, mod: 'dis', kat: null, daire: null, mobilya: true, zaman: 'gunduz', donus: false, kalite: 'yuksek', guc: 'denge', hazir: false, ara: false, oda: null, yuruKat: 0, lift: false, panel: false, kars: [], kamera: { tip: 'genel', n: 0 }, isinla: null,
   set: p => set(p),
   katSec: k => set({ kat: k, daire: null, mod: 'dis', donus: false, kamera: { tip: k === null ? 'genel' : 'kat', n: ++say } }),
   daireSec: kod => { const d = get().veri?.daireler.find(q => q.kod === kod); if (!d) return set({ daire: null }); const once = get().kat; set({ daire: kod, kat: d.kat, mod: 'dis', donus: false, kamera: { tip: 'kat', n: once === d.kat ? get().kamera.n : ++say } }); },
