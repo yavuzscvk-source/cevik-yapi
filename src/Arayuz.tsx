@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useProgress } from '@react-three/drei';
 import { giris, useS, type Guc, type Zaman } from './store';
 import { havaYukle } from './Hava';
-import { LOGO } from './logo';
+import { Logo } from './Marka';
+import { anaSayfa } from './gezinti';
 import { DURUM, NOKTA, plan, type Daire, type P2 } from './veri';
 
 const yol = (p: P2[]) => 'M' + p.map(q => q.join(',')).join('L') + 'Z', m2 = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' m²';
@@ -27,7 +28,6 @@ export function Plan2D({ tip, konum, sec }: { tip: 'A' | 'B' | null; konum?: boo
 }
 
 const UYG = process.env.NEXT_PUBLIC_UYG === '1';
-const Logo = () => <svg className="logo" viewBox={LOGO.kutu} role="img" aria-label="Çevik Yapı"><path d={LOGO.yazi} fillRule="evenodd" fill="#111" /><rect x={LOGO.kare[0]} y={LOGO.kare[1]} width={LOGO.kare[2]} height={LOGO.kare[3]} fill="#e04a29" /></svg>;
 const Ik = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 const I = { cik: 'M15 5l-7 7 7 7', harita: 'M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20', ayar: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', kur: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14', ev: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', ust: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', gun: 'M12 7a5 5 0 100 10 5 5 0 000-10zM12 1v2M12 21v2M3 12H1M23 12h-2M5 5L3.6 3.6M20.4 20.4L19 19M19 5l1.4-1.4M3.6 20.4L5 19', dogum: 'M3 18h18M7 18a5 5 0 0110 0M12 9V3M9 6l3-3 3 3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', batim: 'M3 18h18M7 18a5 5 0 0110 0M12 3v6M9 6l3 3 3-3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', bulut: 'M7 19a4 4 0 01-.5-7.97A5.5 5.5 0 0117 10.5 4.2 4.2 0 0117 19zM9 5.2A4 4 0 0116 6', yagmur: 'M7 15a4 4 0 01-.5-7.97A5.5 5.5 0 0117 6.5 4.2 4.2 0 0117 15M8 18l-1 3M12.5 18l-1 3M17 18l-1 3', ay: 'M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z', mob: 'M5 11V7a2 2 0 012-2h10a2 2 0 012 2v4M3 12a2 2 0 014 0v3h10v-3a2 2 0 014 0v6H3zM6 18v2M18 18v2', don: 'M20 12a8 8 0 11-2.5-5.8M20 3v4h-4', x: 'M6 6l12 12M18 6L6 18', liste: 'M4 6h16M4 12h16M4 18h16', bak: 'M12 5v14M5 12h14' };
 
@@ -109,7 +109,7 @@ export default function Arayuz() {
   return <div className={'ui ' + mod}>
     {!hazir && <div className="yukle"><div><Logo /><div className="cubuk"><i style={{ width: Math.max(6, progress) + '%' }} /></div><p>3B model yükleniyor</p></div></div>}
     {veri && mod === 'dis' && <>
-      <h1 className="marka" aria-label={veri.proje.ad}><Logo /></h1>
+      <h1 className="marka"><button aria-label="Ana sayfaya dön" onClick={anaSayfa}><Ik d={I.cik} /><Logo /></button></h1>
       {(d || panel) && <aside className={'panel' + (d ? ' kartli' : '')}>{d ? <Kart d={d} /> : <Liste />}</aside>}
       <Kars /></>}
     {mod === 'yuru' && <YuruArayuz key="y" />}

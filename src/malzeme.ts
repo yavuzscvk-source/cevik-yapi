@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { plan } from './veri';
 import { GIZLE, GIZLE_YER } from './gizle';
-export const ISIK = { gok: { value: new THREE.Color(1, 1, 1) }, lam: { value: new THREE.Color(0, 0, 0) }, dolu: { value: 1 }, t: { value: 0 }, ak: { value: 0 }, islak: { value: 0 }, bulut: { value: 0 }, ruzgar: { value: 1 }, gokT: { value: null as THREE.Texture | null }, gokA: { value: 0 }, ark: { value: 1 }, gyon: { value: new THREE.Vector3(.6, .6, .4) }, gren: { value: new THREE.Color(1, 1, 1) } };
+export const ISIK = { gok: { value: new THREE.Color(1, 1, 1) }, lam: { value: new THREE.Color(0, 0, 0) }, dolu: { value: 1 }, t: { value: 0 }, ak: { value: 0 }, islak: { value: 0 }, bulut: { value: 0 }, ruzgar: { value: 1 }, gokT: { value: null as THREE.Texture | null }, gokA: { value: 0 }, ark: { value: 1 }, huzme: { value: 0 }, gyon: { value: new THREE.Vector3(.6, .6, .4) }, gren: { value: new THREE.Color(1, 1, 1) } };
 const L = typeof window === 'undefined' ? null : new THREE.TextureLoader(), cache = new Map<string, THREE.Texture>();
 // eski cihaz (az bellek ya da ≤4 çekirdek): 2K dokular 1K yüklenir
 const zayif = typeof window !== 'undefined' && (/kalite=dusuk/.test(location.search) || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3 || (navigator.hardwareConcurrency ?? 8) <= 3);
@@ -23,9 +23,9 @@ const M: Record<string, T> = {
   kolon: { c: '#d3cfc8', d: 'dokme', o: 2.2, n: .9, r: .85, k: 1.4 }, cizgi: { c: '#f6f4ee', r: .8 }, kilit: { c: '#a9a298', d: 'kilit', o: 1.8, n: .9, r: .86, k: 1.4, kir: .8, islak: 1 }, kaldirim: { c: '#a59f96', d: 'kaldirim', o: 1.8, n: .8, r: .9, k: 1.35, kir: 1, islak: 1 }, asfalt: { c: '#5d5d60', d: 'yol', o: 2.3, n: 1.2, r: .9, k: 1.25, kir: 1.8, islak: 1 }, arazi: { d: 'kayalik', o: 31, r: 1, islak: .25 }, toprak: { c: '#efe9e0', d: 'toprak', o: 3.3, n: .9, r: 1, k: .86, islak: .5 }, cim: { d: 'cim', o: 2.2, r: 1, k: 1.1, islak: .1 }, beton_yol: { c: '#aaa39a', d: 'dokme', o: 2.6, n: 1, r: .9, k: 1.35, kir: 1.5, islak: .9 }, avlu: { c: '#aaa39a', d: 'dokme', o: 2.6, n: 1, r: .9, k: 1.35, kir: 1.5, islak: .9 }, bahce: { c: '#fbf6ec', d: 'duvar', o: 1.8, n: .4, r: .92, k: 1.3 }, bordur: { c: '#bdb8b0', d: 'dokme', o: 1.6, n: .8, r: .9, k: 1.4, islak: .3 }, 
   komsu: { c: '#ffffff', d: 'duvar', o: 2.1, n: .5, r: .92 }, komsu_beyaz: { c: '#f1f0ec', r: .7 }, komsu_gri: { c: '#8f9396', r: .85 }, komsu_koyu: { c: '#585c5f', r: .85 }, cam_koyu: { c: '#1a2734', r: .08 }, kiremit: { c: '#b4573a', r: .95, kiremit: true }, kesit: { c: '#25282b', r: 1 }, kapi_ic: { c: '#fbfaf7', r: .35 },
 };
-// Kenar yumuşatma (MSAA) HDR değerleri ortalarsa parlak zemin önündeki koyu kenar basamaklı kalır. Sahne bu yüzden sıkıştırılmış yazılır (0–1), son geçişte açılır (Efekt.tsx AC). Tek bozuk piksel de burada kırpılır.
-export const SIK = 'gl_FragColor.rgb = min(max(gl_FragColor.rgb, vec3(0.)), vec3(60.)); gl_FragColor.rgb /= 1. + max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));';
-export const AC = 'vec3 ac(vec3 c) { return c / max(1. - max(c.r, max(c.g, c.b)), .0164); }';
+// Kenar yumuşatma (MSAA) HDR değerleri ortalarsa parlak zemin önündeki koyu kenar basamaklı kalır. Sahne bu yüzden sıkıştırılmış yazılır (0–1, karekök: 10 bit hedefte koyu tonlar bantlaşmaz), son geçişte açılır (Efekt.tsx AC). Tek bozuk piksel de burada kırpılır.
+export const SIK = 'gl_FragColor.rgb = min(max(gl_FragColor.rgb, vec3(0.)), vec3(60.)); gl_FragColor.rgb = sqrt(gl_FragColor.rgb / (1. + max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b))));';
+export const AC = 'vec3 ac(vec3 c) { c *= c; return c / max(1. - max(c.r, max(c.g, c.b)), .0164); }';
 THREE.ShaderChunk.dithering_fragment = SIK;
 // golgeKenar: gölge haritasının sınırında gölge yumuşakça biter (alçak güneşte yolda keskin çizgi kalmasın)
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(/return mix\( 1\.0, shadow, shadowIntensity \);/g, 'vec2 gkn = abs(shadowCoord.xy * 2. - 1.); return mix(1.0, shadow, shadowIntensity * smoothstep(1., .72, max(gkn.x, gkn.y)));');
@@ -56,6 +56,8 @@ export function isikYama(m: THREE.MeshStandardMaterial, o = 0, don = false, ekst
   return m;
 }
 type Sd = THREE.WebGLProgramParametersWithUniforms;
+// Parlak zemin işareti: saydamlık kanalına yazılır (1 yok, 2/3 cilalı, 1/3 ıslak); Efekt.tsx yalnız bu pikseller için ekran yansıması hesaplar
+const PARLAK = (s: Sd) => { s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (inverseTransformDirection(normalize(vNormal), viewMatrix).y > .9) gl_FragColor.a = .6667;'); };
 // Eskimiş yüzey: geniş lekeler, duvarda yağmur izi, zeminde toz ve aşınma (dokunun tekrarını da kırar)
 const KIR = (g: number) => (s: Sd) => { s.uniforms.uGr = { value: gurT() }; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uGr; float gkr(vec2 p) { return texture2D(uGr, p / 64.).r - .5; }`).replace('#include <map_fragment>', `#include <map_fragment>\nvec3 kn = abs(normalize(cross(dFdx(vW), dFdy(vW)))); float kr; if (kn.y > .7) kr = gkr(vW.xz * .23) * 1.1 + gkr(vW.zx * .9 + 7.) * .7 + gkr(vW.xz * 4.1) * .3; else { vec2 kd = vec2(kn.x > kn.z ? vW.z : vW.x, vW.y); kr = gkr(kd * vec2(.31, .22)) * .9 + gkr(kd * vec2(5.3, .16)) * .75 + gkr(kd * vec2(1.3, .9) + 11.) * .5; }
   diffuseColor.rgb *= 1. + ${g.toFixed(2)} * (clamp(kr, -1., 1.) * .16 - .015) * vec3(.9, 1., 1.12);`); };
@@ -114,7 +116,7 @@ const ARAZI = (s: Sd) => { Object.assign(s.uniforms, { uGr: { value: gurT() }, u
 // Yağmurda zemin: koyulaşır, parlar; çukurlarda su birikir ve damla halkaları oluşur
 const ISLAK = (g: number) => (s: Sd) => { s.uniforms.uGr = { value: gurT() }; const gurlu = s.fragmentShader.includes('float gur('), sampler = s.fragmentShader.includes('sampler2D uGr;'); if (sampler && !gurlu) s.fragmentShader = s.fragmentShader.replace('uniform sampler2D uGr;', ''); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uIs; ${gurlu ? '' : GUR}`)
   .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat ist = 0., gol = 0.; if (uIs > 0.) { ist = uIs * smoothstep(.75, .96, inverseTransformDirection(normalize(vNormal), viewMatrix).y); gol = ist * ${g.toFixed(2)} * smoothstep(.55, .74, gur(vW.xz * .55) * .6 + gur(vW.xz * 1.9) * .4); diffuseColor.rgb *= 1. - .42 * ist - .2 * gol; roughnessFactor = mix(mix(roughnessFactor, .42, ist * ${(.35 + g * .6).toFixed(2)}), .035, gol); }`)
-  .replace('#include <lights_physical_fragment>', `if (gol > .01) { vec2 hp = vW.xz * 3.2, hc = floor(hp); vec2 eg2 = vec2(0.); for (int i = 0; i < 2; i++) { vec2 c = hc + float(i) * vec2(.0, 1.) , r = hp - c - .5 - (vec2(h21(c), h21(c + 7.)) - .5) * .6; float tt = fract(uT * 1.3 + h21(c + 3.)), d = length(r); eg2 += r / max(d, .01) * sin((d - tt * .55) * 38.) * smoothstep(.09, .0, abs(d - tt * .55)) * (1. - tt); } vec3 dz = (viewMatrix * vec4(eg2.x * .22, 1., eg2.y * .22, 0.)).xyz; normal = normalize(mix(normal, dz, gol)); }\n#include <lights_physical_fragment>`); };
+  .replace('#include <lights_physical_fragment>', `if (gol > .01) { vec2 hp = vW.xz * 3.2, hc = floor(hp); vec2 eg2 = vec2(0.); for (int i = 0; i < 2; i++) { vec2 c = hc + float(i) * vec2(.0, 1.) , r = hp - c - .5 - (vec2(h21(c), h21(c + 7.)) - .5) * .6; float tt = fract(uT * 1.3 + h21(c + 3.)), d = length(r); eg2 += r / max(d, .01) * sin((d - tt * .55) * 38.) * smoothstep(.09, .0, abs(d - tt * .55)) * (1. - tt); } vec3 dz = (viewMatrix * vec4(eg2.x * .22, 1., eg2.y * .22, 0.)).xyz; normal = normalize(mix(normal, dz, gol)); }\n#include <lights_physical_fragment>`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (ist > .5) gl_FragColor.a = gol > .45 ? .3333 : .6667;'); };
 const ZINCIR = (...f: (((s: Sd) => void) | undefined)[]) => { const l = f.filter(Boolean) as ((s: Sd) => void)[]; return l.length ? l : undefined; };
 const yapi = new Map<string, THREE.Material>();
 export const isiyan: THREE.MeshStandardMaterial[] = [];
@@ -133,7 +135,7 @@ export function malzeme(ad: string): THREE.Material {
     if (t.nd) { g.normalMap = doku(t.nd + '_n', false); g.normalScale.setScalar(t.n!); }
     if (t.e) { g.emissive.set(t.c!); g.userData.e = t.e; isiyan.push(g); }
     const kay = ({ toprak: -1, beton_yol: -2.5, avlu: -2.4, kilit: -3, cim: -3, asfalt: -3.5, kaldirim: -3.8, bordur: -3.8, cizgi: -5 } as Record<string, number>)[ad]; if (kay) { g.polygonOffset = true; g.polygonOffsetFactor = g.polygonOffsetUnits = kay; }
-    m = isikYama(g, t.o, t.don, ZINCIR(ad === 'arazi' ? ARAZI : ad === 'komsu' ? KOMSU : ad === 'cephe' || ad === 'bant' ? FUGA : ad.startsWith('tablo') ? TABLO(ad) : t.kumas ? KUMAS(t.kumas) : t.vernik ? VERNIK : t.kir ? KIR(t.kir) : t.kiremit ? KIREMIT : undefined, t.islak ? ISLAK(t.islak) : undefined, /^(komsu|cam_koyu|avlu|metal$)/.test(ad) ? GIZLE : /^(arazi|toprak|beton_yol|cim)$/.test(ad) ? GIZLE_YER : undefined), `${t.kir ?? 0}/${t.islak ?? 0}/${t.kumas ?? 0}/${t.vernik ?? 0}/${ad.startsWith('tablo') ? ad : ''}`);
+    m = isikYama(g, t.o, t.don, ZINCIR(ad === 'arazi' ? ARAZI : ad === 'komsu' ? KOMSU : ad === 'cephe' || ad === 'bant' ? FUGA : ad.startsWith('tablo') ? TABLO(ad) : t.kumas ? KUMAS(t.kumas) : t.vernik ? VERNIK : t.kir ? KIR(t.kir) : t.kiremit ? KIREMIT : undefined, t.islak ? ISLAK(t.islak) : undefined, /^(parke|seramik|seramik_koyu|granit)$/.test(ad) ? PARLAK : undefined, /^(komsu|cam_koyu|avlu|metal$)/.test(ad) ? GIZLE : /^(arazi|toprak|beton_yol|cim)$/.test(ad) ? GIZLE_YER : undefined), `${t.kir ?? 0}/${t.islak ?? 0}/${t.kumas ?? 0}/${t.vernik ?? 0}/${ad.startsWith('tablo') ? ad : ''}`);
   }
   m.name = ad; yapi.set(ad, m); return m;
 }

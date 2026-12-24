@@ -13,7 +13,7 @@ details.kucuk summary{cursor:pointer;padding:6px 0}details.kucuk a{color:inherit
 
 /* yüzen parçalar: tek dil, küçük ve sade */
 .marka,.panel,.arac,.menu,.cik,.harita,.lift,.kars,.kars-ac{background:var(--k);border-radius:12px;box-shadow:0 4px 24px #0d203026}
-.marka{position:absolute;left:var(--sol);top:var(--ust);padding:9px 12px}.marka .logo{height:18px}
+.marka{position:absolute;left:var(--sol);top:var(--ust);padding:9px 12px}.marka button{display:flex;align-items:center;gap:6px;margin:-9px -12px;padding:9px 12px 9px 8px;min-height:40px}.marka .logo{height:18px}
 .ik{width:44px;height:44px;display:grid;place-items:center;flex:none}
 .panel{position:absolute;left:var(--sol);top:calc(var(--ust) + 46px);width:264px;max-height:calc(100% - var(--ust) - var(--alt) - 46px);overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 12px}.panel.kartli{width:300px}
 .panel header{display:flex;justify-content:space-between;align-items:center}.panel .ik{margin-right:-12px}

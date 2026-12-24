@@ -36,9 +36,11 @@ export default function Dongu() {
       } else { onceki = 0; kotu = 0; if (guc !== 'serin' && ort < 17.8 && b < tavan) { if (++iyi >= 3) { iyi = 0; b++; bekleyen = true; } } else iyi = 0; }
     };
     const f = (t: number) => {
-      id = requestAnimationFrame(f); const o = useS.getState(), an = performance.now(), bos = an - son, akt = !net && (bos < 2600 || o.donus || !o.hazir || Math.abs(giris.jx) + Math.abs(giris.jy) > .01);
-      // 120 Hz ekranda 60 kare yeter; kendi kendine dönerken ve yüklenirken telefonda 30. Kamera dururken kıpırdayan tek şey trafik, deniz ve yağmurdur: önce 24, sonra 12, uzun süre dokunulmazsa 2 kare; daire içinde daha da az.
-      const ic = o.mod === 'yuru' && o.yuruKat > 0, ak = guc === 'serin' ? 29 : 10.5, ara = dokun ? ak : akt ? (mobil && (!o.hazir || (o.donus && bos > 400)) ? 29 : ak) : guc === 'tam' ? 30 : bos > 45000 ? 490 : bos > 12000 ? (ic ? 240 : guc === 'serin' ? 160 : 80) : ic || guc === 'serin' ? 95 : 39;
+      id = requestAnimationFrame(f); const o = useS.getState(), an = performance.now(), bos = an - son, akt = !net && (bos < 2600 || o.donus || Math.abs(giris.jx) + Math.abs(giris.jy) > .01);
+      // 120 Hz ekranda 60 kare yeter; kendi kendine dönerken telefonda 30. Kamera dururken kıpırdayan tek şey trafik, deniz ve yağmurdur: önce 24, sonra 12, uzun süre dokunulmazsa 2 kare; daire içinde daha da az.
+      const ic = o.mod === 'yuru' && o.yuruKat > 0, ak = guc === 'serin' ? 29 : 10.5, ara = dokun ? ak : akt ? (mobil && o.donus && bos > 400 ? 29 : ak) : guc === 'tam' ? 30 : bos > 45000 ? 490 : bos > 12000 ? (ic ? 240 : guc === 'serin' ? 160 : 80) : ic || guc === 'serin' ? 95 : 39;
+      if (o.ara) { once = 0; son = an; return; } // ana sayfa açık: 3B durur, telefon ısınmaz
+      if (!o.hazir) { son = an; bekle = an + 1500; if (t - ciz < 1000) return; } // yükleme ekranının arkasında boşuna çizilmez: açılış hızlanır
       if (t - ciz < ara) { if (!akt) once = 0; return; }
       if (net ? dokun || an - kim < 60 : o.hazir && !o.donus && !dokun && an - kim > 160 && an > bekle - 1350 && (BASAMAK[b][0] === 'orta' || duran() > yuruyen() * 1.05)) netlik(!net);
       if (bekleyen) uygula(); isi = Math.max(0, Math.min(90, isi + (net ? -.35 : 1) * Math.min(.5, (t - ciz) / 1000))); ciz = t; cizimde = true; get().advance(t / 1000); cizimde = false; if (oynadi()) { kim = performance.now(); son = kim; }

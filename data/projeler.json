@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cevik-yapi",
+    "ad": "Çevik Yapı",
+    "konum": "Susanoğlu, Silifke / Mersin",
+    "metin": "5 katlı binada 10 daire. 4. ve 5. kat denizi görüyor.",
+    "kapak": ["cevik-yapi-gun-batimi", "Binanın gün batımında önden görünümü"],
+    "daireler": [
+      ["2+1", "brüt 67 m², net 51 m²"],
+      ["1+1", "brüt 54 m², net 37 m²"]
+    ],
+    "foto": [
+      ["cevik-yapi-deniz", "5. kattan manzara"],
+      ["cevik-yapi-salon", "Salon"],
+      ["cevik-yapi-mutfak", "Mutfak"],
+      ["cevik-yapi-yatak", "Yatak odası"],
+      ["cevik-yapi-giris", "Bahçe girişi"],
+      ["cevik-yapi-gece", "Gece"]
+    ]
+  },
+  { "id": "yeni-proje", "ad": "Yeni projemiz", "yakinda": true, "metin": "Hazırlanıyor. Bittiğinde onu da buradan 3 boyutlu gezebileceksiniz." }
+]
