@@ -19,6 +19,6 @@ export const px = (x: number, z: number): P2 => [(x - 632) / 100, (z - 762) / 10
 const n = (x: number, z: number, bx: number, bz: number) => { const a = px(x, z), b = px(bx, bz); return { x: a[0], z: a[1], yaw: Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])) }; };
 // Işınlanma noktaları: konum ve bakış
 export const NOKTA: Record<string, { x: number; z: number; yaw: number }> = {
-  'A-salon': n(775, 450, 1000, 280), 'A-balkon': n(1135, 560, 1290, 330), 'A-yatak1': n(385, 330, 200, 90), 'A-yatak2': n(520, 340, 620, 120), 'A-antre': n(587, 502, 300, 450), 'A-banyo': n(285, 500, 70, 420),
-  'B-salon': n(300, 1015, 180, 1300), 'B-balkon': n(260, 1385, 420, 1540), 'B-yatak': n(600, 875, 830, 1010), 'B-antre': n(342, 847, 472, 972), 'B-banyo': n(285, 850, 60, 900), 'B-balkon2': n(1000, 830, 1060, 960), hol: n(440, 780, 400, 600), otopark: n(700, 200, 420, 500),
+  'A-salon': n(775, 450, 1000, 280), 'A-balkon': n(1135, 560, 1290, 330), 'A-yatak1': n(385, 330, 200, 90), 'A-yatak2': n(520, 340, 620, 120), 'A-antre': n(588, 440, 330, 465), 'A-banyo': n(285, 500, 70, 420),
+  'B-salon': n(300, 1015, 180, 1300), 'B-balkon': n(260, 1385, 420, 1540), 'B-yatak': n(600, 875, 830, 1010), 'B-antre': n(345, 850, 500, 915), 'B-banyo': n(285, 850, 60, 900), 'B-balkon2': n(1000, 830, 1060, 960), hol: n(440, 780, 400, 600), otopark: n(700, 200, 420, 500),
 };
