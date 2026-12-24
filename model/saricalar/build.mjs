@@ -20,7 +20,7 @@ if (!is || is === 'ic') {
   await yaz('mobilya', mob, d1, KL, true); await yaz('kat', kabuk, b => [...d1(b), ...d2(b)], KL, true);
 }
 if (!is || is === 'cevre') {
-  const tl = [...LAMBA_S.map(([x, z], i) => [x + (i > 1), yuk(x, z) + 5.2, z + (i < 2), 14, 30]), [-6, .3, -3, 2.4, 10], [1, 3, -5, 2.2, 9], [18.6, 6.5, 3, 2.4, 9]], govde = dy(opak(K.filter(b => b.kt === 'shell' || b.kt === 'tavan')), 0);
+  const tl = [...LAMBA_S.map(([x, z], i) => [x + (i > 1), yuk(x, z) + 5.2, z + (i < 2), 14, 30]), [-6, .3, -3, 2.4, 10], [1, 3, -5, 2.2, 9], [18.6, 6.5, 3, 2.4, 9], [6.2, 15, -.4, 7, 8]], govde = dy(opak(K.filter(b => b.kt === 'shell' || b.kt === 'tavan')), 0);
   const dz = await pisir([...E, ...C], [...dy(opak(E), 0), ...govde, ...ustu], tl, 3, hizli ? 24 : 64); await yaz('cevre', E, dz, KL); await yaz('cati', C, dz, KL);
 }
 void Geo; console.log('lamba', lamba.length);

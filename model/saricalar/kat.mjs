@@ -74,12 +74,22 @@ function camKapi(G, b) { const { c, u, w } = eksen(b.r), rot = -Math.atan2(u[1],
 export function parapet(G, l, r, h, sec = () => true, y = 0) { for (let i = 0; i < r.length - 1; i++) { const a = r[i], b = r[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (L < .02) continue; if (l === 'shell' && ((mx > -11.8 && mx < -6.5 && mz > .1 && mz < 4.6) || mx > -.36)) continue; const nx = -dz / L, nz = dx / L, o = new Obj(G, l, mx + nx * .08, mz + nz * .08, -Math.atan2(dz, dx) * 180 / Math.PI, true); o.box('cephe', L + (L > 1 ? 0 : .1), h, .16, 0, y, 0, .002).box('dograma', L + .06, .03, .22, 0, y + h, 0, .004); } }
 /** k. kattan yukarı çıkan merdivenler */
 export function merdivenler(k) { const G = new Geo(); for (const c of katlar[k].cikan) merdiven(G, 'merdiven', 0, P.KOT.kat, c.bas, c.ic); return G; }
-/** Üst örtü: 2. girişin damı ve iki merdiven kulesi (kalıp planındaki 3,60 m yükseklik) */
+/** Üst örtü: 2. girişin damı ve iki alçak merdiven/asansör kulesi (kalıp planında 3,60 m; kullanıcının isteğiyle alçaltıldı, saçak ve kaplama temsilî) */
+const KULE = [[615, 1135, H + .2], [2310, 2830, 2.4]];
 export function cati() {
   const G = new Geo(), k1 = uni(close(mp(P.R(615, -430, 1135, 0)))), k2 = uni(close(mp(P.R(2310, -430, 2830, 0)))), b = sub(uni(close(mp(P.KATLAR[5].dis[1])), close(mp(P.KATLAR[5].balkon[0].dis))));
-  const kul = (p, y0, y1) => { G.yan(p, () => [{ k: 'cati|cephe', y0, y1 }], .5); G.flat('cati|teras', p, y1, 1, .6); parapet(G, 'cati', p[0][0], .28, undefined, y1); };
-  const y = P.kot(5) + P.KOT.kat; G.yan(b, () => [{ k: 'cati|bant', y0: y - D, y1: y + .02 }], .5); G.flat('cati|teras', sub(b, k2), y + .02, 1, .5); G.flat('cati|cephe_alt', sub(b, katlar[5].zarf), y - D, -1, .5); parapet(G, 'cati', b[0][0], .5, undefined, y + .02); kul(k2, y, y + 3.6);
-  kul(k1, P.kot(5) + H, P.kot(5) + 3.6); G.flat('cati|tavan', uni(close(cekirdek[0].delik)), P.kot(5) + H, -1, .5); G.flat('cati|tavan', uni(close(cekirdek[1].delik)), y - D, -1, .5);
+  // ince saçak plağı, altında gölge fugası; duvarlar düz beyaz. Dam kulesinin kapısı ve holü teras kulesininkiyle aynı görünür (temsilî: planda dama çıkan merdiven yok)
+  const kapili = (p, y0, y1) => { const r = mp(P.R(2395, -430, 2495, -400)), ho = close(mp(P.R(2330, -400, 2590, -20))), kp = uni(close(r)), h = 2.1, [cx, cz] = P.m([2445, -415]), w = Math.abs(r[1][0] - r[0][0]), t = Math.abs(r[2][1] - r[1][1]);
+    const s = (a, b) => (x, z) => [{ k: ic(x, z, [ho]) ? 'cati|boya_hol' : 'cati|cephe', y0: a, y1: b }]; G.yan(sub(p, ho, kp), s(y0, y1), .4); G.yan(kp, s(y0 + h, y1), .4); G.flat('cati|cephe', kp, y0 + h, -1, .4); G.flat('cati|granit', uni(ho, kp), y0 + .006, 1, .4); G.flat('cati|boya_hol', [ho], y1, -1, .4);
+    const o = new Obj(G, 'cati', cx, cz, 0, true), M = 'kapi_koyu'; for (const q of [-1, 1]) { o.box(M, .045, h, t + .02, q * (w / 2 - .0225), y0, 0, .004); for (const z of [-1, 1]) o.box(M, .075, h + .075, .014, q * (w / 2 + .02), y0, z * (t / 2 + .006), .004); }
+    o.box(M, w - .08, .045, t + .02, 0, y0 + h - .045, 0, .004); for (const z of [-1, 1]) o.box(M, w + .1, .075, .014, 0, y0 + h, z * (t / 2 + .006), .004); o.box('mermer', w, .012, t + .01, 0, y0 - .002, 0, .002);
+    o.box(M, .045, h - .06, w - .1, w / 2 - .02, y0 + .012, t / 2 + (w - .1) / 2 + .02, .004).box('metal', .05, .02, .12, w / 2 - .06, y0 + 1.02, t / 2 + w - .22, .004); // içeri açık kanat
+    for (const y of [.12, .95]) o.box('siyah', 1.3, .04, .04, .35, y0 + y, 1.6, .004); for (let j = 0; j < 12; j++) o.box('siyah', .014, .83, .014, -.28 + j * .115, y0 + .12, 1.6, .002); o.cyl('isik', .13, .02, .1, y1 - .022, 1.5, .13, 20); };
+  const kul = (i, taban, y0) => { const [x0, x1, h] = KULE[i], y1 = taban + h, S = 16, F = 3, p = [k1, k2][i], sac = uni(close(mp(P.R(x0 - S, -430 - S, x1 + S, S)))), fug = uni(close(mp(P.R(x0 + F, -430 + F, x1 - F, -F))));
+    if (i) kapili(p, y0, y1 - .17); else G.yan(p, () => [{ k: 'cati|cephe', y0, y1: y1 - .17 }], .5); G.flat('cati|cephe', sub(p, fug), y1 - .17, 1, .5); G.yan(fug, () => [{ k: 'cati|dograma', y0: y1 - .17, y1: y1 - .11 }], .5);
+    G.flat('cati|cephe_alt', sub(sac, fug), y1 - .11, -1, .4); G.yan(sac, () => [{ k: 'cati|cephe', y0: y1 - .11, y1: y1 - .02 }, { k: 'cati|dograma', y0: y1 - .02, y1 }], .4); G.flat('cati|teras', sac, y1, 1, .6); };
+  const y = P.kot(5) + P.KOT.kat; G.yan(b, () => [{ k: 'cati|bant', y0: y - D, y1: y + .02 }], .5); G.flat('cati|teras', sub(b, k2), y + .02, 1, .5); G.flat('cati|cephe_alt', sub(b, katlar[5].zarf), y - D, -1, .5); parapet(G, 'cati', b[0][0], .5, undefined, y + .02); kul(1, y + .02, y);
+  kul(0, P.kot(5), P.kot(5) + H); G.flat('cati|tavan', uni(close(cekirdek[0].delik)), P.kot(5) + H, -1, .5); G.flat('cati|tavan', uni(close(cekirdek[1].delik)), y - D, -1, .5);
   return G;
 }
 const y3 = v => Math.round(v * 1000) / 1000, y2 = a => a.map(q => q.map(y3)), my = a => a.map(p => p.map(y2));
