@@ -27,13 +27,13 @@
     {"kod": "A3", "kat": 2, "tip": "A3", "giris": 1, "katAd": "Zemin kat", "durum": "satilik", "fiyat": null},
     {"kod": "A4", "kat": 3, "tip": "A4", "giris": 1, "katAd": "1. kat", "durum": "satilik", "fiyat": null},
     {"kod": "A5", "kat": 3, "tip": "A5", "giris": 1, "katAd": "1. kat", "durum": "satilik", "fiyat": null},
-    {"kod": "A6", "kat": 4, "tip": "A6", "giris": 1, "katAd": "2. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
-    {"kod": "A7", "kat": 4, "tip": "A7", "giris": 1, "katAd": "2. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
+    {"kod": "A6", "kat": 4, "tip": "A6", "giris": 1, "katAd": "2. kat", "durum": "satilik", "fiyat": null},
+    {"kod": "A7", "kat": 4, "tip": "A7", "giris": 1, "katAd": "2. kat", "durum": "satilik", "fiyat": null},
     {"kod": "B1", "kat": 3, "tip": "B1", "giris": 2, "katAd": "Zemin kat", "durum": "satilik", "fiyat": null},
-    {"kod": "B2", "kat": 4, "tip": "B2", "giris": 2, "katAd": "1. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
-    {"kod": "B3", "kat": 4, "tip": "B3", "giris": 2, "katAd": "1. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
-    {"kod": "B4", "kat": 5, "tip": "B4", "giris": 2, "katAd": "2. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
-    {"kod": "B5", "kat": 5, "tip": "B5", "giris": 2, "katAd": "2. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
+    {"kod": "B2", "kat": 4, "tip": "B2", "giris": 2, "katAd": "1. kat", "durum": "satilik", "fiyat": null},
+    {"kod": "B3", "kat": 4, "tip": "B3", "giris": 2, "katAd": "1. kat", "durum": "satilik", "fiyat": null},
+    {"kod": "B4", "kat": 5, "tip": "B4", "giris": 2, "katAd": "2. kat", "durum": "satilik", "fiyat": null},
+    {"kod": "B5", "kat": 5, "tip": "B5", "giris": 2, "katAd": "2. kat", "durum": "satilik", "fiyat": null},
     {"kod": "D", "kat": 3, "tip": "D", "giris": 2, "katAd": "Zemin kat", "durum": "satilik", "fiyat": null}
   ]
 }

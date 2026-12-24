@@ -14,7 +14,7 @@ export const plan = proje.plan as Plan1, plan2 = proje.plan as Plan2, ortak = pr
 export const MODEL = IKI ? './model/saricalar/' : './model/', DOKU = IKI ? 'saricalar/' : '';
 export type Durum = 'satilik' | 'rezerve' | 'satildi';
 /** kat: döşeme düzeni (ikinci projede iki giriş aynı düzeni paylaşır), katAd: o girişteki adı */
-export type Daire = { kod: string; kat: number; tip: string; durum: Durum; fiyat: string | null; deniz?: boolean | string; giris?: number; no?: number; katAd?: string };
+export type Daire = { kod: string; kat: number; tip: string; durum: Durum; fiyat: string | null; deniz?: boolean; giris?: number; no?: number; katAd?: string };
 export type Tip = { ad: string; oda: string; net: number; balkon: number; brut: number | null; cephe: string; temsili?: boolean };
 export type Veri = { proje: { ad: string; konum: string; ornekVeri: boolean; whatsapp: string; telefon: string }; tipler: Record<string, Tip>; daireler: Daire[] };
 export const DURUM: Record<Durum, string> = { satilik: 'Satılık', rezerve: 'Rezerve', satildi: 'Satıldı' };
