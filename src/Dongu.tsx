@@ -13,16 +13,16 @@ export default function Dongu() {
     const q = new URLSearchParams(location.search).get('kalite'), mobil = matchMedia('(pointer: coarse)').matches;
     // telefon: hareket ederken de ekranın ~%83'ü çizilir (düşük çözünürlük hareket bulanıklığı gibi görünüyordu); yetişemeyen cihazda basamak kendiliğinden iner
     let b = q ? { dusuk: son1('dusuk'), orta: BASAMAK.findIndex(([k, d]) => k === 'orta' && d >= Math.min(1.6, ekran)), yuksek: tepe }[q] ?? ilkY : 0, ilk = 0, guc: Guc = 'denge'; const sec = (g: Guc) => { guc = g; ilk = b = g === 'serin' ? BASAMAK.reduce((a, [k, d], i) => (k === 'orta' && d <= 1.6 ? i : a), 0) : g === 'denge' && mobil ? son1('orta') : ilkY; tavan = g === 'tam' || (g === 'denge' && !mobil) ? tepe : b; kotu = onceki = iyi = isi = 0; dur = false; bekleyen = true; };
-    let bekleyen = false, cizimde = false, son = performance.now(), ciz = 0, once = 0, id = 0, top = 0, say = 0, iyi = 0, tavan = tepe, isi = 0, kotu = 0, onceki = 0, dur = !!q, bekle = son + 3500, kim = son, net = false, dokun = false; const K = new Float64Array(8);
+    let bekleyen = false, cizimde = false, son = performance.now(), ciz = 0, once = 0, id = 0, top = 0, say = 0, iyi = 0, tavan = tepe, isi = 0, kotu = 0, onceki = 0, dur = !!q, bekle = son + 3500, kim = son, net = false, dokun = false, saat: ReturnType<typeof setTimeout> | 0 = 0, uyku = 0; const K = new Float64Array(8);
     // tuval sabit kalır; hareketteyken yalnız sahne daha düşük çözünürlükte çizilip keskinleştirilerek büyütülür
-    const tuval = () => Math.min(ekran, Math.max(1, Math.sqrt(6.5e6 / alan())), BASAMAK[b][0] === 'dusuk' ? 1.5 : 9), yuruyen = () => Math.min(BASAMAK[b][1] * (mobil && !q && guc === 'denge' && isi > 40 ? .88 : 1), tuval(), Math.max(1, Math.sqrt(5e6 / alan()))), duran = () => Math.min(tuval(), Math.max(BASAMAK[b][1], guc === 'serin' ? 1.8 : 0) * 1.75), olcek = () => { efekt.net = net; efekt.olcek = Math.min(1, (net ? duran() : yuruyen()) / tuval()); };
+    const tuval = () => Math.min(ekran, Math.max(1, Math.sqrt(6.5e6 / alan())), BASAMAK[b][0] === 'dusuk' ? 1.5 : 9), yuruyen = () => Math.min(BASAMAK[b][1] * (mobil && !q && guc === 'denge' ? (isi > 40 ? .8 : isi > 15 ? .9 : 1) : 1), tuval(), Math.max(1, Math.sqrt(5e6 / alan()))), duran = () => Math.min(tuval(), Math.max(BASAMAK[b][1], guc === 'serin' ? 1.8 : 0) * 1.75), olcek = () => { efekt.net = net; efekt.olcek = Math.min(1, (net ? duran() : yuruyen()) / tuval()); };
     // Tuval boyutu değişince görüntü silinir. Basamak bu yüzden karenin sonunda değil, bir sonraki karenin başında, çizimden hemen önce değiştirilir (yoksa bir kare simsiyah kalır).
     const uygula = () => { bekleyen = false; net = false; get().setDpr(tuval()); olcek(); const k = BASAMAK[b][0]; if (useS.getState().kalite !== k) useS.getState().set({ kalite: k }); top = say = 0; bekle = performance.now() + 1500; };
     const netlik = (n: boolean) => { if (net === n) return; net = n; olcek(); top = say = 0; bekle = performance.now() + 250; };
     if (!q) { let g: string | null = null; try { g = localStorage.getItem('guc'); } catch { /* gizli sekme */ } sec(g === 'serin' || g === 'tam' ? g : 'denge'); useS.getState().set({ guc }); }
     uygula();
     if (location.hash === '#test') (window as unknown as { __r3: typeof get }).__r3 = get;
-    const canli = () => { son = performance.now(); }, bas = () => { canli(); dokun = true; }, birak = () => { canli(); dokun = false; };
+    const canli = () => { son = performance.now(); if (saat) { clearTimeout(saat); saat = 0; id = requestAnimationFrame(f); } }, bas = () => { canli(); dokun = true; }, birak = () => { canli(); dokun = false; };
     const olay = [['pointerdown', bas], ['pointerup', birak], ['pointercancel', birak], ['pointermove', canli], ['wheel', canli], ['keydown', canli], ['keyup', canli], ['resize', () => { canli(); bekleyen = true; }]] as const; olay.forEach(([e, f]) => addEventListener(e, f, { passive: true })); const cikar = useS.subscribe(s => { canli(); if (!q && s.guc !== guc) { sec(s.guc); try { localStorage.setItem('guc', s.guc); } catch { /* gizli sekme */ } } });
     // Pencere/adres çubuğu boyu değişince de aynı anda yeniden çiz
     const boy = depo.subscribe((a, o) => { if ((a.size.width !== o.size.width || a.size.height !== o.size.height) && !cizimde) { cizimde = true; a.advance(performance.now() / 1000); cizimde = false; } });
@@ -35,19 +35,21 @@ export default function Dongu() {
         onceki = ort; iyi = 0; if (b > 0) { b = Math.max(0, b - (ort > 48 ? 2 : 1)); tavan = b; bekleyen = true; }
       } else { onceki = 0; kotu = 0; if (guc !== 'serin' && ort < 17.8 && b < tavan) { if (++iyi >= 3) { iyi = 0; b++; bekleyen = true; } } else iyi = 0; }
     };
-    const f = (t: number) => {
-      id = requestAnimationFrame(f); const o = useS.getState(), an = performance.now(), bos = an - son, akt = !net && (bos < 2600 || o.donus || Math.abs(giris.jx) + Math.abs(giris.jy) > .01);
-      // 120 Hz ekranda 60 kare yeter; kendi kendine dönerken telefonda 30. Kamera dururken kıpırdayan tek şey trafik, deniz ve yağmurdur: önce 24, sonra 12, uzun süre dokunulmazsa 2 kare; daire içinde daha da az.
-      const ic = o.mod === 'yuru' && o.yuruKat > 0, ak = guc === 'serin' ? 29 : 10.5, ara = dokun ? ak : akt ? (mobil && o.donus && bos > 400 ? 29 : ak) : guc === 'tam' ? 30 : bos > 45000 ? 490 : bos > 12000 ? (ic ? 240 : guc === 'serin' ? 160 : 80) : ic || guc === 'serin' ? 95 : 39;
-      if (o.ara) { once = 0; son = an; return; } // ana sayfa açık: 3B durur, telefon ısınmaz
+    // Seyrek çizilirken ekran her tazelendiğinde boşuna uyanılmaz: sıradaki kareye kadar uyunur, dokununca hemen uyanılır (canli)
+    const f = (t: number) => { uyku = 0; kare(t); if (uyku > 60) saat = setTimeout(() => { saat = 0; id = requestAnimationFrame(f); }, uyku - 18); else id = requestAnimationFrame(f); };
+    const kare = (t: number) => {
+      const o = useS.getState(), an = performance.now(), bos = an - son, akt = !net && (bos < 2600 || o.donus || Math.abs(giris.jx) + Math.abs(giris.jy) + Math.abs(giris.jz) > .01 || !!giris.hedef);
+      // 120 Hz ekranda 60 kare yeter; kendi kendine dönerken telefonda 30. Kamera dururken kıpırdayan tek şey trafik, deniz ve yağmurdur: önce 24, sonra 12, uzun süre dokunulmazsa 2 kare; daire içinde daha da az. Telefonda bu inişler çok daha erken (2,5 / 8 / 25 sn).
+      const ic = o.mod === 'yuru' && o.yuruKat > 0, ak = guc === 'serin' ? 29 : 10.5, ara = dokun ? ak : akt ? (mobil && o.donus && bos > 400 ? 29 : ak) : guc === 'tam' ? 30 : guc === 'denge' && !mobil ? (bos > 45000 ? 490 : bos > 12000 ? (ic ? 240 : 80) : ic ? 95 : 39) : bos > 25000 ? 490 : bos > 8000 ? (ic ? 490 : 160) : bos > 2500 ? (ic ? 240 : 80) : ic || guc === 'serin' ? 95 : 39;
+      if (o.ara) { once = 0; son = an; uyku = 300; return; } // ana sayfa açık: 3B durur, telefon ısınmaz
       if (!o.hazir) { son = an; bekle = an + 1500; if (t - ciz < 1000) return; } // yükleme ekranının arkasında boşuna çizilmez: açılış hızlanır
       if (t - ciz < ara) { if (!akt) once = 0; return; }
       if (net ? dokun || an - kim < 60 : o.hazir && !o.donus && !dokun && an - kim > 160 && an > bekle - 1350 && (BASAMAK[b][0] === 'orta' || duran() > yuruyen() * 1.05)) netlik(!net);
-      if (bekleyen) uygula(); isi = Math.max(0, Math.min(90, isi + (net ? -.35 : 1) * Math.min(.5, (t - ciz) / 1000))); ciz = t; cizimde = true; get().advance(t / 1000); cizimde = false; if (oynadi()) { kim = performance.now(); son = kim; }
+      if (bekleyen) uygula(); isi = Math.max(0, Math.min(90, isi + (net ? -.35 : 1) * Math.min(.5, (t - ciz) / 1000))); ciz = t; cizimde = true; get().advance(t / 1000); cizimde = false; if (oynadi()) { kim = performance.now(); son = kim; } else if (o.hazir && net && !dokun) uyku = ara;
       if (akt && ara === ak && once && o.hazir && t > bekle) olc(t - once); once = akt ? t : 0;
     };
     id = requestAnimationFrame(f);
-    return () => { cancelAnimationFrame(id); olay.forEach(([e, f]) => removeEventListener(e, f)); cikar(); boy(); };
+    return () => { cancelAnimationFrame(id); if (saat) clearTimeout(saat); olay.forEach(([e, f]) => removeEventListener(e, f)); cikar(); boy(); };
   }, [depo]); // eslint-disable-line
   return null;
 }

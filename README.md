@@ -35,6 +35,7 @@ npm run model      # 3B modeli plandan yeniden üretir (~3 dk)
 `out/` klasörü herhangi bir statik sunucuda (GitHub Pages, Vercel, Netlify, kendi alan adınız) çalışır.
 
 ## Kaynaklar ve lisanslar
+- **Dağlar ve arazi:** Contains modified Copernicus Sentinel data 2026. Copernicus DEM GLO-30: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Yakın arazi: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM vb.). Kaya dokusu: Poly Haven (CC0).
 - **Harita:** `model/harita.json` yol ve bina izleri © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), Microsoft ML Buildings ve [Overture Maps](https://overturemaps.org) verisinden üretildi; bu dosya [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) ile paylaşılır.
 - **Gökyüzü, ağaç, toprak ve kaya taramaları:** Poly Haven (CC0). **Arazi yüksekliği:** açık Terrarium/SRTM verisi.
 - **Araç modelleri** (Sketchfab, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); görünmeyen parçalar çıkarıldı, sadeleştirildi, yeniden boyandı):

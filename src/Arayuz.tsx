@@ -29,7 +29,7 @@ export function Plan2D({ tip, konum, sec }: { tip: 'A' | 'B' | null; konum?: boo
 
 const UYG = process.env.NEXT_PUBLIC_UYG === '1';
 const Ik = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
-const I = { cik: 'M15 5l-7 7 7 7', harita: 'M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20', ayar: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', kur: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14', ev: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', ust: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', gun: 'M12 7a5 5 0 100 10 5 5 0 000-10zM12 1v2M12 21v2M3 12H1M23 12h-2M5 5L3.6 3.6M20.4 20.4L19 19M19 5l1.4-1.4M3.6 20.4L5 19', dogum: 'M3 18h18M7 18a5 5 0 0110 0M12 9V3M9 6l3-3 3 3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', batim: 'M3 18h18M7 18a5 5 0 0110 0M12 3v6M9 6l3 3 3-3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', bulut: 'M7 19a4 4 0 01-.5-7.97A5.5 5.5 0 0117 10.5 4.2 4.2 0 0117 19zM9 5.2A4 4 0 0116 6', yagmur: 'M7 15a4 4 0 01-.5-7.97A5.5 5.5 0 0117 6.5 4.2 4.2 0 0117 15M8 18l-1 3M12.5 18l-1 3M17 18l-1 3', ay: 'M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z', mob: 'M5 11V7a2 2 0 012-2h10a2 2 0 012 2v4M3 12a2 2 0 014 0v3h10v-3a2 2 0 014 0v6H3zM6 18v2M18 18v2', don: 'M20 12a8 8 0 11-2.5-5.8M20 3v4h-4', x: 'M6 6l12 12M18 6L6 18', liste: 'M4 6h16M4 12h16M4 18h16', bak: 'M12 5v14M5 12h14' };
+const I = { cik: 'M15 5l-7 7 7 7', harita: 'M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20', ayar: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', kur: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14', ev: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', ust: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', gun: 'M12 7a5 5 0 100 10 5 5 0 000-10zM12 1v2M12 21v2M3 12H1M23 12h-2M5 5L3.6 3.6M20.4 20.4L19 19M19 5l1.4-1.4M3.6 20.4L5 19', dogum: 'M3 18h18M7 18a5 5 0 0110 0M12 9V3M9 6l3-3 3 3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', batim: 'M3 18h18M7 18a5 5 0 0110 0M12 3v6M9 6l3 3 3-3M4.5 11.5l1.5 1.2M19.5 11.5L18 12.7', bulut: 'M7 19a4 4 0 01-.5-7.97A5.5 5.5 0 0117 10.5 4.2 4.2 0 0117 19zM9 5.2A4 4 0 0116 6', yagmur: 'M7 15a4 4 0 01-.5-7.97A5.5 5.5 0 0117 6.5 4.2 4.2 0 0117 15M8 18l-1 3M12.5 18l-1 3M17 18l-1 3', ay: 'M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z', mob: 'M5 11V7a2 2 0 012-2h10a2 2 0 012 2v4M3 12a2 2 0 014 0v3h10v-3a2 2 0 014 0v6H3zM6 18v2M18 18v2', uc: 'M21 3L3 10.5l7 3.5 3.5 7zM10 14L21 3', yukari: 'M6 15l6-6 6 6', asagi: 'M6 9l6 6 6-6', don: 'M20 12a8 8 0 11-2.5-5.8M20 3v4h-4', x: 'M6 6l12 12M18 6L6 18', liste: 'M4 6h16M4 12h16M4 18h16', bak: 'M12 5v14M5 12h14' };
 
 const ARAC = [['Nissan Sylphy ev 2018', 'Davidson', '26b14a10024e4a3ca5f27af75b0d6d88'], ['Kia Sportage (SL 2011-2014)', 'farhad.Guli', 'f15205a444fb42f7a2ebf6765a36026a'], ['Gourami - Luxury Saloon', 'Fishboe', 'bf29aca039c447ab913608e3f6818875'], ['Mercedes S-class', 'SipanBareyan', '8095e37cc664438d9e0995481280da97']];
 const Nokta = ({ d }: { d: Daire['durum'] }) => <i className={'nk ' + d} aria-hidden />;
@@ -41,7 +41,7 @@ function Liste() {
       <button className="oto" onClick={() => { set({ panel: false }); gir('otopark', 0); }}>Otoparkı gez</button></div>
     <p className="lej">{(['satilik', 'rezerve', 'satildi'] as const).map(d => <span key={d}><Nokta d={d} />{DURUM[d]}</span>)}</p>
     <p className="kucuk">{veri.proje.ornekVeri && 'Durumlar örnektir. '}Ölçüler kat planından alındı; eşya, çevre ve araçlar temsilîdir.</p>
-    <details className="kucuk"><summary>Kaynaklar</summary><p>Yollar ve bina izleri: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap katkıcıları</a> (ODbL), Microsoft ML Buildings, Overture Maps. Doku ve gökyüzü: Poly Haven (CC0). Araç modelleri (CC BY 4.0, sadeleştirildi): {ARAC.map(([ad, k, id], i) => <span key={id}>{i > 0 && ', '}<a href={'https://sketchfab.com/3d-models/' + id} target="_blank" rel="noreferrer">{ad}</a> – {k}</span>)}.</p></details>
+    <details className="kucuk"><summary>Kaynaklar</summary><p>Yollar ve bina izleri: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap katkıcıları</a> (ODbL), Microsoft ML Buildings, Overture Maps. Dağlar ve arazi: Copernicus Sentinel verisi (2026, işlendi), Copernicus DEM GLO-30 (© DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018; AB ve ESA tarafından Copernicus kapsamında sağlanır), Terrain Tiles (SRTM). Doku ve gökyüzü: Poly Haven (CC0). Araç modelleri (CC BY 4.0, sadeleştirildi): {ARAC.map(([ad, k, id], i) => <span key={id}>{i > 0 && ', '}<a href={'https://sketchfab.com/3d-models/' + id} target="_blank" rel="noreferrer">{ad}</a> – {k}</span>)}.</p></details>
   </section>;
 }
 function Kart({ d }: { d: Daire }) {
@@ -89,7 +89,7 @@ function Joystick() {
   const r = useRef<HTMLDivElement>(null), t = useRef<HTMLDivElement>(null), id = useRef(-1);
   const g = (e: React.PointerEvent) => { if (e.pointerId !== id.current) return; const b = r.current!.getBoundingClientRect(), R = b.width / 2; let x = (e.clientX - b.left - R) / (R * .72), y = (e.clientY - b.top - R) / (R * .72); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } giris.jx = x; giris.jy = -y; t.current!.style.transform = `translate(${x * R * .55}px,${y * R * .55}px)`; };
   const b = () => { id.current = -1; giris.jx = giris.jy = 0; if (t.current) t.current.style.transform = ''; }; useEffect(() => b, []);
-  return <div className="joy" ref={r} aria-label="Yürüme kolu" onPointerDown={e => { id.current = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); g(e); }} onPointerMove={g} onPointerUp={b} onPointerCancel={b}><div ref={t} /></div>;
+  return <div className="joy" ref={r} aria-label="Hareket kolu" onPointerDown={e => { id.current = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); g(e); }} onPointerMove={g} onPointerUp={b} onPointerCancel={b}><div ref={t} /></div>;
 }
 function YuruArayuz() {
   const { oda, yuruKat, lift, gir, cik, set, isinla } = useS(), dar = () => innerWidth < 900 || innerHeight < 500, [har, setHar] = useState(() => !dar()), [ipucu, setIp] = useState(true), o = plan.odalar.find(q => q.id === oda);
@@ -103,8 +103,23 @@ function YuruArayuz() {
     <Joystick />
   </>;
 }
+// Serbest uçuş: gidilecek yer (x, y, z) ve oradan bakılan nokta
+const YER: [string, number[]][] = [['Bina', [38, 24, -42, 0, 8, 0]], ['Sahil', [-150, 45, 420, -520, -30, 900]], ['Orman', [120, 70, -160, -60, 30, -900]], ['Dağlar', [-3950, 400, -3650, -6400, 250, -6200]]];
+function UcusArayuz() {
+  const { cik } = useS(), y = useRef<HTMLSpanElement>(null), [ipucu, setIp] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setIp(false), 7000), i = setInterval(() => { if (y.current) y.current.textContent = Math.round(giris.yuk).toLocaleString('tr-TR') + ' m'; }, 200); return () => { clearTimeout(t); clearInterval(i); giris.jz = 0; giris.hedef = null; }; }, []);
+  const dg = (k: number) => ({ onPointerDown: (e: React.PointerEvent) => { e.currentTarget.setPointerCapture(e.pointerId); giris.jz = k; }, onPointerUp: () => { giris.jz = 0; }, onPointerCancel: () => { giris.jz = 0; }, onContextMenu: (e: React.MouseEvent) => e.preventDefault() });
+  return <>
+    <button className="cik" onClick={cik} aria-label="Uçuştan çık"><Ik d={I.cik} /><span>Uçuş</span></button>
+    <p className="rakim">Rakım <span ref={y}>0 m</span></p>
+    <div className="yerler" role="group" aria-label="Uçulacak yer">{YER.map(([a, h]) => <button key={a} onClick={() => { giris.hedef = h; }}>{a}</button>)}</div>
+    <div className="yuksel"><button aria-label="Yüksel" {...dg(1)}><Ik d={I.yukari} /></button><button aria-label="Alçal" {...dg(-1)}><Ik d={I.asagi} /></button></div>
+    {ipucu && <p className="ipucu"><span className="fare">Uçmak için W A S D, bakmak için sürükleyin, yükselmek için boşluk.</span><span className="dok">Soldaki kolla uçun, bakmak için kaydırın.</span></p>}
+    <Joystick />
+  </>;
+}
 export default function Arayuz() {
-  const { veri, mod, panel, set, hazir, daire, gir } = useS(), { progress } = useProgress(), d = veri?.daireler.find(q => q.kod === daire);
+  const { veri, mod, panel, set, hazir, daire, gir, ucus } = useS(), { progress } = useProgress(), d = veri?.daireler.find(q => q.kod === daire);
   useEffect(() => { if (innerWidth > 900 && innerHeight > 560) set({ panel: true }); }, [set]);
   return <div className={'ui ' + mod}>
     {!hazir && <div className="yukle"><div><Logo /><div className="cubuk"><i style={{ width: Math.max(6, progress) + '%' }} /></div><p>3B model yükleniyor</p></div></div>}
@@ -113,6 +128,7 @@ export default function Arayuz() {
       {(d || panel) && <aside className={'panel' + (d ? ' kartli' : '')}>{d ? <Kart d={d} /> : <Liste />}</aside>}
       <Kars /></>}
     {mod === 'yuru' && <YuruArayuz key="y" />}
-    <nav className="arac" aria-label="Menü">{mod === 'dis' && <button className="dl" aria-expanded={panel} onClick={() => set({ panel: d ? true : !panel, daire: null })}>Daireler</button>}{mod === 'dis' && <button className="gez" aria-label="İçeriyi gez" onClick={() => gir((d?.tip ?? 'A') + '-salon', d?.kat ?? 5)}><Ik d={I.ev} />Gez</button>}<Ayarlar /></nav>
+    {mod === 'uc' && <UcusArayuz key="u" />}
+    <nav className="arac" aria-label="Menü">{mod === 'dis' && <button className="dl" aria-expanded={panel} onClick={() => set({ panel: d ? true : !panel, daire: null })}>Daireler</button>}{mod === 'dis' && <button className="gez" aria-label="İçeriyi gez" onClick={() => gir((d?.tip ?? 'A') + '-salon', d?.kat ?? 5)}><Ik d={I.ev} />Gez</button>}{mod === 'dis' && <button className="gez" aria-label="Serbest uçuş" onClick={ucus}><Ik d={I.uc} />Uç</button>}<Ayarlar /></nav>
   </div>;
 }
