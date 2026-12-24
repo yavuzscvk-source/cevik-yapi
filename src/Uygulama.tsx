@@ -3,10 +3,14 @@ import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode 
 import projeler from '../data/projeler.json';
 import { Logo } from './Marka';
 import { acikProje, projeyeGit } from './gezinti';
+import { planAl, type Kimlik } from './proje';
 import './stil.css'; import './ana.css';
 
-type Proje = { id: string; ad: string; konum?: string; metin: string; yakinda?: boolean; kapak?: string[]; daireler?: string[][]; foto?: string[][] };
-const indir = () => import('./Showroom'), Showroom = lazy(indir);
+type Proje = { id: string; ad: string; ek?: string; konum?: string; metin: string; yakinda?: boolean; kapak?: string[]; daireler?: string[][]; foto?: string[][] };
+// Sahne tek projeyle kurulur: önce planı iner, sonra kodu. Başka proje açılırsa sayfa yenilenir (adres sonu o projeyi gösterir).
+let kim: Kimlik | null = null, soz: ReturnType<typeof yukle> | null = null;
+const yukle = (id: Kimlik) => planAl(id).then(() => import('./Showroom'));
+const indir = (id: Kimlik) => { kim ??= id; return (soz ??= yukle(kim).catch(e => { soz = null; throw e; })); }, Showroom = lazy(() => indir(acikProje() ?? kim ?? 'cevik-yapi'));
 
 /** 3B kodu inemezse (bağlantı koptu) boş ekran yerine yeniden deneme düğmesi */
 class Yakala extends Component<{ children: ReactNode }, { hata: boolean }> {
@@ -20,7 +24,7 @@ function Kart({ p, ilk }: { p: Proje; ilk: boolean }) {
   return <article className="proje">
     <button className="kapak" onClick={ac} aria-label={`${p.ad} projesini 3B gez`} tabIndex={-1}><img src={`./foto/${p.kapak![0]}.webp`} alt={p.kapak![1]} width={1200} height={1500} fetchPriority={ilk ? 'high' : undefined} loading={ilk ? undefined : 'lazy'} /></button>
     <div className="bilgi">
-      <h1>{p.ad}</h1><p className="konum">{p.konum}</p><p className="metin">{p.metin}</p>
+      <h1 aria-label={p.ad}><Logo />{p.ek && <span>{p.ek}</span>}</h1><p className="konum">{p.konum}</p><p className="metin">{p.metin}</p>
       <button className="dugme" onClick={ac}>3B gez</button>
       <dl>{p.daireler!.map(([t, m]) => <div key={t}><dt>{t}</dt><dd>{m}</dd></div>)}</dl>
     </div>
@@ -30,10 +34,10 @@ function Kart({ p, ilk }: { p: Proje; ilk: boolean }) {
 export default function Uygulama() {
   const [acik, setAcik] = useState<string | null>(null), [kuruldu, setK] = useState(false), ana = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const oku = () => { const p = acikProje(); setAcik(p); if (p) setK(true); }; oku();
+    const oku = () => { const p = acikProje(); if (p && kim && kim !== p) { location.reload(); return; } if (p) kim ??= p; setAcik(p); if (p) setK(true); }; oku();
     addEventListener('hashchange', oku); addEventListener('popstate', oku);
     // ana sayfa okunurken 3B kodu arkada iner; veri tasarrufu açıksa beklenir
-    const b = (navigator as unknown as { connection?: { saveData?: boolean } }).connection, t = b?.saveData ? 0 : window.setTimeout(() => { indir().catch(() => undefined); }, 1500);
+    const b = (navigator as unknown as { connection?: { saveData?: boolean } }).connection, t = b?.saveData ? 0 : window.setTimeout(() => { indir('cevik-yapi').catch(() => undefined); }, 1500);
     return () => { removeEventListener('hashchange', oku); removeEventListener('popstate', oku); clearTimeout(t); };
   }, []);
   // 3B bir kez kurulur, ana sayfaya dönünce yalnız durur (store `ara`): ikinci açılış beklemeden gelir

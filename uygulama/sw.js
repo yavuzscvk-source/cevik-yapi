@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma. DOSYA tablosunu (yol → içerik özeti) uygulama/sw.mjs derlemeden sonra doldurur.
 // Açılan sürüm baştan sona aynı dosyalardan gelir; yeni sürüm arkada iner, bir sonraki açılışta devreye girer. Satış verisi her açılışta ağdan tazelenir.
-const DOSYA = {}, AD = 'cevik-yapi', KOK = new URL('./', self.location).pathname, VERI = 'veri/daireler.json';
+const DOSYA = {}, AD = 'cevik-yapi', KOK = new URL('./', self.location).pathname, VERI = /^veri\/.*\.json$/;
 const anahtar = y => `${KOK}${y}?h=${DOSYA[y]}`;
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(AD), l = Object.keys(DOSYA), indir = async () => { for (let y; (y = l.shift()) !== undefined;) { if (await c.match(anahtar(y))) continue; const r = await fetch(KOK + (y === 'index.html' ? '' : y), { cache: 'no-cache' }); if (!r.ok) throw new Error(y); await c.put(anahtar(y), r); } };
@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
   const y = decodeURI(u.pathname.slice(KOK.length)) || 'index.html'; if (!(y in DOSYA)) return;
   e.respondWith((async () => {
     const c = await caches.open(AD);
-    if (y === VERI) try { const r = await fetch(e.request, { cache: 'no-cache', signal: AbortSignal.timeout(4000) }); if (r.ok) { e.waitUntil(c.put(anahtar(y), r.clone())); return r; } } catch { /* çevrimdışı: kayıtlı olan */ }
+    if (VERI.test(y)) try { const r = await fetch(e.request, { cache: 'no-cache', signal: AbortSignal.timeout(4000) }); if (r.ok) { e.waitUntil(c.put(anahtar(y), r.clone())); return r; } } catch { /* çevrimdışı: kayıtlı olan */ }
     return await c.match(anahtar(y)) ?? fetch(e.request);
   })());
 });

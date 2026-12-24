@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { doku, isikYama } from './malzeme';
-import { plan } from './veri';
+import { ISIK, doku, isikYama } from './malzeme';
+import { IKI, plan } from './veri';
 // Yaprak kartlarından ağaç/çalı: normaller dışa bakar, gövde ortası koyudur.
 function kume(n: number, ry: number, rx: number, y0: number, kart: number, tohum: number, sivri = 0, igne = 0) {
   const p: number[] = [], nn: number[] = [], uv: number[] = [], b: number[] = [], id: number[] = []; let s = tohum; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3();
@@ -13,12 +13,12 @@ function kume(n: number, ry: number, rx: number, y0: number, kart: number, tohum
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('_bake', new THREE.Float32BufferAttribute(b, 4)); g.setIndex(id); return g;
 }
 export function bitkiler() {
-  const grup = new THREE.Group(), yap = isikYama(new THREE.MeshStandardMaterial({ map: doku('dal'), alphaTest: .4, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0 }), 0, false, s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  const grup = new THREE.Group(), yap = isikYama(new THREE.MeshStandardMaterial({ map: doku('dal'), alphaTest: .4, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0 }), 0, false, s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); s.uniforms.uRz = ISIK.ruzgar; s.vertexShader = 'uniform float uT, uRz;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef USE_INSTANCING
-float rz = uT * 1.5 + instanceMatrix[3].x * .35 + instanceMatrix[3].z * .27; transformed.xz += vec2(sin(rz), cos(rz * .83)) * .018 * position.y + vec2(sin(uT * 4.1 + position.x * 7. + rz), cos(uT * 3.6 + position.z * 6.)) * .012;
+float rz = uT * 1.5 + instanceMatrix[3].x * .35 + instanceMatrix[3].z * .27; transformed.xz += (vec2(sin(rz), cos(rz * .83)) * .018 + vec2(.02, .012) * max(uRz - 1., 0.) * (1. + .6 * sin(rz * .6))) * uRz * position.y + sqrt(uRz) * vec2(sin(uT * 4.1 + position.x * 7. + rz), cos(uT * 3.6 + position.z * 6.)) * .012;
 #endif`); });
   const govde = isikYama(new THREE.MeshStandardMaterial({ color: '#5e5348', roughness: 1 }));
-  const tur: Record<string, [THREE.BufferGeometry, string[]]> = { agac: [kume(110, 2.3, 2.6, 2.1, .62, 3), ['#b4c98a', '#a3bd80', '#c3c690']], selvi: [kume(120, 4.4, .95, .3, .5, 9, .8, 1), ['#7fae7c', '#8cb684']], cali: [kume(34, .62, .72, 0, .3, 5), ['#a5c07a', '#b3c784']] };
+  const tur: Record<string, [THREE.BufferGeometry, string[]]> = { agac: [kume(260, 2.3, 2.6, 2.1, .44, 3), ['#b9c69a', '#abbb90', '#c3c49b']], selvi: [kume(120, 4.4, .95, .3, .5, 9, .8, 1), ['#7fae7c', '#8cb684']], cali: [kume(34, .62, .72, 0, .3, 5), ['#a5c07a', '#b3c784']] };
   const uzakG: Record<string, THREE.BufferGeometry> = { agac: kume(30, 2.3, 2.6, 2.1, 1.16, 3), selvi: kume(32, 4.4, .95, .3, .92, 9, .8, 1), cali: kume(14, .62, .72, 0, .46, 5) }; // uzakta daha az yaprak kartı
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
   for (const [ad, [geo, renk]] of Object.entries(tur)) {
@@ -31,7 +31,7 @@ float rz = uT * 1.5 + instanceMatrix[3].x * .35 + instanceMatrix[3].z * .27; tra
     }
   }
   // bahçe çimi: ince yaprak demetleri
-  { let s = 21; const r = () => (s = (s * 48271) % 2147483647) / 2147483647, pp: number[] = [], nn: number[] = [], bk: number[] = []; for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * .09, x = Math.cos(a) * d, z = Math.sin(a) * d, h = .05 + r() * .06, w = .005, e = r() * 6.28, ex = (r() - .5) * .06, ez = (r() - .5) * .06; for (const [dx, y, k] of [[-w, 0, .3], [w, 0, .3], [0, h, .95]]) { pp.push(x + Math.cos(e) * dx + (y ? ex : 0), y, z + Math.sin(e) * dx + (y ? ez : 0)); nn.push(0, 1, 0); const v = Math.sqrt(k); bk.push(v, .15, v, .15); } }
+  if (!IKI) { let s = 21; const r = () => (s = (s * 48271) % 2147483647) / 2147483647, pp: number[] = [], nn: number[] = [], bk: number[] = []; for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * .09, x = Math.cos(a) * d, z = Math.sin(a) * d, h = .05 + r() * .06, w = .005, e = r() * 6.28, ex = (r() - .5) * .06, ez = (r() - .5) * .06; for (const [dx, y, k] of [[-w, 0, .3], [w, 0, .3], [0, h, .95]]) { pp.push(x + Math.cos(e) * dx + (y ? ex : 0), y, z + Math.sin(e) * dx + (y ? ez : 0)); nn.push(0, 1, 0); const v = Math.sqrt(k); bk.push(v, .15, v, .15); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('_bake', new THREE.Float32BufferAttribute(bk, 4)); const mt = isikYama(new THREE.MeshStandardMaterial({ color: '#8fae4e', side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0 }), 0, false, s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); }), n = 5200, im = new THREE.InstancedMesh(g, mt, n);
     for (let i = 0; i < n; i++) { const dogu = r() < .6, on = i % 7 === 0, sol = r() < .5, x = on ? (sol ? -9.5 + r() * 5.9 : 5.6 + r() * 8) : dogu ? 9.35 + r() * 4.2 : -9.4 + r() * 18.6, z = on ? -13.9 - r() * 4 : dogu ? -13.4 + r() * 27 : 10.8 + r() * 2.8; m.compose(new THREE.Vector3(x, .04, z), q.setFromAxisAngle(Y, r() * 6.28), new THREE.Vector3(1, .7 + r() * .8, 1).multiplyScalar(1 + r() * .5)); im.setMatrixAt(i, m); im.setColorAt(i, c.set(['#dfe8b8', '#c3d79a', '#eadfae'][i % 3])); } im.computeBoundingSphere(); im.receiveShadow = true; im.userData.cim = true; im.userData.tam = n; grup.add(im); }
   return grup;

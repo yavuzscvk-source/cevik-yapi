@@ -1,0 +1,39 @@
+{
+  "proje": {
+    "ad": "Çevik Yapı Sarıcalar",
+    "konum": "Sarıcalar, Silifke / Mersin",
+    "ornekVeri": true,
+    "whatsapp": "",
+    "telefon": ""
+  },
+  "tipler": {
+    "A1": {"ad": "1+1", "oda": "1 yatak odası, salon-mutfak", "net": 45.2, "balkon": 0, "brut": null, "cephe": "", "temsili": true},
+    "A2": {"ad": "2+1", "oda": "2 yatak odası, salon-mutfak", "net": 63.6, "balkon": 5.17, "brut": null, "cephe": "", "temsili": false},
+    "A3": {"ad": "2+1", "oda": "2 yatak odası, salon-mutfak", "net": 55.9, "balkon": 0, "brut": null, "cephe": "", "temsili": true},
+    "A4": {"ad": "2+1", "oda": "2 yatak odası, salon-mutfak", "net": 63.6, "balkon": 5.17, "brut": null, "cephe": "", "temsili": false},
+    "A5": {"ad": "2+1", "oda": "2 yatak odası, salon-mutfak", "net": 62.8, "balkon": 4.94, "brut": null, "cephe": "", "temsili": false},
+    "A6": {"ad": "2+1", "oda": "2 yatak odası, salon-mutfak", "net": 63.6, "balkon": 5.17, "brut": null, "cephe": "", "temsili": false},
+    "A7": {"ad": "2+1", "oda": "2 yatak odası, salon-mutfak", "net": 62.8, "balkon": 4.94, "brut": null, "cephe": "", "temsili": false},
+    "B1": {"ad": "1+1", "oda": "1 yatak odası, salon-mutfak", "net": 43.5, "balkon": 3.29, "brut": null, "cephe": "", "temsili": false},
+    "B2": {"ad": "1+1", "oda": "1 yatak odası, salon-mutfak", "net": 43.5, "balkon": 3.29, "brut": null, "cephe": "", "temsili": false},
+    "B3": {"ad": "3+1", "oda": "3 yatak odası, salon-mutfak", "net": 79.4, "balkon": 0, "brut": null, "cephe": "", "temsili": true},
+    "B4": {"ad": "1+1", "oda": "1 yatak odası, salon-mutfak", "net": 43.5, "balkon": 3.29, "brut": null, "cephe": "", "temsili": false},
+    "B5": {"ad": "3+1", "oda": "3 yatak odası, salon-mutfak", "net": 79.4, "balkon": 0, "brut": null, "cephe": "", "temsili": true},
+    "D": {"ad": "Dükkân", "oda": "Köşe dükkân, alt katı kendi merdiveniyle", "net": 113.6, "balkon": 0, "brut": null, "cephe": "", "temsili": false}
+  },
+  "daireler": [
+    {"kod": "A1", "kat": 1, "tip": "A1", "giris": 1, "katAd": "Bodrum", "durum": "satilik", "fiyat": null},
+    {"kod": "A2", "kat": 2, "tip": "A2", "giris": 1, "katAd": "Zemin kat", "durum": "satilik", "fiyat": null},
+    {"kod": "A3", "kat": 2, "tip": "A3", "giris": 1, "katAd": "Zemin kat", "durum": "satilik", "fiyat": null},
+    {"kod": "A4", "kat": 3, "tip": "A4", "giris": 1, "katAd": "1. kat", "durum": "satilik", "fiyat": null},
+    {"kod": "A5", "kat": 3, "tip": "A5", "giris": 1, "katAd": "1. kat", "durum": "satilik", "fiyat": null},
+    {"kod": "A6", "kat": 4, "tip": "A6", "giris": 1, "katAd": "2. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
+    {"kod": "A7", "kat": 4, "tip": "A7", "giris": 1, "katAd": "2. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
+    {"kod": "B1", "kat": 3, "tip": "B1", "giris": 2, "katAd": "Zemin kat", "durum": "satilik", "fiyat": null},
+    {"kod": "B2", "kat": 4, "tip": "B2", "giris": 2, "katAd": "1. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
+    {"kod": "B3", "kat": 4, "tip": "B3", "giris": 2, "katAd": "1. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
+    {"kod": "B4", "kat": 5, "tip": "B4", "giris": 2, "katAd": "2. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
+    {"kod": "B5", "kat": 5, "tip": "B5", "giris": 2, "katAd": "2. kat", "durum": "satilik", "fiyat": null, "deniz": "ufukta"},
+    {"kod": "D", "kat": 3, "tip": "D", "giris": 2, "katAd": "Zemin kat", "durum": "satilik", "fiyat": null}
+  ]
+}

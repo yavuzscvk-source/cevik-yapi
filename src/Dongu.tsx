@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { useStore } from '@react-three/fiber';
 import { giris, useS, type Guc, type Kalite } from './store';
+import { TEST } from './proje';
 import { efekt } from './Efekt';
 // Kare döngüsü. Hareket halinde cihazın kaldırdığı en yüksek basamak aranır; kamera durunca aynı sahne ekranın kendi çözünürlüğünde, kare sayısı giderek azaltılarak çizilir (net görüntü, serin telefon).
 // Görüntü ayarı (guc): serin = hareketteyken 30 kare ve küçük çizim; denge = telefonda “yüksek”e kendiliğinden çıkılmaz, uzun süre gezilirse hareketteki çözünürlük biraz iner; tam = sınırsız. Üçünde de duran görüntü tam çözünürlüktedir.
@@ -21,7 +22,7 @@ export default function Dongu() {
     const netlik = (n: boolean) => { if (net === n) return; net = n; olcek(); top = say = 0; bekle = performance.now() + 250; };
     if (!q) { let g: string | null = null; try { g = localStorage.getItem('guc'); } catch { /* gizli sekme */ } sec(g === 'serin' || g === 'tam' ? g : 'denge'); useS.getState().set({ guc }); }
     uygula();
-    if (location.hash === '#test') (window as unknown as { __r3: typeof get }).__r3 = get;
+    if (TEST()) (window as unknown as { __r3: typeof get }).__r3 = get;
     const canli = () => { son = performance.now(); if (saat) { clearTimeout(saat); saat = 0; id = requestAnimationFrame(f); } }, bas = () => { canli(); dokun = true; }, birak = () => { canli(); dokun = false; };
     const olay = [['pointerdown', bas], ['pointerup', birak], ['pointercancel', birak], ['pointermove', canli], ['wheel', canli], ['keydown', canli], ['keyup', canli], ['resize', () => { canli(); bekleyen = true; }]] as const; olay.forEach(([e, f]) => addEventListener(e, f, { passive: true })); const cikar = useS.subscribe(s => { canli(); if (!q && s.guc !== guc) { sec(s.guc); try { localStorage.setItem('guc', s.guc); } catch { /* gizli sekme */ } } });
     // Pencere/adres çubuğu boyu değişince de aynı anda yeniden çiz

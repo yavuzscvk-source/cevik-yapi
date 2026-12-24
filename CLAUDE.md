@@ -1,5 +1,7 @@
 # Çevik Yapı 3B showroom
 
+İki proje var: `cevik-yapi` (Susanoğlu) ve `saricalar` (Sarıcalar, Silifke). Aşağıdakiler aksi yazmadıkça ilk projeyi anlatır; ikincisi için “Sarıcalar” bölümüne bak.
+
 Susanoğlu (Silifke/Mersin) 5 kat, 10 daire (5×2+1, 5×1+1) binanın tarayıcıda gezilen 3B modeli. Next.js 16 (statik çıktı) + React Three Fiber.
 
 ## Yapı
@@ -16,8 +18,18 @@ Susanoğlu (Silifke/Mersin) 5 kat, 10 daire (5×2+1, 5×1+1) binanın tarayıcı
 - `android/`, `ios/`, `capacitor.config.json`: indirilebilir telefon uygulaması (Capacitor, Node 24). `npm run mobil` siteyi `MOBIL=1` ile derleyip iki projeye kopyalar. `.github/workflows/uygulama.yml`: Android APK'sı `uygulama` sürümüne yüklenir (`deneme.keystore` herkese açık deneme anahtarıdır, Play Store için kullanılmaz); iPhone için `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` gizli değişkenleri girilince TestFlight'a gider.
 - `vite.config.mjs` + `onizleme/`: aynı kaynağın claude.ai önizleme derlemesi (`onizleme-cikti/`).
 
+## Sarıcalar (ikinci proje)
+- `src/proje.ts`: açık projenin kimliği ve planı (sahne modülleri yüklenmeden `planAl`); kodda `IKI` ikinci projeyi gösterir. Başka projeye geçince sayfa yenilenir. Sınama adresleri `#test` ve `#test-saricalar`.
+- `model/saricalar/plan.mjs` mimari projedeki ölçüler (cm; 5 düzey, düzey kotu −2 + 3(k−1), iki giriş, 12 daire + dükkân), `kat.mjs` + `mobilya.mjs` iç ve dükkân vitrini, `cevre.mjs` çevre, `build.mjs [ic|cevre|veri] [--hizli]` → `public/model/saricalar/*`, `data/saricalar.json`. `--hizli` yalnız taslak ışık verir; yayına tam kalite girer (~20 dk).
+- Ortak üreteçler: `model/geo.mjs`, `model/pisir.mjs`, `model/kat.mjs`, `model/mobilya.mjs`, `model/detay.mjs`; birini değiştirince iki projeyi de sına.
+- Yollar: `model/kaynak/harita.py` (`harita.json`) → `node model/saricalar/yol.mjs eks.json` → `model/kaynak/yollar.py eks.json model/saricalar/yollar.json` (tek birleşik yüzey: asfalt, bordür, kaldırım birbirine binmez). Göksu, kanal ve uzak yollar `cevre.mjs` `su()`; 1 km ötesindeki binalar `sehir.bin` → `src/sehir.ts` (tek çizim).
+- Silifke Kalesi `cevre.mjs` `kale()`: sur hattı OSM’den, burç ve yükseklikler temsilî; malzemeler `kale`, `kale_ic`, `kale_yer`, `kale_oyuk`, gece ışığı `malzeme.ts` `KALE`.
+- Zemin dokusu `model/kaynak/toprak_ova.py` → `public/doku/saricalar/` (aynı adlı doku varsa ikinci projede oradan okunur, `malzeme.ts` `doku()`).
+- Hava: `Hava.tsx` `AN` 8 durum; sis `PUS`/`ISIK.sis`, şimşek `ISIK.cak`, bulut akışı `ISIK.akis`. Güneş parlaması `Efekt.tsx` `mGun` ve `Hava.tsx` `Disk` (kullanıcı fazla parlamasını istemiyor).
+- Mimari dosyalar, pafta fotoğrafları ve kişi bilgileri depoya konmaz.
+
 ## Kurallar
-- Ölçü uydurma; bilinmeyen “temsilî” diye işaretlenir. Çatı yok (düz ve boş teras: güneş enerjisi, baca, anten konmaz), zemin boş otopark, deniz manzarası son 2 katta (4. ve 5.; arayüz `daireler.json` `deniz` alanından okur).
+- Ölçü uydurma; bilinmeyen “temsilî” diye işaretlenir. Çatı yok (iki projede de düz ve boş teras: güneş enerjisi, baca, anten konmaz), zemin boş otopark, deniz manzarası son 2 katta (4. ve 5.; arayüz `daireler.json` `deniz` alanından okur).
 - Performans: çizim çağrısı ≤ ~140, “orta” kalitede ≤ ~900 bin üçgen. Yeni doku eklerken `doku()` anizotropi kuralına bak (kabartma 4, zemin 6–8).
 - Netlik: hareketteyken `Dongu.tsx` basamakları, kamera durunca ekranın kendi çözünürlüğü (≤6,5 MP). Telefonda bulanıklık şikâyeti olursa önce buraya bak.
 - Isınma: `store.ts` `guc` (Serin/Dengeli/En yüksek, Görünüm menüsü, `localStorage`). Dengeli’de telefon “yüksek”e kendiliğinden çıkmaz; kamera dururken kare sayısı 24→12→2 iner (telefonda 2,5 / 8 / 25 sn’de) ve kareler arasında `setTimeout` ile uyunur. Yeni sürekli animasyon eklerken bunu bozma.

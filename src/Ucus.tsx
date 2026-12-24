@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { giris, useS } from './store';
-import { plan } from './veri';
+import { IKI, MODEL, ortak as plan } from './veri';
+import { TEST } from './proje';
 import { yerY } from './Dag';
 // Serbest uçuş (drone): kol/WASD bakılan yöne uçurur, kaydırma baktırır, hız yükseldikçe artar. Yükseklik tablosu (yuk.bin: arazi + bina; ötesi dag.bin) sayesinde yere ve binalara girilmez, önündeki engelin üstünden aşar.
 const TAVAN = 2900, UZAK = 16000, PAY = 3.5, N = 441, M = 133;
@@ -13,7 +14,7 @@ function yer(x: number, z: number) {
   const a = Math.max(Math.abs(x), Math.abs(z)); let h = plan.deniz;
   if (a > 3280) h = yerY(x, z); else if (kaba) { const u = x / 55 + 66, v = z / 55 + 66, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, k = (a: number, b: number) => kaba![b * M + a]; h = (k(i, j) * (1 - f) + k(i + 1, j) * f) * (1 - g) + (k(i, j + 1) * (1 - f) + k(i + 1, j + 1) * f) * g; }
   if (ince && a < 1090) { const i = Math.round(x / 5) + 220, j = Math.round(z / 5) + 220; for (let q = -1; q < 2; q++) for (let w = -1; w < 2; w++) h = Math.max(h, ince[(j + q) * N + i + w] - 45); }
-  if (x > -11 && x < 11 && z > -12 && z < 12) h = Math.max(h, 17.5); // Çevik Yapı
+  if (IKI ? x > -20.5 && x < 22 && z > -8.5 && z < 7 : x > -11 && x < 11 && z > -12 && z < 12) h = Math.max(h, IKI ? 14.5 : 17.5); // projenin binası
   return Math.max(h, plan.deniz) + PAY;
 }
 export function Ucus() {
@@ -22,11 +23,11 @@ export function Ucus() {
   useEffect(() => { const f = (v: boolean) => (e: KeyboardEvent) => { if (useS.getState().mod !== 'uc') return; tus.current[e.code] = v; if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); }, d = f(true), u = f(false), b = () => { tus.current = {}; }; addEventListener('keydown', d); addEventListener('keyup', u); addEventListener('blur', b); return () => { removeEventListener('keydown', d); removeEventListener('keyup', u); removeEventListener('blur', b); }; }, []);
   useEffect(() => {
     if (mod !== 'uc') return; const c = camera as THREE.PerspectiveCamera, q = s.current; tus.current = {}; giris.bx = giris.by = 0; giris.dokun = null;
-    if (!ist) { ist = true; fetch('./model/yuk.bin').then(r => { if (!r.ok) throw new Error('yuk'); return r.arrayBuffer(); }).then(b => { kaba = new Int16Array(b, 0, M * M); ince = new Uint8Array(b, M * M * 2); }).catch(() => { ist = false; }); }
+    if (!ist) { ist = true; fetch(MODEL + 'yuk.bin').then(r => { if (!r.ok) throw new Error('yuk'); return r.arrayBuffer(); }).then(b => { kaba = new Int16Array(b, 0, M * M); ince = new Uint8Array(b, M * M * 2); }).catch(() => { ist = false; }); }
     _e.setFromQuaternion(c.quaternion, 'YXZ'); q.p.copy(c.position); q.v.set(0, 0, 0); q.yaw = q.hy = _e.y; q.pitch = q.hp = _e.x; q.wy = q.wp = 0; q.yol = null; c.near = .6; c.updateProjectionMatrix();
     return () => { c.near = .12; c.updateProjectionMatrix(); };
   }, [mod, camera]);
-  useEffect(() => { if (location.hash === '#test') Object.assign(window, { __uc: (h: number[]) => { const q = s.current; q.yol = null; q.p.set(h[0], h[1], h[2]); _e.setFromRotationMatrix(_m.lookAt(q.p, _q.set(h[3], h[4], h[5]), THREE.Object3D.DEFAULT_UP), 'YXZ'); q.yaw = q.hy = _e.y; q.pitch = q.hp = _e.x; q.v.set(0, 0, 0); } }); }, []);
+  useEffect(() => { if (TEST()) Object.assign(window, { __uc: (h: number[]) => { const q = s.current; q.yol = null; q.p.set(h[0], h[1], h[2]); _e.setFromRotationMatrix(_m.lookAt(q.p, _q.set(h[3], h[4], h[5]), THREE.Object3D.DEFAULT_UP), 'YXZ'); q.yaw = q.hy = _e.y; q.pitch = q.hp = _e.x; q.v.set(0, 0, 0); } }); }, []);
   useFrame((_, dt0) => {
     if (useS.getState().mod !== 'uc') return; const q = s.current, dt = Math.min(dt0, .1), t = tus.current, dh = Math.max(dt, .004); giris.dokun = null;
     const jl = Math.hypot(giris.jx, giris.jy), jk = jl > .08 ? jl : 0, fx = THREE.MathUtils.clamp((t.KeyD ? 1 : 0) - (t.KeyA ? 1 : 0) + giris.jx * jk, -1, 1), fz = THREE.MathUtils.clamp((t.KeyW || t.ArrowUp ? 1 : 0) - (t.KeyS || t.ArrowDown ? 1 : 0) + giris.jy * jk, -1, 1), fy = THREE.MathUtils.clamp((t.Space || t.KeyR ? 1 : 0) - (t.KeyC || t.KeyF ? 1 : 0) + giris.jz, -1, 1);

@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import earcut from 'earcut';
 import pc from 'polygon-clipping';
 export const close = p => [p.map(q => [...q])];
-export const uni = (...a) => pc.union(...a);
-export const sub = (a, ...b) => pc.difference(a, ...b);
-export const kes = (a, ...b) => pc.intersection(a, ...b);
+// polygon-clipping, neredeyse çakışan kenarlarda takılabiliyor: o zaman köşeler ızgaraya oturtulup yeniden denenir (0,01–1 mm)
+const yuvarla = (a, k) => typeof a === 'number' ? Math.round(a * k) / k : a.map(v => yuvarla(v, k));
+const dene = f => (...a) => { for (const k of [0, 1e5, 1e4, 1e3]) try { return f(...(k ? yuvarla(a, k) : a)); } catch (h) { if (k === 1e3) throw h; } };
+export const uni = dene(pc.union), sub = dene(pc.difference), kes = dene(pc.intersection);
 export const inside = ([x, y], p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [d, e] = p[j]; if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
 export const alan = mp => Math.abs(mp.reduce((s, poly) => s + poly.reduce((t, r, k) => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return t + (k ? -1 : 1) * Math.abs(a / 2); }, 0), 0));
 

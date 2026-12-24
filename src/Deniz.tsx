@@ -1,16 +1,16 @@
 'use client';
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { ISIK, doku, SIK } from './malzeme';
-import { plan } from './veri';
+import { ISIK, PUS, PUSF, doku, SIK } from './malzeme';
+import { ortak as plan } from './veri';
 /** Deniz: rüzgâr spektrumundan üretilmiş dalga dokusu üç ölçekte; gökyüzü yansıması, güneş/ay yakamozu, sığlık rengi, kıyı köpüğü ve ufuk pusu tek gölgelendiricide. */
 export default function Deniz() {
   const m = useMemo(() => {
     const k = doku('kiyi', false, 'png'); k.wrapS = k.wrapT = THREE.ClampToEdgeWrapping;
-    return new THREE.ShaderMaterial({ uniforms: { uK: { value: k }, uN: { value: doku('su_n', false) }, uS: ISIK.gokT, uA: ISIK.gokA, uArk: ISIK.ark, uT: ISIK.t, uGok: ISIK.gok, uL: ISIK.gyon, uLR: ISIK.gren, uB: ISIK.bulut, uIs: ISIK.islak, uW: ISIK.ruzgar },
+    return new THREE.ShaderMaterial({ uniforms: { uK: { value: k }, uN: { value: doku('su_n', false) }, uS: ISIK.gokT, uA: ISIK.gokA, uArk: ISIK.ark, uT: ISIK.t, uGok: ISIK.gok, uL: ISIK.gyon, uLR: ISIK.gren, uB: ISIK.bulut, uIs: ISIK.islak, uW: ISIK.ruzgar, uSi: ISIK.sis, uPa: { value: PUS.a } },
       vertexShader: '#include <common>\nvarying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: `#include <common>
-        varying vec3 vW; uniform sampler2D uK, uN, uS; uniform float uA, uArk, uT, uB, uW, uIs; uniform vec3 uGok, uL, uLR;
+        varying vec3 vW; uniform sampler2D uK, uN, uS; uniform float uA, uArk, uT, uB, uW, uIs; uniform vec3 uGok, uL, uLR; uniform vec4 uSi, uPa; ${PUSF}
         vec3 gok(vec3 d, float b) { float c = cos(uA), s = sin(uA); d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z); vec2 u = vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + .5, (asin(clamp(d.y, -1., 1.)) * RECIPROCAL_PI + .03125) / .53125); return textureLod(uS, u, b).rgb * uArk; }
         vec3 dalga(vec2 p) { return texture2D(uN, p).xyz * 2. - 1.; }
         void main() {
@@ -35,7 +35,7 @@ export default function Deniz() {
           float kp = n2.z * .5 + n1.z * .5, cz = sin(ky * 46. - uT * .55 + n3.z * 6.); float kopuk = smoothstep(.45, .62, ky) * smoothstep(.72, .98, cz + kp * .7) * .75 + smoothstep(.70, .80, ky + kp * .10) * .8;
           kopuk += smoothstep(.27 - .06 * (uW - 1.), .36, n1.z + n2.z * .45) * smoothstep(.8, 1.6, ruz) * .5 * smoothstep(1800., 300., d);
           c = mix(c, isik * .42, clamp(kopuk, 0., .9));
-          vec3 uf = gok(normalize(vec3(-V.x, .012, -V.z)), 3.); c = mix(c, uf, 1. - exp(-d * d / 2.6e8 - d / 42000. - d * uIs / 4200.));
+          vec3 uf = gok(normalize(vec3(-V.x, .012, -V.z)), 3.); c = mix(c, uf, 1. - exp(-d * d / 2.6e8 - d / 42000. - d * uIs / 4200.)); c = mix(c, uSi.rgb, 1. - exp(-d * d * uSi.w * uSi.w) * (1. - pusla(cameraPosition, vW - cameraPosition, d, uPa)));
           gl_FragColor = vec4(c, 1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
